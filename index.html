@@ -10,7 +10,7 @@
     if (location.hash.indexOf('#import=') === 0) {
       var b64 = location.hash.slice(8).replace(/-/g, '+').replace(/_/g, '/');
       var data = JSON.parse(decodeURIComponent(escape(atob(b64))));
-      var TM_KEYS = ['gymawi_log','gymawi_prog','gymawi_gym','gymawi_ramadan','gymawi_shop','gymawi_chl','gymawi_custom','gymawi_badges','gymawi_smart','gymawi_remind','gymawi_remind_fired','gymawi_lw_rest','gymawi_rest','gymawi_w','gymawi_chat','gymawi_h','gymawi_d','gymawi_water','cust','gymawi_lang','gymawi_ref','gymawi_refer','gymawi_refby','gymawi_seen','gymawi_checkin'];
+      var TM_KEYS = ['gymawi','gymawi_log','gymawi_prog','gymawi_gym','gymawi_ramadan','gymawi_shop','gymawi_chl','gymawi_custom','gymawi_badges','gymawi_smart','gymawi_remind','gymawi_remind_fired','gymawi_lw_rest','gymawi_rest','gymawi_w','gymawi_chat','gymawi_h','gymawi_d','gymawi_water','cust','gymawi_lang','gymawi_ref','gymawi_refer','gymawi_refby','gymawi_seen','gymawi_checkin'];
       TM_KEYS.forEach(function(k) { if (typeof data[k] === 'string') { try { localStorage.setItem(k, data[k]); } catch (e) {} } });
       try { localStorage.setItem('gymawi_moved', '1'); } catch (e) {}
       location.replace(location.pathname + location.search);
