@@ -6,7 +6,7 @@
   if (window.__pumpPush) return; window.__pumpPush = 1;
   var RELAY = 'https://ntfy.sh', VAPID = 'BEMjM0sNxh41x0a6Lz3YaqkJ7AUhZefxsOQgw-at69i0fM1CybVBcj7-QQXf4N_tPCgFnOXdRbQ5jrSrr9Yg9Lc';
   /* Our own sender (Cloudflare Worker). Empty = not set up yet: the app falls back to the ntfy relay path below. */
-  var PUSH_API = '';
+  var PUSH_API = 'https://pump-push.mohamedelmasry129129.workers.dev';
   var TK = 'gymawi_ptopic', SK = 'gymawi_psubbed', RK = 'gymawi_remind';
   function L(a, e) { return (typeof LANG !== 'undefined' && LANG === 'en') ? e : a; }
   function supported() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }

@@ -9,10 +9,13 @@ const TEXT = {
 
 const sha = async (s) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map((x) => x.toString(16).padStart(2, '0')).join('');
 
+const origins = (env) => String(env.ALLOW_ORIGIN || '').split(',').map((s) => s.trim()).filter(Boolean);
+const allowed = (env, o) => !!o && origins(env).includes(o);
+
 function cors(env, req) {
   const o = req.headers.get('Origin');
-  const ok = o && (o === env.ALLOW_ORIGIN);
-  return { 'Access-Control-Allow-Origin': ok ? o : env.ALLOW_ORIGIN, 'Access-Control-Allow-Methods': 'GET,POST,OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400', Vary: 'Origin' };
+  const ok = allowed(env, o);
+  return { 'Access-Control-Allow-Origin': ok ? o : (origins(env)[0] || ''), 'Access-Control-Allow-Methods': 'GET,POST,OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400', Vary: 'Origin' };
 }
 const json = (env, req, obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json', ...cors(env, req) } });
 
@@ -55,7 +58,7 @@ async function handle(req, env) {
   if (url.pathname === '/v1/key' && req.method === 'GET') return json(env, req, { key: publicKeyOf(env.VAPID_PRIVATE_JWK) });
   if (req.method !== 'POST') return json(env, req, { error: 'not found' }, 404);
   const o = req.headers.get('Origin');
-  if (o !== env.ALLOW_ORIGIN) return json(env, req, { error: 'forbidden' }, 403);
+  if (!allowed(env, o)) return json(env, req, { error: 'forbidden' }, 403);
   let b; try { b = JSON.parse(await req.text().then((t) => t.slice(0, 4000))); } catch (e) { return json(env, req, { error: 'bad json' }, 400); }
   if (!validSub(b.sub)) return json(env, req, { error: 'bad subscription' }, 400);
   const id = await sha(b.sub.endpoint), now = Math.floor(Date.now() / 1000);
