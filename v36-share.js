@@ -72,7 +72,7 @@ function scRender(o) {
     x.fillStyle = '#97a39c'; x.font = scFont(34, 500);
     x.fillText(scT('حمّل تطبيق بمب وابدأ رحلتك', 'Get the Pump app and start your journey'), 540, 1770);
     x.fillStyle = '#d9a441'; x.font = scFont(36);
-    x.fillText('mahallahome.github.io/gymawy', 540, 1830);
+    x.fillText('mahallahome.github.io/pump', 540, 1830);
     return cv;
 }
 

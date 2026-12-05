@@ -1,5 +1,5 @@
 /* بمب (Pump) service worker — offline app shell */
-var CACHE = 'gymawi-v41';
+var CACHE = 'pump-v1';
 var SHELL = [
   './',
   'index.html',
