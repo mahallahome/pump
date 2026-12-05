@@ -1,0 +1,21 @@
+CREATE TABLE IF NOT EXISTS subs (
+  id TEXT PRIMARY KEY,          -- sha-256 of the push endpoint
+  endpoint TEXT NOT NULL,
+  p256dh TEXT NOT NULL,
+  auth TEXT NOT NULL,
+  tz TEXT NOT NULL DEFAULT 'Africa/Cairo',
+  lang TEXT NOT NULL DEFAULT 'ar',
+  created INTEGER NOT NULL,
+  updated INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS rules (
+  sub_id TEXT NOT NULL,
+  kind TEXT NOT NULL,           -- 'workout' | 'weigh'
+  hhmm TEXT NOT NULL,
+  dow INTEGER,                  -- 0-6 for weekly rules, NULL for daily
+  next_at INTEGER NOT NULL,     -- unix seconds
+  last_sent INTEGER,
+  skip_day TEXT,                -- local yyyy-mm-dd to skip (already trained)
+  PRIMARY KEY (sub_id, kind)
+);
+CREATE INDEX IF NOT EXISTS rules_next ON rules(next_at);

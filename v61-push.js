@@ -5,6 +5,8 @@
 (function () {
   if (window.__pumpPush) return; window.__pumpPush = 1;
   var RELAY = 'https://ntfy.sh', VAPID = 'BEMjM0sNxh41x0a6Lz3YaqkJ7AUhZefxsOQgw-at69i0fM1CybVBcj7-QQXf4N_tPCgFnOXdRbQ5jrSrr9Yg9Lc';
+  /* Our own sender (Cloudflare Worker). Empty = not set up yet: the app falls back to the ntfy relay path below. */
+  var PUSH_API = '';
   var TK = 'gymawi_ptopic', SK = 'gymawi_psubbed', RK = 'gymawi_remind';
   function L(a, e) { return (typeof LANG !== 'undefined' && LANG === 'en') ? e : a; }
   function supported() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
@@ -45,6 +47,39 @@
     if (!st.ok) return L('آخر محاولة فشلت. هنحاول تاني أول ما تفتح التطبيق. التنبيهات لسه بتشتغل لما التطبيق يبقى مفتوح.', 'Last attempt failed. We will retry the next time you open the app. Reminders still work while the app is open.');
     return L('متجدولة ' + st.n + ' تنبيه، آخر تحديث ' + new Date(st.at).toLocaleString('ar-EG') + '. افتح التطبيق كل كام يوم عشان تفضل شغالة.', st.n + ' reminders scheduled, last updated ' + new Date(st.at).toLocaleString() + '. Open the app every few days to keep them going.');
   }
+
+  /* ---- our own server path ---- */
+  function keyBytes(sub) { try { return new Uint8Array(sub.options.applicationServerKey); } catch (e) { return null; } }
+  function sameKey(a, b) { if (!a || a.length !== b.length) return false; for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return true; }
+  function srvSub() {
+    return fetch(PUSH_API + '/v1/key').then(function (r) { if (!r.ok) throw new Error('key ' + r.status); return r.json(); }).then(function (k) {
+      var want = b64(k.key);
+      return navigator.serviceWorker.ready.then(function (reg) {
+        return reg.pushManager.getSubscription().then(function (cur) {
+          if (cur && !sameKey(keyBytes(cur), want)) return cur.unsubscribe().then(function () { return null; });
+          return cur;
+        }).then(function (cur) { return cur || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: want }); });
+      });
+    });
+  }
+  function srvPost(path, body) {
+    return fetch(PUSH_API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { if (!r.ok) throw new Error('server ' + r.status); return r.json(); });
+  }
+  function srvBody(sub, p) {
+    return { sub: sub.toJSON(), tz: (Intl.DateTimeFormat().resolvedOptions().timeZone || 'Africa/Cairo'), lang: (typeof LANG !== 'undefined' && LANG === 'en') ? 'en' : 'ar',
+      rules: { workout: { on: !!p.workout, time: p.workoutTime || '18:00' }, weigh: { on: !!p.weigh, day: typeof p.weighDay === 'number' ? p.weighDay : 5, time: p.weighTime || '08:00' } }, trained: trainedToday() };
+  }
+  function srvSync() {
+    var p = prefs(), on = !!(p.workout || p.weigh);
+    return navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (cur) {
+      if (!on) { return cur ? srvPost('/v1/off', { sub: cur.toJSON() }).then(function () { window.__pumpPushOn = false; return 'off'; }) : 'off'; }
+      if (Notification.permission !== 'granted') return 'noperm';
+      return retry(function () { return srvSub().then(function (sub) { return srvPost('/v1/sync', srvBody(sub, p)); }); }, 3)
+        .then(function () { setState(true, (p.workout ? 1 : 0) + (p.weigh ? 1 : 0)); window.__pumpPushOn = true; return 'ok'; },
+              function (e) { window.__pumpPushOn = false; setState(false); throw e; });
+    });
+  }
   function ymd(d) { return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
   function slots() {
     var p = prefs(), out = [], now = Date.now(), max = now + 71 * 36e5;
@@ -70,6 +105,7 @@
   }
   function trainedToday() { try { var d = wlLoad(), k = new Date().toISOString().slice(0, 10); return !!(d[k] && d[k].length); } catch (e) { return false; } }
   function sync() {
+    if (PUSH_API) return srvSync();
     var p = prefs(), on = !!(p.workout || p.weigh);
     if (!on && !localStorage.getItem(SK)) return Promise.resolve('off');
     if (Notification.permission !== 'granted') return Promise.resolve('noperm');
@@ -106,6 +142,7 @@
       if (!supported()) return rt.apply(this, arguments);
       Notification.requestPermission().then(function (r) {
         if (r !== 'granted') return rt();
+        if (PUSH_API) return srvSub().then(function (sub) { var b = srvBody(sub, prefs()); return srvPost('/v1/test', b); }).then(function (r) { if (!r.ok) throw new Error('push ' + r.status); status(L('اتبعت تنبيه تجريبي، هيوصلك خلال ثواني.', 'Test sent. It should arrive within seconds.')); }).catch(function () { status(L('التنبيه التجريبي ماوصلش. جرّب تاني بعد شوية.', 'The test did not go through. Try again in a minute.')); });
         return ensureSub().then(function () {
           return post({ title: L('تنبيه تجريبي 🔔', 'Test notification 🔔'), message: L('التنبيهات شغالة حتى والتطبيق مقفول.', 'Notifications work even with the app closed.') });
         }).then(function () { status(L('اتبعت تنبيه تجريبي، هيوصلك خلال ثواني.', 'Test sent. It should arrive within seconds.')); })
