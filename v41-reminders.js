@@ -62,6 +62,7 @@
   }
 
   function check() {
+    if (window.__pumpPushOn) return; /* closed-app push covers these */
     var p = prefs(), now = new Date(), hh = now.getHours(), mm = now.getMinutes();
     var today = now.toISOString().slice(0, 10), f = fired();
     function due(t) { var a = (t || '').split(':'); return a.length === 2 && (hh > +a[0] || (hh === +a[0] && mm >= +a[1])); }

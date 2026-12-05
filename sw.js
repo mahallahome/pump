@@ -1,5 +1,5 @@
 /* بمب (Pump) service worker — offline app shell */
-var CACHE = 'pump-v2';
+var CACHE = 'pump-v3';
 var SHELL = [
   './',
   'index.html',
@@ -9,7 +9,7 @@ var SHELL = [
   'v39-exlib.js', 'v40-live.js',
   'v41-reminders.js', 'v42-weekly.js', 'v43-planbuilder.js', 'v44-badges.js',
   'v45-smart.js', 'v46-checkin.js', 'v47-meals.js', 'v48-meals-me.js', 'v49-meals-more.js',
-  'v50-meals-1000.js', 'meals-2.js', 'v52-weekfix.js', 'v53-figfix.js', 'v54-doctor.js', 'v55-authfix.js', 'v56-polish.js', 'v57-reset.js', 'v58-account.js', 'v59-ring.js',
+  'v50-meals-1000.js', 'meals-2.js', 'v52-weekfix.js', 'v53-figfix.js', 'v54-doctor.js', 'v55-authfix.js', 'v56-polish.js', 'v57-reset.js', 'v58-account.js', 'v59-ring.js', 'v61-push.js',
     'v60-name.js', 'v62-moved.js',
   'hero-gym.jpg',
   'manifest.webmanifest',
@@ -47,4 +47,23 @@ self.addEventListener('fetch', function(e) {
       return hit || net;
     })
   );
+});
+/* closed-app reminders: show what the relay delivers */
+self.addEventListener('push', function(e) {
+  var t = 'Pump', b = '', del = false;
+  try {
+    var j = e.data ? e.data.json() : null, m = j && j.message;
+    if (m && m.event === 'message_delete') del = true;
+    else if (j && j.event === 'message' && m) { t = String(m.title || 'Pump').slice(0, 80); b = String(m.message || '').slice(0, 200); }
+  } catch (x) {}
+  /* a push must always show something; a cancel notice shows and closes at once */
+  e.waitUntil(self.registration.showNotification(t, { body: b, icon: 'icon-192.png', badge: 'icon-192.png', dir: 'rtl', lang: 'ar', tag: del ? 'pump-cancel' : 'pump-reminder' })
+    .then(function() { return del ? self.registration.getNotifications({ tag: 'pump-cancel' }).then(function(l) { l.forEach(function(n) { n.close(); }); }) : null; }));
+});
+self.addEventListener('notificationclick', function(e) {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function(cs) {
+    for (var i = 0; i < cs.length; i++) { if ('focus' in cs[i]) return cs[i].focus(); }
+    return self.clients.openWindow('./');
+  }));
 });
