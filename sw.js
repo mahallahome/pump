@@ -25,7 +25,7 @@ self.addEventListener('install', function(e) {
 self.addEventListener('activate', function(e) {
   e.waitUntil(
     caches.keys().then(function(keys) {
-      return Promise.all(keys.map(function(k) { return k === CACHE ? null : caches.delete(k); }));
+      return Promise.all(keys.map(function(k) { return (k === CACHE || k.indexOf('pump-') !== 0) ? null : caches.delete(k); }));
     }).then(function() { return self.clients.claim(); })
   );
 });
