@@ -1,5 +1,5 @@
 /* بمب (Pump) service worker — offline app shell */
-var CACHE = 'pump-v29';
+var CACHE = 'pump-v30';
 var SHELL = [
   './',
   'index.html',
@@ -34,6 +34,18 @@ self.addEventListener('fetch', function(e) {
   var url = new URL(e.request.url);
   /* only same-origin GET; Supabase and fonts go straight to network */
   if (e.request.method !== 'GET' || url.origin !== self.location.origin) return;
+  /* version.json must always come from the network, never from a cache */
+  if (url.pathname.endsWith('version.json')) return;
+  /* the page itself is network-first so one refresh shows a new build */
+  if (e.request.mode === 'navigate' || url.pathname.endsWith('index.html') || url.pathname === '/') {
+    e.respondWith(
+      fetch(e.request).then(function(res) {
+        if (res && res.ok) { var copy = res.clone(); caches.open(CACHE).then(function(c) { c.put(e.request, copy); }); }
+        return res;
+      }).catch(function() { return caches.match(e.request, { ignoreSearch: true }).then(function(h) { return h || caches.match('index.html'); }); })
+    );
+    return;
+  }
   /* Google Fonts CSS: stale-while-revalidate so offline keeps fonts cached */
   e.respondWith(
     caches.match(e.request, { ignoreSearch: e.request.mode === 'navigate' || url.pathname.endsWith('index.html') || url.pathname === '/' }).then(function(hit) {
