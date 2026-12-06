@@ -6,6 +6,7 @@
 "id": "rm01",
 "cat": "b",
 "n": "فطار فول وطعمية بالعيش البلدي",
+"en": "Breakfast foul and ta'meya with baladi bread",
 "i": "🫘",
 "parts": [
 [
@@ -35,6 +36,7 @@
 "id": "rm02",
 "cat": "b",
 "n": "فول بالزيت والليمون مع عيش",
+"en": "Foul with oil and lemon, with bread",
 "i": "🫘",
 "parts": [
 [
@@ -56,6 +58,7 @@
 "id": "rm03",
 "cat": "b",
 "n": "طعمية مخبوزة مع سلطة ولبن رايب",
+"en": "Baked ta'meya with salad and rayeb milk",
 "i": "🧆",
 "parts": [
 [
@@ -81,6 +84,7 @@
 "id": "rm04",
 "cat": "b",
 "n": "بيض مسلوق مع جبنة قريش وعيش",
+"en": "Boiled eggs with cottage cheese and bread",
 "i": "🥚",
 "parts": [
 [
@@ -106,6 +110,7 @@
 "id": "rm05",
 "cat": "b",
 "n": "عجة بيض بالعيش والطماطم",
+"en": "Egg omelette with bread and tomato",
 "i": "🍳",
 "parts": [
 [
@@ -127,6 +132,7 @@
 "id": "rm06",
 "cat": "b",
 "n": "جبنة بيضاء وزيتون وعيش بلدي",
+"en": "White cheese and olives with baladi bread",
 "i": "🧀",
 "parts": [
 [
@@ -148,6 +154,7 @@
 "id": "rm07",
 "cat": "b",
 "n": "زبادي بالعسل والمكسرات",
+"en": "Yogurt with honey and nuts",
 "i": "🥣",
 "parts": [
 [
@@ -169,6 +176,7 @@
 "id": "rm08",
 "cat": "b",
 "n": "شوفان بالحليب والتمر",
+"en": "Oats with milk and dates",
 "i": "🥣",
 "parts": [
 [
@@ -190,6 +198,7 @@
 "id": "rm09",
 "cat": "b",
 "n": "بطاطس مسلوقة بالبيض",
+"en": "Boiled potatoes with eggs",
 "i": "🥔",
 "parts": [
 [
@@ -211,6 +220,7 @@
 "id": "rm10",
 "cat": "b",
 "n": "فطار كشري صغير",
+"en": "Small koshary breakfast",
 "i": "🍚",
 "parts": [
 [
@@ -228,6 +238,7 @@
 "id": "rm11",
 "cat": "l",
 "n": "كشري طبق كامل بالسلطة",
+"en": "Full koshary plate with salad",
 "i": "🍚",
 "parts": [
 [
@@ -249,6 +260,7 @@
 "id": "rm12",
 "cat": "l",
 "n": "مكرونة بشاميل بالسلطة",
+"en": "Bechamel pasta with salad",
 "i": "🍝",
 "parts": [
 [
@@ -270,6 +282,7 @@
 "id": "rm13",
 "cat": "l",
 "n": "ملوخية بالفراخ مع رز أبيض",
+"en": "Molokhia with chicken and white rice",
 "i": "🍲",
 "parts": [
 [
@@ -291,6 +304,7 @@
 "id": "rm14",
 "cat": "l",
 "n": "ملوخية باللحمة مع رز",
+"en": "Molokhia with beef and rice",
 "i": "🍲",
 "parts": [
 [
@@ -312,6 +326,7 @@
 "id": "rm15",
 "cat": "l",
 "n": "محشي ورق عنب وكوسة",
+"en": "Stuffed vine leaves and zucchini",
 "i": "🍃",
 "parts": [
 [
@@ -333,6 +348,7 @@
 "id": "rm16",
 "cat": "l",
 "n": "محشي كرنب وفلفل",
+"en": "Stuffed cabbage and peppers",
 "i": "🥬",
 "parts": [
 [
@@ -354,6 +370,7 @@
 "id": "rm17",
 "cat": "l",
 "n": "سمك بلطي مشوي مع رز وسلطة",
+"en": "Grilled tilapia with rice and salad",
 "i": "🐟",
 "parts": [
 [
@@ -379,6 +396,7 @@
 "id": "rm18",
 "cat": "l",
 "n": "صيادية سمك بالرز",
+"en": "Fish sayadiya with rice",
 "i": "🐟",
 "parts": [
 [
@@ -400,6 +418,7 @@
 "id": "rm19",
 "cat": "l",
 "n": "صدور فراخ مشوية مع رز وخضار",
+"en": "Grilled chicken breast with rice and vegetables",
 "i": "🍗",
 "parts": [
 [
@@ -425,6 +444,7 @@
 "id": "rm20",
 "cat": "l",
 "n": "فخاذ فراخ مشوية مع بطاطس",
+"en": "Grilled chicken thighs with potatoes",
 "i": "🍗",
 "parts": [
 [
@@ -446,6 +466,7 @@
 "id": "rm21",
 "cat": "l",
 "n": "صينية بطاطس بالفراخ",
+"en": "Baked potato tray with chicken",
 "i": "🍲",
 "parts": [
 [
@@ -463,6 +484,7 @@
 "id": "rm22",
 "cat": "l",
 "n": "طاجن بامية باللحمة مع رز",
+"en": "Okra tagine with beef and rice",
 "i": "🍲",
 "parts": [
 [
@@ -484,6 +506,7 @@
 "id": "rm23",
 "cat": "l",
 "n": "كفتة مشوية مع رز وسلطة",
+"en": "Grilled kofta with rice and salad",
 "i": "🥩",
 "parts": [
 [
@@ -509,6 +532,7 @@
 "id": "rm24",
 "cat": "l",
 "n": "طاجن كفتة بالطماطم مع رز",
+"en": "Kofta tagine in tomato with rice",
 "i": "🥩",
 "parts": [
 [
@@ -530,6 +554,7 @@
 "id": "rm25",
 "cat": "l",
 "n": "فتة بالرز واللحمة",
+"en": "Fatta with rice and beef",
 "i": "🍚",
 "parts": [
 [
@@ -547,6 +572,7 @@
 "id": "rm26",
 "cat": "l",
 "n": "رقاق باللحمة",
+"en": "Rokak pastry with beef",
 "i": "🫓",
 "parts": [
 [
@@ -564,6 +590,7 @@
 "id": "rm27",
 "cat": "l",
 "n": "مجدرة عدس وأرز بالسلطة",
+"en": "Lentil mujaddara with salad",
 "i": "🍚",
 "parts": [
 [
@@ -585,6 +612,7 @@
 "id": "rm28",
 "cat": "l",
 "n": "فاصوليا بيضاء بالرز",
+"en": "White bean stew with rice",
 "i": "🍛",
 "parts": [
 [
@@ -606,6 +634,7 @@
 "id": "rm29",
 "cat": "l",
 "n": "بامية بالصلصة مع رز",
+"en": "Okra in tomato sauce with rice",
 "i": "🍲",
 "parts": [
 [
@@ -627,6 +656,7 @@
 "id": "rm30",
 "cat": "l",
 "n": "إمام بايلدي مع رز",
+"en": "Imam bayildi with rice",
 "i": "🍆",
 "parts": [
 [
@@ -648,6 +678,7 @@
 "id": "rm31",
 "cat": "l",
 "n": "مكرونة ريد صوص بالفراخ",
+"en": "Pasta in red sauce with chicken",
 "i": "🍝",
 "parts": [
 [
@@ -669,6 +700,7 @@
 "id": "rm32",
 "cat": "l",
 "n": "شاورما فراخ مع عيش",
+"en": "Chicken shawarma with bread",
 "i": "🌯",
 "parts": [
 [
@@ -690,6 +722,7 @@
 "id": "rm33",
 "cat": "l",
 "n": "مكرونة بالتونة",
+"en": "Pasta with tuna",
 "i": "🍝",
 "parts": [
 [
@@ -707,6 +740,7 @@
 "id": "rm34",
 "cat": "l",
 "n": "شوربة عدس مع عيش",
+"en": "Lentil soup with bread",
 "i": "🥣",
 "parts": [
 [
@@ -728,6 +762,7 @@
 "id": "rm35",
 "cat": "d",
 "n": "عشا خفيف: قريش وخيار وعيش",
+"en": "Light dinner: cottage cheese, cucumber and bread",
 "i": "🥗",
 "parts": [
 [
@@ -749,6 +784,7 @@
 "id": "rm36",
 "cat": "d",
 "n": "تونة مع سلطة خضار",
+"en": "Tuna with vegetable salad",
 "i": "🥗",
 "parts": [
 [
@@ -770,6 +806,7 @@
 "id": "rm37",
 "cat": "d",
 "n": "سلطة تونة بالخضار مع عيش",
+"en": "Tuna salad with vegetables and bread",
 "i": "🥗",
 "parts": [
 [
@@ -791,6 +828,7 @@
 "id": "rm38",
 "cat": "d",
 "n": "بيض مسلوق مع سلطة",
+"en": "Boiled eggs with salad",
 "i": "🥚",
 "parts": [
 [
@@ -812,6 +850,7 @@
 "id": "rm39",
 "cat": "d",
 "n": "زبادي يوناني مع تمر",
+"en": "Greek yogurt with dates",
 "i": "🥣",
 "parts": [
 [
@@ -833,6 +872,7 @@
 "id": "rm40",
 "cat": "d",
 "n": "شوربة عدس خفيفة",
+"en": "Light lentil soup",
 "i": "🥣",
 "parts": [
 [
@@ -850,6 +890,7 @@
 "id": "rm41",
 "cat": "d",
 "n": "حمص بالطحينة وسلطة",
+"en": "Hummus with tahini and salad",
 "i": "🧆",
 "parts": [
 [
@@ -871,6 +912,7 @@
 "id": "rm42",
 "cat": "d",
 "n": "ستيك تونة مشوي مع خضار",
+"en": "Grilled tuna steak with vegetables",
 "i": "🐟",
 "parts": [
 [
@@ -892,6 +934,7 @@
 "id": "rm43",
 "cat": "s",
 "n": "ساندوتش طعمية",
+"en": "Ta'meya sandwich",
 "i": "🥙",
 "parts": [
 [
@@ -909,6 +952,7 @@
 "id": "rm44",
 "cat": "s",
 "n": "ساندوتش فلافل بالحمص",
+"en": "Falafel sandwich with hummus",
 "i": "🥙",
 "parts": [
 [
@@ -930,6 +974,7 @@
 "id": "rm45",
 "cat": "s",
 "n": "ساندوتش جبنة بيضاء وزيتون",
+"en": "White cheese and olive sandwich",
 "i": "🥪",
 "parts": [
 [
@@ -951,6 +996,7 @@
 "id": "rm46",
 "cat": "s",
 "n": "ساندوتش تونة",
+"en": "Tuna sandwich",
 "i": "🥪",
 "parts": [
 [
@@ -972,6 +1018,7 @@
 "id": "rm47",
 "cat": "s",
 "n": "ساندوتش فراخ مشوية",
+"en": "Grilled chicken sandwich",
 "i": "🥪",
 "parts": [
 [
@@ -993,6 +1040,7 @@
 "id": "rm48",
 "cat": "dr",
 "n": "شاي بلبن",
+"en": "Tea with milk",
 "i": "🫖",
 "parts": [
 [
@@ -1010,6 +1058,7 @@
 "id": "rm49",
 "cat": "dr",
 "n": "شاي أخضر",
+"en": "Green tea",
 "i": "🍵",
 "parts": [
 [
@@ -1027,6 +1076,7 @@
 "id": "rm50",
 "cat": "dr",
 "n": "شاي بالنعناع",
+"en": "Mint tea",
 "i": "🍵",
 "parts": [
 [
@@ -1044,6 +1094,7 @@
 "id": "rm51",
 "cat": "dr",
 "n": "لبن رايب",
+"en": "Rayeb milk",
 "i": "🥛",
 "parts": [
 [
@@ -1061,6 +1112,7 @@
 "id": "rm52",
 "cat": "dr",
 "n": "عصير برتقال طازج",
+"en": "Fresh orange juice",
 "i": "🍊",
 "parts": [
 [
@@ -1078,6 +1130,7 @@
 "id": "rm53",
 "cat": "dr",
 "n": "عصير ليمون",
+"en": "Lemon juice",
 "i": "🍋",
 "parts": [
 [
@@ -1095,6 +1148,7 @@
 "id": "rm54",
 "cat": "dr",
 "n": "حليب بالتمر",
+"en": "Milk with dates",
 "i": "🥛",
 "parts": [
 [
@@ -1112,6 +1166,7 @@
 "id": "rm55",
 "cat": "sw",
 "n": "قطعة بسبوسة",
+"en": "A piece of basbousa",
 "i": "🍰",
 "parts": [
 [
@@ -1129,6 +1184,7 @@
 "id": "rm56",
 "cat": "sw",
 "n": "كنافة بالقشطة",
+"en": "Kunafa with cream",
 "i": "🍮",
 "parts": [
 [
@@ -1146,6 +1202,7 @@
 "id": "rm57",
 "cat": "sw",
 "n": "مهلبية",
+"en": "Muhallebi milk pudding",
 "i": "🍮",
 "parts": [
 [
@@ -1163,6 +1220,7 @@
 "id": "rm58",
 "cat": "sw",
 "n": "تمر محشي لوز",
+"en": "Dates stuffed with almonds",
 "i": "🌰",
 "parts": [
 [
@@ -1180,6 +1238,7 @@
 "id": "rm59",
 "cat": "b",
 "n": "بيض بالبسطرمة بالفطار",
+"en": "Eggs with pastirma for breakfast",
 "i": "🍳",
 "parts": [
 [
@@ -1201,6 +1260,7 @@
 "id": "rm60",
 "cat": "b",
 "n": "شكشوكة بالعيش",
+"en": "Shakshuka with bread",
 "i": "🍅",
 "parts": [
 [
@@ -1222,6 +1282,7 @@
 "id": "rm61",
 "cat": "b",
 "n": "فطير مشلتت بالعسل",
+"en": "Mishaltet feteer with honey",
 "i": "🫓",
 "parts": [
 [
@@ -1243,6 +1304,7 @@
 "id": "rm62",
 "cat": "b",
 "n": "فطير مشلتت بالجبنة",
+"en": "Mishaltet feteer with cheese",
 "i": "🧀",
 "parts": [
 [
@@ -1260,6 +1322,7 @@
 "id": "rm63",
 "cat": "b",
 "n": "حواوشي بلدي",
+"en": "Baladi hawawshi",
 "i": "🥙",
 "parts": [
 [
@@ -1277,6 +1340,7 @@
 "id": "rm64",
 "cat": "b",
 "n": "سجق بالطماطم بالفطار",
+"en": "Sausage in tomato for breakfast",
 "i": "🍳",
 "parts": [
 [
@@ -1298,6 +1362,7 @@
 "id": "rm65",
 "cat": "b",
 "n": "فول بالطحينة",
+"en": "Foul with tahini",
 "i": "🫘",
 "parts": [
 [
@@ -1319,6 +1384,7 @@
 "id": "rm66",
 "cat": "b",
 "n": "بلاليط باللبن",
+"en": "Balaleet with milk",
 "i": "🥣",
 "parts": [
 [
@@ -1340,6 +1406,7 @@
 "id": "rm67",
 "cat": "b",
 "n": "شكشوكة بالجبنة",
+"en": "Shakshuka with cheese",
 "i": "🍳",
 "parts": [
 [
@@ -1361,6 +1428,7 @@
 "id": "rm68",
 "cat": "b",
 "n": "بيض بالبسطرمة والطماطم",
+"en": "Eggs with pastirma and tomato",
 "i": "🍳",
 "parts": [
 [
@@ -1382,6 +1450,7 @@
 "id": "rm69",
 "cat": "l",
 "n": "كباب مشوي مع رز وسلطة",
+"en": "Grilled kebab with rice and salad",
 "i": "🍢",
 "parts": [
 [
@@ -1407,6 +1476,7 @@
 "id": "rm70",
 "cat": "l",
 "n": "كباب حلبي مع سلطة",
+"en": "Kebab halabi with salad",
 "i": "🍢",
 "parts": [
 [
@@ -1428,6 +1498,7 @@
 "id": "rm71",
 "cat": "l",
 "n": "شيش طاووق مع رز",
+"en": "Shish tawook with rice",
 "i": "🍗",
 "parts": [
 [
@@ -1449,6 +1520,7 @@
 "id": "rm72",
 "cat": "l",
 "n": "اسكندر كباب",
+"en": "Iskender kebab",
 "i": "🍢",
 "parts": [
 [
@@ -1470,6 +1542,7 @@
 "id": "rm73",
 "cat": "l",
 "n": "كباب أضنة",
+"en": "Adana kebab",
 "i": "🍢",
 "parts": [
 [
@@ -1487,6 +1560,7 @@
 "id": "rm74",
 "cat": "l",
 "n": "كبدة مشوية مع سلطة",
+"en": "Grilled liver with salad",
 "i": "🥩",
 "parts": [
 [
@@ -1508,6 +1582,7 @@
 "id": "rm75",
 "cat": "l",
 "n": "كبدة إسكندراني بالعيش",
+"en": "Alexandrian liver with bread",
 "i": "🥩",
 "parts": [
 [
@@ -1529,6 +1604,7 @@
 "id": "rm76",
 "cat": "l",
 "n": "حمام مشوي",
+"en": "Grilled pigeon",
 "i": "🍗",
 "parts": [
 [
@@ -1546,6 +1622,7 @@
 "id": "rm77",
 "cat": "l",
 "n": "سجق بلدي مشوي مع سلطة",
+"en": "Grilled baladi sausage with salad",
 "i": "🌭",
 "parts": [
 [
@@ -1567,6 +1644,7 @@
 "id": "rm78",
 "cat": "l",
 "n": "ديك رومي مشوي مع رز",
+"en": "Roast turkey with rice",
 "i": "🍗",
 "parts": [
 [
@@ -1588,6 +1666,7 @@
 "id": "rm79",
 "cat": "l",
 "n": "مسقعة بالعيش",
+"en": "Moussaka with bread",
 "i": "🍆",
 "parts": [
 [
@@ -1609,6 +1688,7 @@
 "id": "rm80",
 "cat": "l",
 "n": "مسقعة بالبشاميل",
+"en": "Moussaka with bechamel",
 "i": "🍆",
 "parts": [
 [
@@ -1626,6 +1706,7 @@
 "id": "rm81",
 "cat": "l",
 "n": "كوسة باللحمة المفرومة",
+"en": "Zucchini with minced beef and rice",
 "i": "🍲",
 "parts": [
 [
@@ -1647,6 +1728,7 @@
 "id": "rm82",
 "cat": "l",
 "n": "بامية بالفراخ",
+"en": "Okra with chicken and rice",
 "i": "🍲",
 "parts": [
 [
@@ -1668,6 +1750,7 @@
 "id": "rm83",
 "cat": "l",
 "n": "طاجن قرنبيط بالفرن",
+"en": "Baked cauliflower tagine with rice",
 "i": "🥦",
 "parts": [
 [
@@ -1689,6 +1772,7 @@
 "id": "rm84",
 "cat": "l",
 "n": "سبانخ مطبوخة مع رز",
+"en": "Cooked spinach with rice",
 "i": "🥬",
 "parts": [
 [
@@ -1710,6 +1794,7 @@
 "id": "rm85",
 "cat": "l",
 "n": "جمبري مشوي مع سلطة",
+"en": "Grilled shrimp with salad",
 "i": "🦐",
 "parts": [
 [
@@ -1731,6 +1816,7 @@
 "id": "rm86",
 "cat": "l",
 "n": "سبيط مشوي بالليمون",
+"en": "Grilled squid with lemon and salad",
 "i": "🦑",
 "parts": [
 [
@@ -1752,6 +1838,7 @@
 "id": "rm87",
 "cat": "l",
 "n": "مكرونة بالجمبري",
+"en": "Pasta with shrimp",
 "i": "🍝",
 "parts": [
 [
@@ -1769,6 +1856,7 @@
 "id": "rm88",
 "cat": "l",
 "n": "رز بالعدس بالسلطة",
+"en": "Rice with lentils and salad",
 "i": "🍚",
 "parts": [
 [
@@ -1790,6 +1878,7 @@
 "id": "rm89",
 "cat": "l",
 "n": "شوربة فراخ بالخضار",
+"en": "Chicken soup with vegetables",
 "i": "🥣",
 "parts": [
 [
@@ -1811,6 +1900,7 @@
 "id": "rm90",
 "cat": "l",
 "n": "حريرة مغربية",
+"en": "Moroccan harira",
 "i": "🥣",
 "parts": [
 [
@@ -1832,6 +1922,7 @@
 "id": "rm91",
 "cat": "l",
 "n": "سجق لحم بالفرن مع رز",
+"en": "Oven-baked beef sausage with rice",
 "i": "🌭",
 "parts": [
 [
@@ -1853,6 +1944,7 @@
 "id": "rm92",
 "cat": "d",
 "n": "رنجة مشوية مع عيش",
+"en": "Grilled herring with bread",
 "i": "🐟",
 "parts": [
 [
@@ -1874,6 +1966,7 @@
 "id": "rm93",
 "cat": "d",
 "n": "رنجة مدخنة",
+"en": "Smoked herring",
 "i": "🐟",
 "parts": [
 [
@@ -1891,6 +1984,7 @@
 "id": "rm94",
 "cat": "d",
 "n": "جبنة قريش بالفواكه",
+"en": "Cottage cheese with fruit",
 "i": "🥣",
 "parts": [
 [
@@ -1908,6 +2002,7 @@
 "id": "rm95",
 "cat": "d",
 "n": "زبادي بالفواكه",
+"en": "Yogurt with fruit",
 "i": "🥣",
 "parts": [
 [
@@ -1925,6 +2020,7 @@
 "id": "rm96",
 "cat": "d",
 "n": "كوب فواكه مشكلة",
+"en": "Mixed fruit cup",
 "i": "🍉",
 "parts": [
 [
@@ -1942,6 +2038,7 @@
 "id": "rm97",
 "cat": "s",
 "n": "ساندوتش سجق",
+"en": "Sausage sandwich",
 "i": "🌭",
 "parts": [
 [
@@ -1959,6 +2056,7 @@
 "id": "rm98",
 "cat": "s",
 "n": "ساندوتش بسطرمة",
+"en": "Pastirma sandwich",
 "i": "🥪",
 "parts": [
 [
@@ -1976,6 +2074,7 @@
 "id": "rm99",
 "cat": "s",
 "n": "ساندوتش كبدة",
+"en": "Liver sandwich",
 "i": "🥪",
 "parts": [
 [
@@ -1993,6 +2092,7 @@
 "id": "rm100",
 "cat": "s",
 "n": "ساندوتش فول بالطحينة",
+"en": "Foul with tahini sandwich",
 "i": "🥙",
 "parts": [
 [
@@ -2010,6 +2110,7 @@
 "id": "rm101",
 "cat": "dr",
 "n": "عصير قصب",
+"en": "Sugarcane juice",
 "i": "🥤",
 "parts": [
 [
@@ -2027,6 +2128,7 @@
 "id": "rm102",
 "cat": "dr",
 "n": "عصير مانجو",
+"en": "Mango juice",
 "i": "🥭",
 "parts": [
 [
@@ -2044,6 +2146,7 @@
 "id": "rm103",
 "cat": "dr",
 "n": "عصير جوافة",
+"en": "Guava juice",
 "i": "🥤",
 "parts": [
 [
@@ -2061,6 +2164,7 @@
 "id": "rm104",
 "cat": "dr",
 "n": "عصير تفاح",
+"en": "Apple juice",
 "i": "🍎",
 "parts": [
 [
@@ -2078,6 +2182,7 @@
 "id": "rm105",
 "cat": "dr",
 "n": "تمر هندي",
+"en": "Tamarind drink",
 "i": "🥤",
 "parts": [
 [
@@ -2095,6 +2200,7 @@
 "id": "rm106",
 "cat": "dr",
 "n": "كركديه",
+"en": "Hibiscus karkade",
 "i": "🍷",
 "parts": [
 [
@@ -2112,6 +2218,7 @@
 "id": "rm107",
 "cat": "dr",
 "n": "سوبيا",
+"en": "Sobia",
 "i": "🥛",
 "parts": [
 [
@@ -2129,6 +2236,7 @@
 "id": "rm108",
 "cat": "dr",
 "n": "سحلب",
+"en": "Sahlab",
 "i": "☕",
 "parts": [
 [
@@ -2146,6 +2254,7 @@
 "id": "rm109",
 "cat": "dr",
 "n": "نسكافيه بلبن",
+"en": "Nescafe with milk",
 "i": "☕",
 "parts": [
 [
@@ -2163,6 +2272,7 @@
 "id": "rm110",
 "cat": "dr",
 "n": "سموثي فواكه",
+"en": "Fruit smoothie",
 "i": "🥤",
 "parts": [
 [
@@ -2180,6 +2290,7 @@
 "id": "rm111",
 "cat": "sw",
 "n": "أم علي",
+"en": "Om Ali",
 "i": "🍮",
 "parts": [
 [
@@ -2197,6 +2308,7 @@
 "id": "rm112",
 "cat": "sw",
 "n": "قطايف",
+"en": "Qatayef",
 "i": "🥮",
 "parts": [
 [
@@ -2214,6 +2326,7 @@
 "id": "rm113",
 "cat": "sw",
 "n": "قطايف بالمكسرات",
+"en": "Qatayef with nuts",
 "i": "🥮",
 "parts": [
 [
@@ -2231,6 +2344,7 @@
 "id": "rm114",
 "cat": "sw",
 "n": "زلابية",
+"en": "Zalabia",
 "i": "🍩",
 "parts": [
 [
@@ -2248,6 +2362,7 @@
 "id": "rm115",
 "cat": "sw",
 "n": "لقمة القاضي",
+"en": "Lokmat el-qadi",
 "i": "🍩",
 "parts": [
 [
@@ -2265,6 +2380,7 @@
 "id": "rm116",
 "cat": "sw",
 "n": "رز بلبن",
+"en": "Rice pudding",
 "i": "🍮",
 "parts": [
 [
@@ -2282,6 +2398,7 @@
 "id": "rm117",
 "cat": "sw",
 "n": "بقلاوة",
+"en": "Baklava",
 "i": "🥮",
 "parts": [
 [
@@ -2299,6 +2416,7 @@
 "id": "rm118",
 "cat": "sw",
 "n": "جلاش بالحليب",
+"en": "Goulash pastry with milk",
 "i": "🍮",
 "parts": [
 [
@@ -2316,6 +2434,7 @@
 "id": "rm119",
 "cat": "sw",
 "n": "حلاوة الجبن",
+"en": "Halawet el-jibn",
 "i": "🍮",
 "parts": [
 [
@@ -2333,6 +2452,7 @@
 "id": "rm120",
 "cat": "sw",
 "n": "كيك الموز بالشوفان",
+"en": "Banana oat cake",
 "i": "🍌",
 "parts": [
 [
@@ -2348,8 +2468,8 @@
 }
 ];
 /* ---------- UI ---------- */
-  var CATS = [['all','الكل','🍽️'],['b','فطار','🌅'],['l','غدا','🍲'],['d','عشا','🌙'],['s','ساندوتشات','🥙'],['dr','مشروبات','🥤'],['sw','حلويات','🍮']];
-  var PORTIONS = [['half','نص',0.5],['one','عادي',1],['double','ضعف',2]];
+  var CATS = [['all','الكل','All','🍽️'],['b','فطار','Breakfast','🌅'],['l','غدا','Lunch','🍲'],['d','عشا','Dinner','🌙'],['s','ساندوتشات','Sandwiches','🥙'],['dr','مشروبات','Drinks','🥤'],['sw','حلويات','Desserts','🍮']];
+  var PORTIONS = [['half','نص','Half',0.5],['one','عادي','Normal',1],['double','ضعف','Double',2]];
   var st = {cat:'all', q:'', portion:'one'};
 
   function T(ar,en){ try{ if(typeof LANG!=='undefined' && LANG==='en') return en; }catch(e){} return ar; }
@@ -2397,7 +2517,7 @@
   function toast(msg){ var t=document.querySelector('#rm .rm-toast'); if(!t) return; t.textContent=msg; t.classList.add('on'); setTimeout(function(){ t.classList.remove('on'); }, 1600); }
 
   function addMeal(m){
-    var f = 1; PORTIONS.forEach(function(p){ if(p[0]===st.portion) f=p[2]; });
+    var f = 1; PORTIONS.forEach(function(p){ if(p[0]===st.portion) f=p[3]; });
     var mac = macrosFor(m, f);
     try {
       var d = (typeof today === 'function') ? today() : new Date().toISOString().slice(0,10);
@@ -2417,18 +2537,18 @@
     var q = st.q.trim();
     var rows = RMEALS.filter(function(m){
       if(st.cat!=='all' && m.cat!==st.cat) return false;
-      if(q && m.n.indexOf(q)<0 && !m.parts.some(function(p){ return (F[p[0]]&&F[p[0]].n||'').indexOf(q)>-1; })) return false;
+      if(q && m.n.indexOf(q)<0 && (m.en||'').toLowerCase().indexOf(q)<0 && !m.parts.some(function(p){ return (F[p[0]]&&F[p[0]].n||'').indexOf(q)>-1; })) return false;
       return true;
     });
     if(!rows.length){ list.innerHTML = '<div class="rm-e">'+T('مفيش وجبة بالاسم ده. جرّب كلمة تانية.','No meal matches that. Try another word.')+'</div>'; return; }
-    var f=1; PORTIONS.forEach(function(p){ if(p[0]===st.portion) f=p[2]; });
+    var f=1; PORTIONS.forEach(function(p){ if(p[0]===st.portion) f=p[3]; });
     list.innerHTML = rows.map(function(m){
       var mac = macrosFor(m, f);
       var g = Math.round(m.parts.reduce(function(a,p){ return a+p[1]; },0)*f);
-      var seg = PORTIONS.map(function(p){ return '<button data-p="'+p[0]+'" class="'+(st.portion===p[0]?'on':'')+'">'+p[1]+'</button>'; }).join('');
+      var seg = PORTIONS.map(function(p){ return '<button data-p="'+p[0]+'" class="'+(st.portion===p[0]?'on':'')+'">'+T(p[1],p[2])+'</button>'; }).join('');
       return '<div class="rm-i" data-id="'+m.id+'">'
         + '<div class="rm-ih"><div class="rm-ic">'+m.i+'</div><div style="flex:1">'
-        + '<div class="rm-n">'+m.n+'</div>'
+        + '<div class="rm-n">'+T(m.n, m.en||m.n)+'</div>'
         + '<div class="rm-k"><b>'+Math.round(mac[0])+'</b> '+T('سعرة','kcal')+' · '+T('حصة','portion')+' '+g+' '+T('جم','g')+'</div>'
         + '<div class="rm-mac"><span>'+T('بروتين','protein')+' '+mac[1].toFixed(1)+'</span><span>'+T('كارب','carbs')+' '+mac[2].toFixed(1)+'</span><span>'+T('دهون','fat')+' '+mac[3].toFixed(1)+'</span></div>'
         + '</div></div>'
@@ -2459,7 +2579,7 @@
     o.innerHTML='<div class="rm-top">'
       + '<div class="rm-h"><h2>'+T('وجبات جاهزة','Ready meals')+'</h2><button class="rm-x" type="button" aria-label="close">✕</button></div>'
       + '<input class="rm-s" type="search" placeholder="'+T('ابحث: كشري، فول، بشاميل…','Search: koshari, foul, bechamel…')+'">'
-      + '<div class="rm-c">'+CATS.map(function(c){ return '<button data-c="'+c[0]+'" class="'+(c[0]==='all'?'on':'')+'">'+c[2]+' '+c[1]+'</button>'; }).join('')+'</div>'
+      + '<div class="rm-c">'+CATS.map(function(c){ return '<button data-c="'+c[0]+'" class="'+(c[0]==='all'?'on':'')+'">'+c[3]+' '+T(c[1],c[2])+'</button>'; }).join('')+'</div>'
       + '</div><div class="rm-list"></div><div class="rm-toast"></div>';
     document.body.appendChild(o);
 
