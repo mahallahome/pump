@@ -6,7 +6,7 @@
    This is a safety net in the panel; the authoritative check belongs on the server. */
 (function () {
   if (window.__payGuard) return; window.__payGuard = 1;
-  var PRICE = { 30: 99, 365: 799 };
+  var PRICE = { 30: 199, 365: 1199 };
   var of = window.fetch;
   var refSeen = {}, imgSeen = {}, oldRefs = {}, checked = {};
 

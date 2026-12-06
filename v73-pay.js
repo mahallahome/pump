@@ -24,19 +24,29 @@
   function planOf(d) { var a = plans().filter(function (x) { return x.d === d; })[0]; return a || plans()[0]; }
   function label(d) { return d === 30 ? T('شهر', 'Monthly') : d === 365 ? T('سنة', 'Yearly') : d + ' ' + T('يوم', 'days'); }
 
+  function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
   function cards() {
     var sel = cur(), ps = plans();
+    var monthly = ps.filter(function (y) { return y.d === 30; })[0];
     return '<div class="pwp v73c">' + ps.map(function (x) {
-      var save = x.old ? x.old - x.p : 0;
+      var per = x.d === 30 ? T('شهر', 'month') : x.d === 365 ? T('سنة', 'year') : x.d + ' ' + T('يوم', 'days');
+      var sub = '';
+      if (x.d === 365 && monthly) {
+        sub = T(fmt(Math.round(x.p / 12)) + ' جنيه في الشهر بدل ' + fmt(monthly.p),
+                fmt(Math.round(x.p / 12)) + ' EGP/mo instead of ' + fmt(monthly.p));
+      } else if (x.old) {
+        sub = T('بدل ' + fmt(x.old), 'Instead of ' + fmt(x.old));
+      }
       return '<button type="button" class="' + (x.d === sel ? 'on' : '') + '" onclick="pwPlan(' + x.d + ')">'
         + '<b>' + label(x.d) + '</b>'
-        + '<span class="v73pr"><strong>' + x.p + '</strong> ' + T('جنيه', 'EGP') + ' / ' + (x.d === 30 ? T('شهر', 'month') : x.d === 365 ? T('سنة', 'year') : x.d + ' ' + T('يوم', 'days')) + '</span>'
-        + (save ? '<small>' + T('بدل ', 'Instead of ') + x.old + ' \u2014 ' + T('توفير ', 'save ') + save + '</small>' : '<small>&nbsp;</small>')
+        + '<span class="v73pr"><strong>' + fmt(x.p) + '</strong> ' + T('جنيه', 'EGP') + ' / ' + per + '</span>'
+        + '<small>' + (sub || '&nbsp;') + '</small>'
         + '<i class="v73go">' + (x.d === sel ? T('مختارة', 'Selected') : T('اشترك', 'Subscribe')) + '</i>'
         + '</button>';
     }).join('') + '</div>';
   }
 
+  window.__v73cards = cards;
   function ref() { try { return pwRef(); } catch (e) { return ''; } }
   /* the reference code starts with PUMP- (older saved codes keep their digits) */
   var oref = window.pwRef;
@@ -56,7 +66,7 @@
   function stepTransfer(n) {
     var p = planOf(cur());
     return row(n, T('حوّل المبلغ بفودافون كاش أو إنستاباي', 'Transfer by Vodafone Cash or InstaPay'),
-      '<div class="note">' + T('المبلغ: ', 'Amount: ') + p.p + ' ' + T('جنيه', 'EGP') + '</div>'
+      '<div class="note">' + T('المبلغ: ', 'Amount: ') + fmt(p.p) + ' ' + T('جنيه', 'EGP') + '</div>'
       + '<div class="pwpay"><span>' + T('الرقم', 'Number') + '</span><b dir="ltr">' + esc(num()) + '</b>'
       + '<button class="pwcp" type="button" onclick="pwCopy(this)">' + T('نسخ', 'Copy') + '</button></div>');
   }
@@ -209,7 +219,7 @@
     + '.pw .pwp.v73c button{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:22px 10px 14px;min-height:150px;border-radius:18px;font-family:inherit;text-align:center}'
     + '.pw .pwp.v73c b{font-size:18px;font-weight:800}'
     + '.pw .pwp.v73c .v73pr{white-space:nowrap;font-size:13px}.pw .pwp.v73c .v73pr strong{font-size:27px}.pw .pwp.v73c small{opacity:.8;font-size:12.5px}'
-    + '.pw .pwp.v73c small{opacity:.75;font-size:12px}'
+    + '.pw .pwp.v73c small{opacity:.75;font-size:11.5px;white-space:nowrap;letter-spacing:0}'
     + '.pw .pwp.v73c span{font-size:15px}.pw .pwp.v73c strong{font-size:26px;font-weight:800}'
     + '.pw .pwp.v73c s{opacity:.55}'
     + '.pw .pwp.v73c .v73go{font-style:normal;margin-top:auto;font-weight:800;font-size:13.5px;padding:8px 18px;border-radius:999px;border:1px solid currentColor}'
