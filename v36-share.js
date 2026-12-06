@@ -70,7 +70,7 @@ function scRender(o) {
     x.strokeStyle = 'rgba(217,164,65,.35)'; x.lineWidth = 2;
     x.beginPath(); x.moveTo(340, 1700); x.lineTo(740, 1700); x.stroke();
     x.fillStyle = '#97a39c'; x.font = scFont(34, 500);
-    x.fillText(scT('حمّل تطبيق بمب وابدأ رحلتك', 'Get the Pump app and start your journey'), 540, 1770);
+    x.fillText(scT('حمّل تطبيق Pump وابدأ رحلتك', 'Get the Pump app and start your journey'), 540, 1770);
     x.fillStyle = '#d9a441'; x.font = scFont(36);
     x.fillText('mahallahome.github.io/pump', 540, 1830);
     return cv;
@@ -158,7 +158,7 @@ function scShare(kind, extra) {
                 navigator.share({
                     files: [file],
                     title: 'Pump',
-                    text: scT('تمريني النهارده على بمب 💪', 'My workout on Pump 💪')
+                    text: scT('تمريني النهارده على Pump 💪', 'My workout on Pump 💪')
                 }).then(function() { note(''); }).catch(function() { note(''); });
             } else {
                 var a = document.createElement('a');

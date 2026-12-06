@@ -1,6 +1,6 @@
 {
-  "name": "بمب · Pump",
-  "short_name": "بمب",
+  "name": "Pump",
+  "short_name": "Pump",
   "description": "تمرينك · أكلك · خطتك — Train, Eat, Plan",
   "id": "./",
   "start_url": "./?src=pwa",
