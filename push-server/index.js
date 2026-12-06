@@ -78,7 +78,8 @@ async function handle(req, env) {
     if ((await bump(env, 's:' + ipEarly)) > RL_SUBS) return json(env, req, { error: 'too many requests' }, 429);
     return json(env, req, { key: publicKeyOf(env.VAPID_PRIVATE_JWK) });
   }
-  if (req.method !== 'POST') return json(env, req, { error: 'not found' }, 404);
+  const isProRead = (req.method === 'GET' || req.method === 'POST') && url.pathname === '/v1/pro';
+  if (req.method !== 'POST' && !isProRead) return json(env, req, { error: 'not found' }, 404);
   const o = req.headers.get('Origin');
   if (!allowed(env, o)) return json(env, req, { error: 'forbidden' }, 403);
   if (url.pathname === '/v1/pro') {
