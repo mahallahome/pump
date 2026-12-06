@@ -10,11 +10,37 @@
     if (location.hash.indexOf('#import=') === 0) {
       var b64 = location.hash.slice(8).replace(/-/g, '+').replace(/_/g, '/');
       var data = JSON.parse(decodeURIComponent(escape(atob(b64))));
-      var TM_KEYS = ['gymawi','gymawi_log','gymawi_prog','gymawi_gym','gymawi_ramadan','gymawi_shop','gymawi_chl','gymawi_custom','gymawi_badges','gymawi_smart','gymawi_remind','gymawi_remind_fired','gymawi_lw_rest','gymawi_rest','gymawi_w','gymawi_chat','gymawi_h','gymawi_d','gymawi_water','cust','gymawi_lang','gymawi_ref','gymawi_refer','gymawi_refby','gymawi_seen','gymawi_checkin'];
+      var TM_KEYS = ['gymawi','gymawi_log','gymawi_prog','gymawi_gym','gymawi_ramadan','gymawi_shop','gymawi_chl','gymawi_custom','gymawi_badges','gymawi_smart','gymawi_remind','gymawi_remind_fired','gymawi_lw_rest','gymawi_rest','gymawi_w','gymawi_chat','gymawi_h','gymawi_d','gymawi_water','cust','gymawi_lang','gymawi_ref','gymawi_refer','gymawi_refby','gymawi_seen','gymawi_checkin','pump_owner'];
       TM_KEYS.forEach(function(k) { if (typeof data[k] === 'string') { try { localStorage.setItem(k, data[k]); } catch (e) {} } });
       try { localStorage.setItem('gymawi_moved', '1'); } catch (e) {}
       location.replace(location.pathname + location.search);
     }
+  } catch (e) {}
+})();
+</script>
+<script>
+/* Moved: the app now lives at https://pump-app.pages.dev
+   On the old GitHub Pages address this sends you there, carrying this browser's saved
+   data across once (a different address means different storage). On the new address
+   it does nothing. */
+(function(){
+  try {
+    if (location.hostname !== 'mahallahome.github.io') return;
+    var T = 'https://pump-app.pages.dev';
+    var path = location.pathname.replace(/^\/pump\/?/, '/');
+    var q = location.search || ''; q = q ? q + '&moved=1' : '?moved=1';
+    var hash = location.hash || '';
+    if (!hash) {
+      var seen = null; try { seen = localStorage.getItem('pump_exported'); } catch (e) {}
+      if (!seen) {
+        var KEYS = ['gymawi_log','gymawi_prog','gymawi_gym','gymawi_ramadan','gymawi_shop','gymawi_chl','gymawi_custom','gymawi_badges','gymawi_smart','gymawi_remind','gymawi_remind_fired','gymawi_lw_rest','gymawi_rest','gymawi_w','gymawi_chat','gymawi_h','gymawi_d','gymawi_water','cust','gymawi_lang','gymawi_ref','gymawi_refer','gymawi_refby','gymawi_seen','gymawi_checkin','gymawi','pump_owner'];
+        var d = {}, n = 0;
+        KEYS.forEach(function(k){ var v = null; try { v = localStorage.getItem(k); } catch (e) {} if (typeof v === 'string') { d[k] = v; n++; } });
+        if (n) { hash = '#import=' + btoa(unescape(encodeURIComponent(JSON.stringify(d)))).replace(/\+/g,'-').replace(/\//g,'_'); }
+        try { localStorage.setItem('pump_exported','1'); } catch (e) {}
+      }
+    }
+    location.replace(T + path + q + hash);
   } catch (e) {}
 })();
 </script>
