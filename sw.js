@@ -1,5 +1,5 @@
 /* بمب (Pump) service worker — offline app shell */
-var CACHE = 'pump-v19';
+var CACHE = 'pump-v20';
 var SHELL = [
   './',
   'index.html',
@@ -9,7 +9,7 @@ var SHELL = [
   'v39-exlib.js', 'v40-live.js',
   'v41-reminders.js', 'v42-weekly.js', 'v43-planbuilder.js', 'v44-badges.js',
   'v45-smart.js', 'v46-checkin.js', 'v47-meals.js', 'v48-meals-me.js', 'v49-meals-more.js',
-  'v50-meals-1000.js', 'meals-2.js', 'v52-weekfix.js', 'v53-figfix.js', 'v54-doctor.js', 'v55-authfix.js', 'v56-polish.js', 'v57-reset.js', 'v58-account.js', 'v63-chpw.js', 'v64-hits.js', 'v65-meals-ready.js', 'v59-ring.js', 'v61-push.js',
+  'v50-meals-1000.js', 'meals-2.js', 'v52-weekfix.js', 'v53-figfix.js', 'v54-doctor.js', 'v55-authfix.js', 'v56-polish.js', 'v57-reset.js', 'v58-account.js', 'v63-chpw.js', 'v64-hits.js', 'v67-proverify.js', 'v65-meals-ready.js', 'v59-ring.js', 'v61-push.js',
     'v60-name.js', 'v62-moved.js',
   'hero-gym.jpg',
   'manifest.webmanifest',
