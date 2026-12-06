@@ -40,7 +40,7 @@ function scRender(o) {
     x.fillStyle = '#d9a441'; x.font = scFont(96);
     x.fillText('Pump', 540, 400);
     x.fillStyle = '#97a39c'; x.font = scFont(30, 500);
-    x.fillText('G Y M A W I', 540, 450);
+    x.fillText('T R A I N · E A T · P L A N', 540, 450);
     /* title */
     x.fillStyle = '#ecebe4'; x.font = scFont(62);
     x.fillText(o.title, 540, 640);
