@@ -163,7 +163,7 @@
       .then(function (x) {
         var bar = document.getElementById('trialbar');
         if (!bar) return;
-        var until = x && (x.until || x.pro_until || x.trial_until || null);
+        var until = x && (x.until || x.trial_until || null);
         var end = until ? new Date(until).getTime() : 0;
         if (!end || end < Date.now()) return;
         var days = Math.max(0, Math.ceil((end - Date.now()) / 86400000));

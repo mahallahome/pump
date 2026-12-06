@@ -271,12 +271,15 @@ html[dir=ltr] #intro .in-p{max-width:34ch}
 body.intro-lock{overflow:hidden}
 @media (prefers-reduced-motion:reduce){#intro .in-bg img,#intro .in-top,#intro .in-kick,#intro .in-h .ln>span,#intro .in-p,#intro .in-cta,#intro .in-foot{animation:none!important;transform:none!important;opacity:1!important}}
 
+html[data-theme="light"] .note,html[data-theme="light"] .m,html[data-theme="light"] .mute,html[data-theme="light"] small,html[data-theme="light"] .sub,html[data-theme="light"] .h-cap,html[data-theme="light"] .by,html[data-theme="light"] .tg2,html[data-theme="light"] .cap,html[data-theme="light"] label,html[data-theme="light"] summary{color:#5C6A60!important}
+html[data-theme="light"] .card,html[data-theme="light"] .dash{box-shadow:0 8px 26px rgba(17,23,19,.07)!important}
+html[data-theme="light"] .rings .rg b{color:#111713!important}
 </style>
 <style>
 /* ===== v48 premium skin: dark mode + button system ===== */
 :root:root:root:root{--bg:#070A09;--card:#0E1411;--soft:#141B17;--ink:#F4F2E8;--mute:#93A097;--line:rgba(255,255,255,.085);--acc:#E9C565;--accfg:#0A0F0C;--gold:#E9C565;--hi:#E9C565;--dim:#8B978F}
 html[data-theme="light"]:root:root:root{--bg:#F3F0E7;--card:#FFFFFF;--soft:#EDE9DE;--ink:#111713;--mute:#6E7A72;--line:rgba(17,23,19,.12);--acc:#111713;--accfg:#F6F2E6;--gold:#B08A2E;--hi:#B08A2E;--dim:#6E7A72}
-html[data-theme="dark"] body,body{background:radial-gradient(150% 75% at 50% -22%,#101C16 0%,#080C0A 50%,#050807 100%) fixed,#070A09;-webkit-font-smoothing:antialiased}
+html[data-theme="dark"] body{background:radial-gradient(150% 75% at 50% -22%,#101C16 0%,#080C0A 50%,#050807 100%) fixed,#070A09;-webkit-font-smoothing:antialiased}body{background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
 h1,h2{font-family:Alexandria,Tajawal,sans-serif;letter-spacing:-.4px}
 h1{font-size:31px}h2{font-size:18.5px;letter-spacing:-.2px}
 .card{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.012) 42%,rgba(255,255,255,0)),var(--card);border:1px solid rgba(255,255,255,.075);border-radius:22px;padding:18px;box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 26px 50px -34px rgba(0,0,0,.95)}
@@ -622,7 +625,10 @@ footer{padding-bottom:calc(128px + env(safe-area-inset-bottom,0px))!important}
   #intro .in-h{font-size:76px!important}
 }
 </style>
-</head>
+<style>/* theme tokens: the professional skin reads these, so light and dark both work */
+:root{--acc-tint:rgba(233,197,101,.15);--acc-line:rgba(233,197,101,.38);--btn-fill:linear-gradient(180deg,#e2c37d,#c9a455);--btn-ink:#0b1020}
+html[data-theme="light"]{--acc-tint:rgba(17,23,19,.06);--acc-line:rgba(17,23,19,.22);--btn-fill:#141B17;--btn-ink:#F6F2E6}
+</style></head>
 <body>
 <div id="intro" role="dialog" aria-modal="true" aria-label="Pump">
 <div class="in-bg"><img id="in_img" src="hero-gym.jpg" alt="" fetchpriority="high" decoding="async"></div>
