@@ -80,6 +80,7 @@
     /* 2) تبويب المزيد: نفس الزرار اللي موجود في الكود، بس ظاهر وبيشتغل صح */
     var m = document.getElementById('btnInstall');
     if (m) {
+      try { if (m.parentNode && m.parentNode.firstElementChild !== m) m.parentNode.insertBefore(m, m.parentNode.firstElementChild); } catch (e) {}
       m.classList.remove('hide');
       m.style.cssText = STYLE + ';margin-top:6px';
       m.innerHTML = btnHTML();
