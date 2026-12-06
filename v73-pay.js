@@ -33,7 +33,7 @@
       var off = '';
       if (x.d === 365 && monthly) {
         var pct = Math.round((1 - x.p / (monthly.p * 12)) * 100);
-        off = '<em class="v73off">' + T('خصم ' + pct + '%', pct + '% off') + '</em>';
+        off = '<span class="v73off"><span class="v73offt">' + T('خصم', 'Off') + '</span><span class="v73offn" dir="ltr">' + pct + '%</span></span>';
       }
       return '<button type="button" class="' + (x.d === sel ? 'on' : '') + '" onclick="pwPlan(' + x.d + ')">'
         + off
@@ -227,7 +227,9 @@
     + '.pw .pwp.v73c small{display:none}'
     + '.pw .pwp.v73c .v73go{font-style:normal;margin-top:auto;font-weight:800;font-size:13px;padding:8px 16px;border-radius:999px;border:1px solid var(--line)}'
     + '.pw .pwp.v73c button.on .v73go{background:#E9C565;color:#141005!important;border-color:transparent}'
-    + '.pw .pwp.v73c .v73off{position:absolute;top:-5px;left:-5px;z-index:3;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#f5dfa0,#d8b163 55%,#c9a55a);color:#141005;font-style:normal;font-size:15px;font-weight:800;line-height:1.5;padding:7px 14px;border-radius:999px;white-space:nowrap;direction:rtl;unicode-bidi:isolate;box-shadow:0 8px 18px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.5);border:1px solid rgba(20,16,5,.15)}'
+    + '.pw .pwp.v73c .v73off{position:absolute;top:-5px;left:-5px;z-index:3;display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#f5dfa0,#d8b163 55%,#c9a55a);color:#141005!important;font-style:normal;font-size:15px!important;font-weight:800!important;line-height:1.5;padding:7px 14px;border-radius:999px;white-space:nowrap;direction:rtl;box-shadow:0 8px 18px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.5);border:1px solid rgba(20,16,5,.15)}'
+    + '.pw .pwp.v73c .v73off span{font-size:15px!important;font-weight:800!important;line-height:1.5;color:#141005!important;display:inline-block}'
+    + '.pw .pwp.v73c .v73off .v73offn{direction:ltr;unicode-bidi:isolate}'
     + '.pw .v73after{margin-top:10px}'
     + '.pw .v73ph{display:grid;grid-template-columns:42% 1fr;gap:8px;margin:10px 0 6px}'
     + '.pw .v73ph select,.pw .v73ph input{min-height:50px;font-size:16px;border-radius:12px;width:100%}'
