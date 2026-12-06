@@ -24,19 +24,29 @@
   function planOf(d) { var a = plans().filter(function (x) { return x.d === d; })[0]; return a || plans()[0]; }
   function label(d) { return d === 30 ? T('شهر', 'Monthly') : d === 365 ? T('سنة', 'Yearly') : d + ' ' + T('يوم', 'days'); }
 
+  function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
   function cards() {
     var sel = cur(), ps = plans();
+    var monthly = ps.filter(function (y) { return y.d === 30; })[0];
     return '<div class="pwp v73c">' + ps.map(function (x) {
-      var save = x.old ? x.old - x.p : 0;
+      var per = x.d === 30 ? T('شهر', 'month') : x.d === 365 ? T('سنة', 'year') : x.d + ' ' + T('يوم', 'days');
+      var sub = '';
+      if (x.d === 365 && monthly) {
+        sub = T('يعني ' + fmt(Math.round(x.p / 12)) + ' جنيه في الشهر بدل ' + fmt(monthly.p),
+                fmt(Math.round(x.p / 12)) + ' EGP a month instead of ' + fmt(monthly.p));
+      } else if (x.old) {
+        sub = T('بدل ' + fmt(x.old), 'Instead of ' + fmt(x.old));
+      }
       return '<button type="button" class="' + (x.d === sel ? 'on' : '') + '" onclick="pwPlan(' + x.d + ')">'
         + '<b>' + label(x.d) + '</b>'
-        + '<span class="v73pr"><strong>' + x.p + '</strong> ' + T('جنيه', 'EGP') + ' / ' + (x.d === 30 ? T('شهر', 'month') : x.d === 365 ? T('سنة', 'year') : x.d + ' ' + T('يوم', 'days')) + '</span>'
-        + (save ? '<small>' + T('بدل ', 'Instead of ') + x.old + ' \u2014 ' + T('توفير ', 'save ') + save + '</small>' : '<small>&nbsp;</small>')
+        + '<span class="v73pr"><strong>' + fmt(x.p) + '</strong> ' + T('جنيه', 'EGP') + ' / ' + per + '</span>'
+        + '<small>' + (sub || '&nbsp;') + '</small>'
         + '<i class="v73go">' + (x.d === sel ? T('مختارة', 'Selected') : T('اشترك', 'Subscribe')) + '</i>'
         + '</button>';
     }).join('') + '</div>';
   }
 
+  window.__v73cards = cards;
   function ref() { try { return pwRef(); } catch (e) { return ''; } }
   /* the reference code starts with PUMP- (older saved codes keep their digits) */
   var oref = window.pwRef;
@@ -56,7 +66,7 @@
   function stepTransfer(n) {
     var p = planOf(cur());
     return row(n, T('حوّل المبلغ بفودافون كاش أو إنستاباي', 'Transfer by Vodafone Cash or InstaPay'),
-      '<div class="note">' + T('المبلغ: ', 'Amount: ') + p.p + ' ' + T('جنيه', 'EGP') + '</div>'
+      '<div class="note">' + T('المبلغ: ', 'Amount: ') + fmt(p.p) + ' ' + T('جنيه', 'EGP') + '</div>'
       + '<div class="pwpay"><span>' + T('الرقم', 'Number') + '</span><b dir="ltr">' + esc(num()) + '</b>'
       + '<button class="pwcp" type="button" onclick="pwCopy(this)">' + T('نسخ', 'Copy') + '</button></div>');
   }
