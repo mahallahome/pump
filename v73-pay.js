@@ -7,8 +7,8 @@
   if (window.__pumpPay) return; window.__pumpPay = 1;
   var STORE = 'pump_proof_tmp';
   /* switches: both stay off until the server side is confirmed (see report) */
-  var PHONE_AUTH = false;   /* sign in with mobile number: needs Supabase "Confirm email" turned off */
-  var PUMP_REF = false;     /* reference code starting with PUMP- instead of GYM- */
+  var PHONE_AUTH = true;    /* sign in with mobile number: needs Supabase "Confirm email" turned off */
+  var PUMP_REF = true;      /* reference code starting with PUMP- instead of GYM- */
   function EN() { try { return typeof LANG !== 'undefined' && LANG === 'en'; } catch (e) { return false; } }
   function T(ar, en) { return EN() ? en : ar; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
