@@ -48,10 +48,16 @@
 
   var tmr = null;
   function hasResults(input) {
-    var box = input.closest('form, section, div') || document.body;
-    var sels = ['.rm-i', '.fd-i', '.card', 'li', '.row', '[data-id]'];
-    for (var i = 0; i < sels.length; i++) {
-      if (box.querySelectorAll(sels[i]).length > 0) return true;
+    /* a search found something when a result row in the same screen actually contains the
+       typed words. Looking for "any .card" counted the page's own static cards, so a real
+       search with results was logged as a miss. */
+    var q = (input.value || '').trim().toLowerCase();
+    if (q.length < 2) return true;
+    var scope = input.closest('section') || input.closest('main') || document.body;
+    var nodes = scope.querySelectorAll('.rm-i, .fd-i, li, [data-id], .row, .card');
+    for (var i = 0; i < nodes.length; i++) {
+      var t = (nodes[i].textContent || '').toLowerCase();
+      if (t && t.indexOf(q) > -1) return true;
     }
     return false;
   }

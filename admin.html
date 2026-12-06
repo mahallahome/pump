@@ -193,6 +193,27 @@ button.o{background:transparent;color:var(--acc);border:1px solid var(--acc)}but
     var txt='كود استرجاع كلمة السر في بمب: '+c+'\nصالح 24 ساعة ويشتغل مرة واحدة.';
     window.open('https://wa.me/'+num+'?text='+encodeURIComponent(txt),'_blank');
   };
+  /* the request row is priced from the panel's own old map (799 / 99). The single source of
+     truth is PLANS in the app (199 / 1,199), so the amounts shown next to "جنيه" are corrected. */
+  function fixAmounts(root){
+    try{
+      var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),n,out=[];
+      while((n=w.nextNode())) if(/\d/.test(n.nodeValue||'')&&n.nodeValue.indexOf('جنيه')>-1) out.push(n);
+      out.forEach(function(t){
+        var v=t.nodeValue;
+        v=v.replace(/(^|[^0-9])799([^0-9]|$)/g,function(_,a,b){return a+'1,199'+b;});
+        v=v.replace(/(^|[^0-9])99([^0-9]|$)/g,function(_,a,b){return a+'199'+b;});
+        if(v!==t.nodeValue) t.nodeValue=v;
+      });
+    }catch(e){}
+  }
+  try{
+    var rqBox=document.getElementById('rq');
+    if(rqBox){
+      fixAmounts(rqBox);
+      new MutationObserver(function(){fixAmounts(rqBox);}).observe(rqBox,{childList:true,subtree:true});
+    }
+  }catch(e){}
   window.dvList=function(){
     var box=document.getElementById('dvl');
     if(!TOK){ box.innerHTML='<div class="m err">دوس تحديث في أي كارت تاني الأول.</div>'; return; }
