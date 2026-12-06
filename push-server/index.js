@@ -10,6 +10,7 @@ const TEXT = {
 const SUPA = 'https://gipkthnbydelqnfwpjao.supabase.co';
 const DOCTOR_URL = SUPA + '/functions/v1/doctor';
 const DOCTOR_KEY = 'sb_publishable_ZQ4w9gc5DG9a6E7Sb4rluw_T8-tRcUz';
+const PUSH_DAY_CAP = 2;                                     /* max reminders per subscription per local day */
 const DOCTOR_RL_HOUR = 40;                                  /* max doctor calls per user per hour */
 const DOCTOR_RL_IP = 600;
 const PRO_RL_HOUR = 300;                                    /* pro-content reads per account per hour */                                   /* wide per-IP ceiling (CGNAT: many users share one IP) */
@@ -159,16 +160,34 @@ async function handle(req, env) {
 
 async function cron(env) {
   const now = Math.floor(Date.now() / 1000);
-  const due = await env.DB.prepare('SELECT r.sub_id,r.kind,r.hhmm,r.dow,r.next_at,r.skip_day,s.endpoint,s.p256dh,s.auth,s.tz,s.lang FROM rules r JOIN subs s ON s.id=r.sub_id WHERE r.next_at<=? ORDER BY r.next_at LIMIT 100').bind(now).all();
+  const due = await env.DB.prepare('SELECT r.sub_id,r.kind,r.hhmm,r.dow,r.next_at,r.skip_day,r.last_sent,s.endpoint,s.p256dh,s.auth,s.tz,s.lang FROM rules r JOIN subs s ON s.id=r.sub_id WHERE r.next_at<=? ORDER BY r.next_at LIMIT 100').bind(now).all();
   for (const r of due.results || []) {
     const late = now - r.next_at > 6 * 3600;                 /* missed by hours: do not send stale reminders */
     const skip = r.skip_day && r.skip_day === localDay(r.tz, r.next_at * 1000);
     let gone = false;
+    let sent = false;
     if (!late && !skip) {
-      try { const x = await sendPush({ endpoint: r.endpoint, keys: { p256dh: r.p256dh, auth: r.auth } }, payload(r.kind, r.lang), vapid(env), { ttl: 3600 }); gone = x.gone; } catch (e) {}
+      /* daily cap: never more than PUSH_DAY_CAP reminders in one local day for this subscription */
+      const day = localDay(r.tz, r.next_at * 1000);
+      let n = 0;
+      try {
+        const row = await env.DB.prepare('SELECT n FROM sent_day WHERE sub_id=? AND day=?').bind(r.sub_id, day).first();
+        n = (row && row.n) || 0;
+      } catch (e) {}
+      if (n < PUSH_DAY_CAP) {
+        try {
+          const x = await sendPush({ endpoint: r.endpoint, keys: { p256dh: r.p256dh, auth: r.auth } }, payload(r.kind, r.lang), vapid(env), { ttl: 3600 });
+          gone = x.gone; sent = true;
+        } catch (e) {}
+      }
+      if (sent) {
+        try {
+          await env.DB.prepare('INSERT INTO sent_day(sub_id,day,n) VALUES(?,?,1) ON CONFLICT(sub_id,day) DO UPDATE SET n=sent_day.n+1').bind(r.sub_id, day).run();
+        } catch (e) {}
+      }
     }
     if (gone) { await env.DB.batch([env.DB.prepare('DELETE FROM rules WHERE sub_id=?').bind(r.sub_id), env.DB.prepare('DELETE FROM subs WHERE id=?').bind(r.sub_id)]); continue; }
-    await env.DB.prepare('UPDATE rules SET next_at=?, last_sent=? WHERE sub_id=? AND kind=?').bind(nextAt(r.tz, r.hhmm, r.dow, now), (late || skip) ? null : now, r.sub_id, r.kind).run();
+    await env.DB.prepare('UPDATE rules SET next_at=?, last_sent=? WHERE sub_id=? AND kind=?').bind(nextAt(r.tz, r.hhmm, r.dow, now), sent ? now : (late || skip ? null : r.last_sent || null), r.sub_id, r.kind).run();
   }
 }
 
