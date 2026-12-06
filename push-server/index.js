@@ -9,7 +9,8 @@ const TEXT = {
 
 const DOCTOR_URL = 'https://gipkthnbydelqnfwpjao.supabase.co/functions/v1/doctor';
 const DOCTOR_KEY = 'sb_publishable_ZQ4w9gc5DG9a6E7Sb4rluw_T8-tRcUz';
-const DOCTOR_RL_HOUR = 40;                                  /* max doctor calls per IP per hour */
+const DOCTOR_RL_HOUR = 40;                                  /* max doctor calls per user per hour */
+const DOCTOR_RL_IP = 600;                                   /* wide per-IP ceiling (CGNAT: many users share one IP) */
 
 const sha = async (s) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map((x) => x.toString(16).padStart(2, '0')).join('');
 
@@ -68,15 +69,23 @@ async function handle(req, env) {
        No CORS in the middle, the user's own token is forwarded so its quota still applies. */
     const ip = req.headers.get('CF-Connecting-IP') || 'unknown';
     const hour = new Date().toISOString().slice(0, 13);
-    let used = 0;
+    const auth = req.headers.get('authorization') || '';
+    /* who is calling: the token's sub, so the limit follows the account, not the network */
+    let uid = '';
     try {
-      const row = await env.DB.prepare('INSERT INTO doctor_rl(id,hour,n) VALUES(?,?,1) ON CONFLICT(id,hour) DO UPDATE SET n=doctor_rl.n+1 RETURNING n').bind(ip, hour).first();
-      used = row ? row.n : 1;
-    } catch (e) { used = 1; }
-    if (used > DOCTOR_RL_HOUR) return json(env, req, { error: 'too many requests' }, 429);
+      const part = auth.replace(/^Bearer\s+/i, '').split('.')[1];
+      if (part) uid = String(JSON.parse(atob(part.replace(/-/g, '+').replace(/_/g, '/'))).sub || '');
+    } catch (e) { uid = ''; }
+    const bump = async (key) => {
+      try {
+        const row = await env.DB.prepare('INSERT INTO doctor_rl(id,hour,n) VALUES(?,?,1) ON CONFLICT(id,hour) DO UPDATE SET n=doctor_rl.n+1 RETURNING n').bind(key, hour).first();
+        return row ? row.n : 1;
+      } catch (e) { return 1; }
+    };
+    if ((await bump('ip:' + ip)) > DOCTOR_RL_IP) return json(env, req, { error: 'too many requests' }, 429);
+    if (uid && (await bump('u:' + uid)) > DOCTOR_RL_HOUR) return json(env, req, { error: 'too many requests' }, 429);
     const body = await req.text();
     if (!body || body.length > 4000) return json(env, req, { error: 'bad request' }, 400);
-    const auth = req.headers.get('authorization') || '';
     const r = await fetch(DOCTOR_URL, {
       method: 'POST',
       headers: { 'content-type': 'application/json', apikey: DOCTOR_KEY, authorization: auth },
