@@ -79,16 +79,20 @@
   var CC = [['20','مصر','Egypt'],['966','السعودية','Saudi Arabia'],['971','الإمارات','UAE'],['965','الكويت','Kuwait'],['974','قطر','Qatar'],['973','البحرين','Bahrain'],['968','عُمان','Oman'],['962','الأردن','Jordan'],['961','لبنان','Lebanon'],['964','العراق','Iraq'],['970','فلسطين','Palestine'],['963','سوريا','Syria'],['967','اليمن','Yemen'],['218','ليبيا','Libya'],['249','السودان','Sudan'],['213','الجزائر','Algeria'],['212','المغرب','Morocco'],['216','تونس','Tunisia'],['90','تركيا','Turkey'],['44','بريطانيا','UK'],['1','أمريكا وكندا','US / Canada'],['49','ألمانيا','Germany'],['33','فرنسا','France'],['39','إيطاليا','Italy']];
   window.pwPh = function (el) {
     var box = el.closest('.v73ph'); if (!box) return;
-    var cc = box.querySelector('.pwcc').value, n = (box.querySelector('.pwph').value || '').replace(/\D/g, '').replace(/^0+/, '');
-    if (n.indexOf(cc) === 0 && n.length > cc.length + 6) n = n.slice(cc.length);
+    var raw = (box.querySelector('.pwph').value || '').trim();
     var e = box.parentNode.querySelector('.pwe');
-    if (e) e.value = (n.length >= 6 && n.length <= 12) ? (cc + n + '@phone.pump') : '';
+    if (!e) return;
+    /* an email address passes through unchanged, so older accounts still sign in */
+    if (raw.indexOf('@') > -1) { e.value = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw) ? raw.toLowerCase() : ''; return; }
+    var cc = box.querySelector('.pwcc').value, n = raw.replace(/\D/g, '').replace(/^0+/, '');
+    if (n.indexOf(cc) === 0 && n.length > cc.length + 6) n = n.slice(cc.length);
+    e.value = (n.length >= 6 && n.length <= 12) ? (cc + n + '@phone.pump') : '';
   };
   function phoneBlock() {
     var opts = CC.map(function (c) { return '<option value="' + c[0] + '">' + T(c[1], c[2]) + ' +' + c[0] + '</option>'; }).join('');
     return '<div class="v73ph"><select class="pwcc" dir="ltr" onchange="pwPh(this)" aria-label="' + T('كود الدولة', 'Country code') + '">' + opts + '</select>'
-      + '<input class="pwph" dir="ltr" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="' + T('رقم الموبايل', 'Mobile number') + '" oninput="pwPh(this)"></div>'
-      + '<div class="note v73nt">' + T('بتدخل برقمك وكلمة السر. مفيش كود SMS.', 'You sign in with your number and password. No SMS code.') + '</div>';
+      + '<input class="pwph" dir="ltr" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="' + T('رقم الموبايل أو الإيميل', 'Mobile number or email') + '" oninput="pwPh(this)"></div>'
+      + '<div class="note v73nt">' + T('بتدخل برقم موبايلك أو إيميلك وكلمة السر. مفيش كود SMS.', 'Sign in with your mobile number or email and password. No SMS code.') + '</div>';
   }
   function phoneify(root) {
     var e = root.querySelector('.pwe'); if (!e) return;
