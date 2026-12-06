@@ -1,4 +1,31 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<script>
+/* Moved: the app now lives at https://pump-app.pages.dev
+   On the old GitHub Pages address this sends you there, carrying this browser's saved
+   data across once (a different address means different storage). On the new address
+   it does nothing. */
+(function(){
+  try {
+    if (location.hostname !== 'mahallahome.github.io') return;
+    var T = 'https://pump-app.pages.dev';
+    var path = location.pathname.replace(/^\/pump\/?/, '/');
+    var q = location.search || ''; q = q ? q + '&moved=1' : '?moved=1';
+    var hash = location.hash || '';
+    if (!hash) {
+      var seen = null; try { seen = localStorage.getItem('pump_exported'); } catch (e) {}
+      if (!seen) {
+        var KEYS = ['gymawi_log','gymawi_prog','gymawi_gym','gymawi_ramadan','gymawi_shop','gymawi_chl','gymawi_custom','gymawi_badges','gymawi_smart','gymawi_remind','gymawi_remind_fired','gymawi_lw_rest','gymawi_rest','gymawi_w','gymawi_chat','gymawi_h','gymawi_d','gymawi_water','cust','gymawi_lang','gymawi_ref','gymawi_refer','gymawi_refby','gymawi_seen','gymawi_checkin','gymawi','pump_owner'];
+        var d = {}, n = 0;
+        KEYS.forEach(function(k){ var v = null; try { v = localStorage.getItem(k); } catch (e) {} if (typeof v === 'string') { d[k] = v; n++; } });
+        if (n) { hash = '#import=' + btoa(unescape(encodeURIComponent(JSON.stringify(d)))).replace(/\+/g,'-').replace(/\//g,'_'); }
+        try { localStorage.setItem('pump_exported','1'); } catch (e) {}
+      }
+    }
+    location.replace(T + path + q + hash);
+  } catch (e) {}
+})();
+</script>
+
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://gipkthnbydelqnfwpjao.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pump · لوحة المدرب</title>
@@ -29,7 +56,7 @@ h2{font-size:17px;margin:4px 0 10px}
 h3{font-size:14px;margin:10px 0 6px;color:var(--acc)}
 em{color:var(--mute);font-style:normal;font-size:12px}
 </style></head><body>
-<h1><span class="b">GYMAWI</span> لوحة المدرب</h1>
+<h1><span class="b">PUMP</span> لوحة المدرب</h1>
 <div id="msg" class="sub" style="text-align:center"></div>
 
 <div id="authbox" class="c hide">
