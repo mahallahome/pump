@@ -16,6 +16,12 @@
     en: ['Food and training', 'made for you.']
   };
 
+  /* first-screen sub line */
+  var SUB = {
+    ar: 'خطة تمرين وأكل مبنية على بياناتك، وبتتحدّث معاك كل أسبوع',
+    en: 'A training and food plan built on your data, updated with you every week.'
+  };
+
   /* ---------------- palette ---------------- */
   var P = {
     bg: '#0C0E10',      /* page */
@@ -80,7 +86,8 @@
     + 'border-radius:12px!important;color:' + P.ink + '!important;min-height:48px}'
     + 'input:focus,select:focus,textarea:focus{outline:2px solid ' + P.accLine + '!important;outline-offset:1px}'
     + 'select option{background:' + P.soft + '!important;color:' + P.ink + '!important}'
-    + 'select option:checked{background:' + P.soft + '!important;color:' + P.acc + '!important}'
+    + 'select option:checked,#cf option:checked{background:none!important;background-image:none!important;background-color:' + P.accTint + '!important;box-shadow:inset 0 0 0 1px ' + P.accLine + '!important;color:' + P.acc + '!important}'
+    + '#cf{height:auto!important;max-height:176px}'
     + 'summary{font-weight:800}'
 
     /* trial bar */
@@ -90,6 +97,7 @@
 
     /* ---------------- first screen ---------------- */
     + '#intro{background:' + P.bg + '!important}'
+    + '#intro .in-bg{height:44vh!important;bottom:auto!important;-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent);mask-image:linear-gradient(180deg,#000 55%,transparent)}'
     + '#intro .in-bg img{filter:saturate(.55) contrast(1.1) brightness(.66)!important}'
     + '#intro .in-veil{background:linear-gradient(180deg,rgba(12,14,16,.45) 0%,rgba(12,14,16,.74) 42%,#0C0E10 76%)!important}'
     + '#intro .in-grain{opacity:.1!important}'
@@ -183,6 +191,8 @@
     h.innerHTML = '<span class="ln">' + lines[0] + '</span>'
       + '<span class="ln"><span class="gold">' + lines[1] + '</span></span>';
     h.setAttribute('data-bh', '1');
+    var p = document.querySelector('#intro .in-p');
+    if (p) { p.setAttribute('data-en', SUB.en); p.textContent = EN ? SUB.en : SUB.ar; }
   }
 
   function statStrip() {
