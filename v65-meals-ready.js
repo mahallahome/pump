@@ -2468,13 +2468,14 @@
 }
 ];
 /* ---------- UI ---------- */
-  var CATS = [['all','الكل','All','🍽️'],['b','فطار','Breakfast','🌅'],['l','غدا','Lunch','🍲'],['d','عشا','Dinner','🌙'],['s','ساندوتشات','Sandwiches','🥙'],['dr','مشروبات','Drinks','🥤'],['sw','حلويات','Desserts','🍮']];
+  var CATS = [['all','الكل','All','🍽️'],['b','فطار','Breakfast','🌅'],['l','غدا','Lunch','🍲'],['d','عشا','Dinner','🌙'],['s','ساندوتشات','Sandwiches','🥙'],['dr','مشروبات','Drinks','🥤'],['sn','سناك','Snacks','🥜'],['sw','حلويات','Desserts','🍮']];
   var PORTIONS = [['half','نص','Half',0.5],['one','عادي','Normal',1],['double','ضعف','Double',2]];
-  var st = {cat:'all', q:'', portion:'one'};
+  var st = {cat:'all', q:'', portion:'one', lim:60};
 
   function T(ar,en){ try{ if(typeof LANG!=='undefined' && LANG==='en') return en; }catch(e){} return ar; }
 
   var CSS = ''
+  + '#rm .rm-more{display:block;width:100%;margin:6px 0 18px;padding:15px;border-radius:14px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:inherit;font-weight:800;cursor:pointer}'
   + '#rmBtn{margin:0 0 12px}'
   + '#rmBtn .rmb{width:100%;display:flex;align-items:center;gap:12px;border:1px solid var(--line);background:linear-gradient(160deg,color-mix(in srgb,var(--gold,#e9c565) 16%,var(--card)),var(--card));color:var(--ink);border-radius:18px;padding:14px 16px;font-family:inherit;cursor:pointer;text-align:start}'
   + '#rmBtn .rmb .ic{font-size:24px;line-height:1}'
@@ -2540,6 +2541,7 @@
       if(q && m.n.indexOf(q)<0 && (m.en||'').toLowerCase().indexOf(q)<0 && !m.parts.some(function(p){ return (F[p[0]]&&F[p[0]].n||'').indexOf(q)>-1; })) return false;
       return true;
     });
+    var total = rows.length; rows = rows.slice(0, st.lim);
     if(!rows.length){ list.innerHTML = '<div class="rm-e">'+T('مفيش وجبة بالاسم ده. جرّب كلمة تانية.','No meal matches that. Try another word.')+'</div>'; return; }
     var f=1; PORTIONS.forEach(function(p){ if(p[0]===st.portion) f=p[3]; });
     list.innerHTML = rows.map(function(m){
@@ -2554,7 +2556,8 @@
         + '</div></div>'
         + '<div class="rm-foot"><div class="rm-p">'+seg+'</div><button class="rm-add">'+T('أضف','Add')+'</button></div>'
         + '</div>';
-    }).join('');
+    }).join('') + (total>st.lim ? '<button class="rm-more" type="button">'+T('عرض المزيد','Show more')+' ('+(total-st.lim)+')</button>' : '');
+    var mb=list.querySelector('.rm-more'); if(mb) mb.onclick=function(){ st.lim+=60; render(); };
     list.querySelectorAll('.rm-p button').forEach(function(b){ b.onclick=function(){ st.portion=b.getAttribute('data-p'); render(); }; });
     list.querySelectorAll('.rm-add').forEach(function(b){ b.onclick=function(){ var id=b.closest('.rm-i').getAttribute('data-id'); var m=RMEALS.filter(function(x){return x.id===id;})[0]; if(m) addMeal(m); }; });
   }
@@ -2584,8 +2587,8 @@
     document.body.appendChild(o);
 
     o.querySelector('.rm-x').onclick=close;
-    o.querySelector('.rm-s').oninput=function(){ st.q=this.value; render(); };
-    o.querySelectorAll('.rm-c button').forEach(function(b){ b.onclick=function(){ st.cat=b.getAttribute('data-c'); o.querySelectorAll('.rm-c button').forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); render(); }; });
+    o.querySelector('.rm-s').oninput=function(){ st.q=this.value; st.lim=60; render(); };
+    o.querySelectorAll('.rm-c button').forEach(function(b){ b.onclick=function(){ st.cat=b.getAttribute('data-c'); st.lim=60; o.querySelectorAll('.rm-c button').forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); render(); }; });
     btn.querySelector('.rmb').onclick=open;
   }
 
