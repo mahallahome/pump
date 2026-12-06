@@ -1,16 +1,16 @@
 /* بمب (Pump) service worker — offline app shell */
-var CACHE = 'pump-v33';
+var CACHE = 'pump-v34';
 var SHELL = [
   './',
   'index.html',
-  'v29-1.js?v=33', 'v29-2.js?v=33', 'v29-3.js?v=33', 'v29-4.js?v=33', 'v29-5.js?v=33',
-  'v30-log.js?v=33', 'v31-progress.js?v=33', 'v32-gym.js?v=33', 'v33-ramadan.js?v=33',
-  'v34-shop.js?v=33', 'v35-challenge.js?v=33', 'v36-share.js?v=33', 'v38-plateau.js?v=33',
-  'v39-exlib.js?v=33', 'v40-live.js?v=33',
-  'v41-reminders.js?v=33', 'v42-weekly.js?v=33', 'v43-planbuilder.js?v=33', 'v44-badges.js?v=33',
-  'v45-smart.js?v=33', 'v46-checkin.js?v=33', 'v47-meals.js?v=33', 'v48-meals-me.js?v=33', 'v49-meals-more.js?v=33',
-  'v50-meals-1000.js?v=33', 'meals-1.js?v=33', 'meals-2.js?v=33', 'v52-weekfix.js?v=33', 'v53-figfix.js?v=33', 'v54-doctor.js?v=33', 'v55-authfix.js?v=33', 'v56-polish.js?v=33', 'v57-reset.js?v=33', 'v58-account.js?v=33', 'v63-chpw.js?v=33', 'v64-hits.js?v=33', 'v67-proverify.js?v=33', 'v71-theme-b.js?v=33', 'v74-track.js?v=33', 'v75-update.js?v=33', 'v76-install.js?v=33', 'v72-meals-more.js?v=33', 'v73-pay.js?v=33', 'v65-meals-ready.js?v=33', 'v59-ring.js?v=33', 'v61-push.js?v=33',
-    'v60-name.js?v=33', 'v62-moved.js?v=33',
+  'v29-1.js?v=34', 'v29-2.js?v=34', 'v29-3.js?v=34', 'v29-4.js?v=34', 'v29-5.js?v=34',
+  'v30-log.js?v=34', 'v31-progress.js?v=34', 'v32-gym.js?v=34', 'v33-ramadan.js?v=34',
+  'v34-shop.js?v=34', 'v35-challenge.js?v=34', 'v36-share.js?v=34', 'v38-plateau.js?v=34',
+  'v39-exlib.js?v=34', 'v40-live.js?v=34',
+  'v41-reminders.js?v=34', 'v42-weekly.js?v=34', 'v43-planbuilder.js?v=34', 'v44-badges.js?v=34',
+  'v45-smart.js?v=34', 'v46-checkin.js?v=34', 'v47-meals.js?v=34', 'v48-meals-me.js?v=34', 'v49-meals-more.js?v=34',
+  'v50-meals-1000.js?v=34', 'meals-1.js?v=34', 'meals-2.js?v=34', 'v52-weekfix.js?v=34', 'v53-figfix.js?v=34', 'v54-doctor.js?v=34', 'v55-authfix.js?v=34', 'v56-polish.js?v=34', 'v57-reset.js?v=34', 'v58-account.js?v=34', 'v63-chpw.js?v=34', 'v64-hits.js?v=34', 'v67-proverify.js?v=34', 'v71-theme-b.js?v=34', 'v74-track.js?v=34', 'v75-update.js?v=34', 'v76-install.js?v=34', 'v77-intro.js?v=34', 'v72-meals-more.js?v=34', 'v73-pay.js?v=34', 'v65-meals-ready.js?v=34', 'v59-ring.js?v=34', 'v61-push.js?v=34',
+    'v60-name.js?v=34', 'v62-moved.js?v=34',
   'hero-gym.jpg',
   'manifest.webmanifest',
   'icon-192.png', 'favicon-tab.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'
