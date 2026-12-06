@@ -27,3 +27,11 @@ CREATE TABLE IF NOT EXISTS doctor_rl (
   n    INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (id, hour)
 );
+
+-- how many reminders went out per subscription per local day (daily cap)
+CREATE TABLE IF NOT EXISTS sent_day (
+  sub_id TEXT NOT NULL,
+  day    TEXT NOT NULL,          -- local yyyy-mm-dd
+  n      INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (sub_id, day)
+);

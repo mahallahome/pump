@@ -20,6 +20,7 @@ button.o{background:transparent;color:var(--acc);border:1px solid var(--acc)}but
 <div class="c"><div class="m"><b style="color:var(--ink);font-size:15px">طلبات الدفع</b> <button class="o s" onclick="rq()" style="float:left">تحديث</button></div><div id="rq"></div></div>
 <div class="c"><div class="m"><b style="color:var(--ink);font-size:15px">استرجاع كلمة السر</b> <button class="o s" onclick="rcList()" style="float:left">تحديث</button></div><div id="rcl"><div class="m">دوس تحديث.</div></div></div>
 <div class="c"><div class="m"><b style="color:var(--ink);font-size:15px">دفعات فاشلة أو مرفوضة (آخر 30 يوم)</b> <button class="o s" onclick="flList()" style="float:left">تحديث</button></div><div id="fll"><div class="m">دوس تحديث.</div></div></div>
+<div class="c"><div class="m"><b style="color:var(--ink);font-size:15px">أجهزة التجربة المجانية</b> <button class="o s" onclick="dvList()" style="float:left">تحديث</button></div><div id="dvl"><div class="m">دوس تحديث.</div></div></div>
 <div class="c"><div class="m">إنشاء كود تفعيل (بعد ما تتأكد إن الفلوس وصلت)</div><input id="nt" placeholder="اسم العميل أو رقمه (للمتابعة)"><div class="r"><button onclick="mk(30)">كود 30 يوم · 199</button><button onclick="mk(365)">كود 365 يوم · 1,199</button></div>
 <div id="out" class="hide"><div class="big" id="cd"></div><div class="r"><button class="o" onclick="cp()">نسخ</button><button onclick="wa()">ابعت واتساب</button></div><div class="m">الكود بيظهر مرة واحدة بس. لو ضاع اعمل غيره.</div></div><div id="mm" class="m err"></div></div>
 <div class="c"><div class="m">آخر الأكواد <button class="o s" onclick="ls()" style="float:left">تحديث</button></div><div id="ls"></div></div>
@@ -191,6 +192,19 @@ button.o{background:transparent;color:var(--acc);border:1px solid var(--acc)}but
     if(num && num.indexOf('0')===0) num='20'+num.slice(1);
     var txt='كود استرجاع كلمة السر في بمب: '+c+'\nصالح 24 ساعة ويشتغل مرة واحدة.';
     window.open('https://wa.me/'+num+'?text='+encodeURIComponent(txt),'_blank');
+  };
+  window.dvList=function(){
+    var box=document.getElementById('dvl');
+    if(!TOK){ box.innerHTML='<div class="m err">دوس تحديث في أي كارت تاني الأول.</div>'; return; }
+    box.innerHTML='<div class="m">…</div>';
+    rpc('admin_trial_devices').then(function(rows){
+      if(!Array.isArray(rows)){ box.innerHTML='<div class="m err">'+esc(rows&&rows.message||'خطأ')+'</div>'; return; }
+      if(!rows.length){ box.innerHTML='<div class="m">مفيش أجهزة مسجلة.</div>'; return; }
+      box.innerHTML=rows.map(function(d){
+        return '<div class="it"><div><b dir="ltr">'+esc(d.device_id)+'</b><div class="m" style="margin:2px 0">'
+          +esc(d.email||'')+(d.phone?' · '+esc(d.phone):'')+' · '+when(d.created_at)+'</div></div></div>';
+      }).join('');
+    }).catch(function(){ box.innerHTML='<div class="m err">مفيش نت.</div>'; });
   };
   window.flList=function(){
     var box=document.getElementById('fll');

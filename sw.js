@@ -1,5 +1,5 @@
 /* بمب (Pump) service worker — offline app shell */
-var CACHE = 'pump-v36';
+var CACHE = 'pump-v37';
 var SHELL = [
   './',
   'index.html',
@@ -9,7 +9,7 @@ var SHELL = [
   'v39-exlib.js?v=34', 'v40-live.js?v=34',
   'v41-reminders.js?v=34', 'v42-weekly.js?v=34', 'v43-planbuilder.js?v=34', 'v44-badges.js?v=34',
   'v45-smart.js?v=34', 'v46-checkin.js?v=34', 'v47-meals.js?v=34', 'v48-meals-me.js?v=34', 'v49-meals-more.js?v=34',
-  'v50-meals-1000.js?v=34', 'meals-1.js?v=34', 'meals-2.js?v=34', 'v52-weekfix.js?v=34', 'v53-figfix.js?v=34', 'v54-doctor.js?v=34', 'v55-authfix.js?v=34', 'v56-polish.js?v=34', 'v57-reset.js?v=34', 'v58-account.js?v=34', 'v63-chpw.js?v=34', 'v64-hits.js?v=34', 'v67-proverify.js?v=34', 'v71-theme-b.js?v=34', 'v74-track.js?v=34', 'v75-update.js?v=34', 'v76-install.js?v=34', 'v77-intro.js?v=34', 'v72-meals-more.js?v=34', 'v73-pay.js?v=34', 'v78-price.js', 'v79-recover.js', 'v80-failog.js', 'v65-meals-ready.js?v=34', 'v59-ring.js?v=34', 'v61-push.js?v=34',
+  'v50-meals-1000.js?v=34', 'meals-1.js?v=34', 'meals-2.js?v=34', 'v52-weekfix.js?v=34', 'v53-figfix.js?v=34', 'v54-doctor.js?v=34', 'v55-authfix.js?v=34', 'v56-polish.js?v=34', 'v57-reset.js?v=34', 'v58-account.js?v=34', 'v63-chpw.js?v=34', 'v64-hits.js?v=34', 'v67-proverify.js?v=34', 'v71-theme-b.js?v=34', 'v74-track.js?v=34', 'v75-update.js?v=34', 'v76-install.js?v=34', 'v77-intro.js?v=34', 'v72-meals-more.js?v=34', 'v73-pay.js?v=34', 'v78-price.js', 'v79-recover.js', 'v80-failog.js', 'v81-trial.js', 'v65-meals-ready.js?v=34', 'v59-ring.js?v=34', 'v61-push.js?v=34',
     'v60-name.js?v=34', 'v62-moved.js?v=34',
   'hero-gym.jpg',
   'manifest.webmanifest',
