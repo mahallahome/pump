@@ -29,18 +29,17 @@
     var sel = cur(), ps = plans();
     var monthly = ps.filter(function (y) { return y.d === 30; })[0];
     return '<div class="pwp v73c">' + ps.map(function (x) {
-      var per = x.d === 30 ? T('شهر', 'month') : x.d === 365 ? T('سنة', 'year') : x.d + ' ' + T('يوم', 'days');
-      var sub = '';
+      var per = x.d === 365 ? T('جنيه / سنة', 'EGP / year') : T('جنيه / شهر', 'EGP / month');
+      var off = '';
       if (x.d === 365 && monthly) {
-        sub = T(fmt(Math.round(x.p / 12)) + ' جنيه في الشهر بدل ' + fmt(monthly.p),
-                fmt(Math.round(x.p / 12)) + ' EGP/mo instead of ' + fmt(monthly.p));
-      } else if (x.old) {
-        sub = T('بدل ' + fmt(x.old), 'Instead of ' + fmt(x.old));
+        var pct = Math.round((1 - x.p / (monthly.p * 12)) * 100);
+        off = '<em class="v73off">' + T('خصم ' + pct + '%', pct + '% off') + '</em>';
       }
       return '<button type="button" class="' + (x.d === sel ? 'on' : '') + '" onclick="pwPlan(' + x.d + ')">'
+        + off
         + '<b>' + label(x.d) + '</b>'
-        + '<span class="v73pr"><strong>' + fmt(x.p) + '</strong> ' + T('جنيه', 'EGP') + ' / ' + per + '</span>'
-        + '<small>' + (sub || '&nbsp;') + '</small>'
+        + '<span class="v73pr"><strong>' + fmt(x.p) + '</strong></span>'
+        + '<span class="v73unit">' + per + '</span>'
         + '<i class="v73go">' + (x.d === sel ? T('مختارة', 'Selected') : T('اشترك', 'Subscribe')) + '</i>'
         + '</button>';
     }).join('') + '</div>';
@@ -216,17 +215,19 @@
   var st = document.createElement('style');
   st.textContent = ''
     + '.pw .pwp.v73c{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}'
-    + '.pw .pwp.v73c button{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:22px 10px 14px;min-height:150px;border-radius:18px;font-family:inherit;text-align:center}'
-    + '.pw .pwp.v73c b{font-size:18px;font-weight:800}'
-    + '.pw .pwp.v73c .v73pr{white-space:nowrap;font-size:13px}.pw .pwp.v73c .v73pr strong{font-size:27px}.pw .pwp.v73c small{opacity:.8;font-size:12.5px}'
-    + '.pw .pwp.v73c small{opacity:.75;font-size:11.5px;white-space:nowrap;letter-spacing:0}'
-    + '.pw .pwp.v73c span{font-size:15px}.pw .pwp.v73c strong{font-size:26px;font-weight:800}'
-    + '.pw .pwp.v73c s{opacity:.55}'
-    + '.pw .pwp.v73c .v73go{font-style:normal;margin-top:auto;font-weight:800;font-size:13.5px;padding:8px 18px;border-radius:999px;border:1px solid currentColor}'
-    + '.pw .pwp.v73c button{background:var(--card)!important;border:1px solid var(--line)!important;color:var(--ink)!important}'
-    + '.pw .pwp.v73c button.on{background:linear-gradient(180deg,#e2c37d,#c9a455)!important;border-color:transparent!important;color:#0b1020!important}'
-    + '.pw .pwp.v73c button.on .v73pr,.pw .pwp.v73c button.on small,.pw .pwp.v73c button.on b{color:#0b1020!important;opacity:1}'
-    + '.pw .pwp.v73c button.on .v73go{background:#0b1020;color:#E9C565;border-color:transparent}'
+    + '.pw .pwp.v73c button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:16px 8px 14px;min-height:174px;border-radius:18px;font-family:inherit;text-align:center;background:var(--card)!important;border:1px solid var(--line)!important;color:var(--ink)!important;overflow:hidden}'
+    + '.pw .pwp.v73c button.on{padding-top:40px;border:2px solid #E9C565!important;background:linear-gradient(170deg,#26200f,#171c13 62%,#10140f)!important;box-shadow:0 12px 30px rgba(233,197,101,.18)!important}'
+    + '.pw .pwp.v73c b{font-size:15px;font-weight:800;opacity:.8}'
+    + '.pw .pwp.v73c button.on b{color:#E9C565!important;opacity:1}'
+    + '.pw .pwp.v73c .v73pr{white-space:nowrap;line-height:1.1}'
+    + '.pw .pwp.v73c .v73pr strong{font-size:26px;font-weight:800}'
+    + '.pw .pwp.v73c button.on .v73pr strong{font-size:33px;color:#E9C565!important}'
+    + '.pw .pwp.v73c .v73unit{font-size:12px;opacity:.7;white-space:nowrap}'
+    + '.pw .pwp.v73c button.on .v73unit{color:#E9C565!important;opacity:.95}'
+    + '.pw .pwp.v73c small{display:none}'
+    + '.pw .pwp.v73c .v73go{font-style:normal;margin-top:auto;font-weight:800;font-size:13px;padding:8px 16px;border-radius:999px;border:1px solid var(--line)}'
+    + '.pw .pwp.v73c button.on .v73go{background:#E9C565;color:#141005!important;border-color:transparent}'
+    + '.pw .pwp.v73c .v73off{position:absolute;top:0;left:0;right:0;background:linear-gradient(90deg,#f0d38d,#c9a55a);color:#141005;font-style:normal;font-size:12px;font-weight:800;padding:5px 0;letter-spacing:.3px;white-space:nowrap}'
     + '.pw .v73after{margin-top:10px}'
     + '.pw .v73ph{display:grid;grid-template-columns:42% 1fr;gap:8px;margin:10px 0 6px}'
     + '.pw .v73ph select,.pw .v73ph input{min-height:50px;font-size:16px;border-radius:12px;width:100%}'
