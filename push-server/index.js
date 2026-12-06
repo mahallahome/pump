@@ -54,13 +54,28 @@ function validSub(s) {
 const validTz = (tz) => { try { new Intl.DateTimeFormat('en', { timeZone: tz }); return typeof tz === 'string' && tz.length < 60; } catch (e) { return false; } };
 const validTime = (t) => typeof t === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(t);
 
+const RL_SUBS = 60;                                         /* per-IP per-hour ceiling on the subscription endpoints */
+
+/* count one hit for key in the current hour; returns the new count (1 on any storage error) */
+async function bump(env, key) {
+  const hour = new Date().toISOString().slice(0, 13);
+  try {
+    const row = await env.DB.prepare('INSERT INTO doctor_rl(id,hour,n) VALUES(?,?,1) ON CONFLICT(id,hour) DO UPDATE SET n=doctor_rl.n+1 RETURNING n').bind(key, hour).first();
+    return row ? row.n : 1;
+  } catch (e) { return 1; }
+}
+
 const vapid = (env) => ({ privateJwk: env.VAPID_PRIVATE_JWK, subject: env.VAPID_SUBJECT });
 const payload = (kind, lang) => { const t = (TEXT[kind] || TEXT.test)[lang === 'en' ? 'en' : 'ar']; return { title: t[0], body: t[1], tag: 'pump-' + kind }; };
 
 async function handle(req, env) {
   const url = new URL(req.url);
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(env, req) });
-  if (url.pathname === '/v1/key' && req.method === 'GET') return json(env, req, { key: publicKeyOf(env.VAPID_PRIVATE_JWK) });
+  const ipEarly = req.headers.get('CF-Connecting-IP') || 'unknown';
+  if (url.pathname === '/v1/key' && req.method === 'GET') {
+    if ((await bump(env, 's:' + ipEarly)) > RL_SUBS) return json(env, req, { error: 'too many requests' }, 429);
+    return json(env, req, { key: publicKeyOf(env.VAPID_PRIVATE_JWK) });
+  }
   if (req.method !== 'POST') return json(env, req, { error: 'not found' }, 404);
   const o = req.headers.get('Origin');
   if (!allowed(env, o)) return json(env, req, { error: 'forbidden' }, 403);
@@ -68,22 +83,12 @@ async function handle(req, env) {
     /* server-to-server proxy: the app talks to us, we talk to the doctor function.
        No CORS in the middle, the user's own token is forwarded so its quota still applies. */
     const ip = req.headers.get('CF-Connecting-IP') || 'unknown';
-    const hour = new Date().toISOString().slice(0, 13);
     const auth = req.headers.get('authorization') || '';
-    /* who is calling: the token's sub, so the limit follows the account, not the network */
-    let uid = '';
-    try {
-      const part = auth.replace(/^Bearer\s+/i, '').split('.')[1];
-      if (part) uid = String(JSON.parse(atob(part.replace(/-/g, '+').replace(/_/g, '/'))).sub || '');
-    } catch (e) { uid = ''; }
-    const bump = async (key) => {
-      try {
-        const row = await env.DB.prepare('INSERT INTO doctor_rl(id,hour,n) VALUES(?,?,1) ON CONFLICT(id,hour) DO UPDATE SET n=doctor_rl.n+1 RETURNING n').bind(key, hour).first();
-        return row ? row.n : 1;
-      } catch (e) { return 1; }
-    };
-    if ((await bump('ip:' + ip)) > DOCTOR_RL_IP) return json(env, req, { error: 'too many requests' }, 429);
-    if (uid && (await bump('u:' + uid)) > DOCTOR_RL_HOUR) return json(env, req, { error: 'too many requests' }, 429);
+    /* the counter key is a hash of the whole token: editing the payload to dodge the
+       per-account limit changes the token, so it just makes a new (single) bucket instead */
+    const who = auth ? await sha(auth) : '';
+    if ((await bump(env, 'ip:' + ip)) > DOCTOR_RL_IP) return json(env, req, { error: 'too many requests' }, 429);
+    if (who && (await bump(env, 't:' + who)) > DOCTOR_RL_HOUR) return json(env, req, { error: 'too many requests' }, 429);
     const body = await req.text();
     if (!body || body.length > 4000) return json(env, req, { error: 'bad request' }, 400);
     const r = await fetch(DOCTOR_URL, {
@@ -95,6 +100,7 @@ async function handle(req, env) {
     const h = { ...cors(env, req), 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Doc-Remaining': r.headers.get('x-doc-remaining') || '', 'X-Doc-Safe': r.headers.get('x-doc-safe') || '' };
     return new Response(out, { status: r.status, headers: h });
   }
+  if ((await bump(env, 's:' + ipEarly)) > RL_SUBS) return json(env, req, { error: 'too many requests' }, 429);
   let b; try { b = JSON.parse(await req.text().then((t) => t.slice(0, 4000))); } catch (e) { return json(env, req, { error: 'bad json' }, 400); }
   if (!validSub(b.sub)) return json(env, req, { error: 'bad subscription' }, 400);
   const id = await sha(b.sub.endpoint), now = Math.floor(Date.now() / 1000);
