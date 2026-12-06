@@ -19,7 +19,7 @@ const allowed = (env, o) => !!o && origins(env).includes(o);
 function cors(env, req) {
   const o = req.headers.get('Origin');
   const ok = allowed(env, o);
-  return { 'Access-Control-Allow-Origin': ok ? o : (origins(env)[0] || ''), 'Access-Control-Allow-Methods': 'GET,POST,OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400', Vary: 'Origin' };
+  return { 'Access-Control-Allow-Origin': ok ? o : (origins(env)[0] || ''), 'Access-Control-Allow-Methods': 'GET,POST,OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Access-Control-Max-Age': '86400', Vary: 'Origin' };
 }
 const json = (env, req, obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json', ...cors(env, req) } });
 
@@ -63,20 +63,6 @@ async function handle(req, env) {
   if (req.method !== 'POST') return json(env, req, { error: 'not found' }, 404);
   const o = req.headers.get('Origin');
   if (!allowed(env, o)) return json(env, req, { error: 'forbidden' }, 403);
-  let b; try { b = JSON.parse(await req.text().then((t) => t.slice(0, 4000))); } catch (e) { return json(env, req, { error: 'bad json' }, 400); }
-  if (!validSub(b.sub)) return json(env, req, { error: 'bad subscription' }, 400);
-  const id = await sha(b.sub.endpoint), now = Math.floor(Date.now() / 1000);
-
-  if (url.pathname === '/v1/off') {
-    /* capability check: caller must hold the subscription's own auth secret */
-    const r = await env.DB.prepare('SELECT auth FROM subs WHERE id=?').bind(id).first();
-    if (r && r.auth === b.sub.keys.auth) { await env.DB.batch([env.DB.prepare('DELETE FROM rules WHERE sub_id=?').bind(id), env.DB.prepare('DELETE FROM subs WHERE id=?').bind(id)]); }
-    return json(env, req, { ok: true });
-  }
-  if (url.pathname === '/v1/test') {
-    const r = await sendPush(b.sub, payload('test', b.lang), vapid(env), { ttl: 120, urgency: 'high' });
-    return json(env, req, { ok: r.ok, status: r.status });
-  }
   if (url.pathname === '/v1/doctor') {
     /* server-to-server proxy: the app talks to us, we talk to the doctor function.
        No CORS in the middle, the user's own token is forwarded so its quota still applies. */
@@ -99,6 +85,20 @@ async function handle(req, env) {
     const out = await r.text();
     const h = { ...cors(env, req), 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Doc-Remaining': r.headers.get('x-doc-remaining') || '', 'X-Doc-Safe': r.headers.get('x-doc-safe') || '' };
     return new Response(out, { status: r.status, headers: h });
+  }
+  let b; try { b = JSON.parse(await req.text().then((t) => t.slice(0, 4000))); } catch (e) { return json(env, req, { error: 'bad json' }, 400); }
+  if (!validSub(b.sub)) return json(env, req, { error: 'bad subscription' }, 400);
+  const id = await sha(b.sub.endpoint), now = Math.floor(Date.now() / 1000);
+
+  if (url.pathname === '/v1/off') {
+    /* capability check: caller must hold the subscription's own auth secret */
+    const r = await env.DB.prepare('SELECT auth FROM subs WHERE id=?').bind(id).first();
+    if (r && r.auth === b.sub.keys.auth) { await env.DB.batch([env.DB.prepare('DELETE FROM rules WHERE sub_id=?').bind(id), env.DB.prepare('DELETE FROM subs WHERE id=?').bind(id)]); }
+    return json(env, req, { ok: true });
+  }
+  if (url.pathname === '/v1/test') {
+    const r = await sendPush(b.sub, payload('test', b.lang), vapid(env), { ttl: 120, urgency: 'high' });
+    return json(env, req, { ok: r.ok, status: r.status });
   }
   if (url.pathname === '/v1/sync') {
     const tz = validTz(b.tz) ? b.tz : 'Africa/Cairo', lang = b.lang === 'en' ? 'en' : 'ar';

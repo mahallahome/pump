@@ -19,3 +19,11 @@ CREATE TABLE IF NOT EXISTS rules (
   PRIMARY KEY (sub_id, kind)
 );
 CREATE INDEX IF NOT EXISTS rules_next ON rules(next_at);
+
+-- per-IP hourly counter for the doctor proxy (/v1/doctor)
+CREATE TABLE IF NOT EXISTS doctor_rl (
+  id   TEXT NOT NULL,           -- client IP (CF-Connecting-IP)
+  hour TEXT NOT NULL,           -- yyyy-mm-ddThh
+  n    INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (id, hour)
+);
