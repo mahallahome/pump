@@ -38,43 +38,75 @@
     document.body.appendChild(sheet);
   }
 
-  function showPill() {
-    if (standalone() || ls('pump_install_hide') === '1' || pill) return;
-    pill = document.createElement('button');
-    pill.type = 'button';
-    pill.id = 'pumpInstallBtn';
-    css(pill, 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));z-index:9997;'
-      + 'display:flex;align-items:center;gap:8px;background:#E9C565;color:#141005;border:0;border-radius:999px;'
-      + 'padding:11px 16px;font-weight:800;font-size:14px;box-shadow:0 10px 26px rgba(0,0,0,.45);font-family:inherit');
-    pill.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#141005" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11"/><path d="M7 10l5 5 5-5"/><path d="M4 20h16"/></svg>'
-      + '<span>' + T('ثبّت بمب على موبايلك', 'Install Pump on your phone') + '</span>'
-      + '<span id="pumpInstallX" style="opacity:.55;font-weight:700;padding:0 2px">✕</span>';
-    pill.addEventListener('click', function (e) {
-      if (e.target && e.target.id === 'pumpInstallX') {
-        e.stopPropagation(); ls('pump_install_hide', '1'); hide(); return;
-      }
-      if (bip) {
-        try {
-          bip.prompt();
-          Promise.resolve(bip.userChoice).then(function () { bip = null; hide(); }).catch(function () { bip = null; showSheet(); });
-        } catch (err) { bip = null; showSheet(); }
-      } else {
-        showSheet();
-      }
-    });
-    document.body.appendChild(pill);
+  function btnHTML() {
+    return '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11"/><path d="M7 10l5 5 5-5"/><path d="M4 20h16"/></svg>'
+      + '<span>' + T('ثبّت التطبيق على موبايلك', 'Install the app on your phone') + '</span>';
+  }
+  var STYLE = 'display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;'
+    + 'background:transparent;border:1.5px solid rgba(233,197,101,.55);color:#E9C565;border-radius:14px;'
+    + 'padding:12px 14px;font-weight:800;font-size:15px;font-family:inherit;margin-top:10px;cursor:pointer';
+
+  function fire(e) {
+    if (e) { e.preventDefault(); e.stopPropagation(); }
+    if (bip) {
+      try {
+        bip.prompt();
+        Promise.resolve(bip.userChoice).then(function () { bip = null; hideAll(); }).catch(function () { bip = null; showSheet(); });
+      } catch (err) { bip = null; showSheet(); }
+      return;
+    }
+    showSheet();
   }
 
-  window.addEventListener('beforeinstallprompt', function (e) {
-    e.preventDefault(); bip = e;
-    if (!standalone()) showPill();
-  });
-  window.addEventListener('appinstalled', function () { ls('pump_install_hide', '1'); hide(); });
+  function hideAll() {
+    var a = document.getElementById('pumpInstallHome'); if (a) a.remove();
+    var m = document.getElementById('btnInstall'); if (m) m.classList.add('hide');
+    if (sheet) { sheet.remove(); sheet = null; }
+  }
+
+  function place() {
+    if (standalone()) { hideAll(); return; }
+    if (ls('pump_install_hide') === '1') return;
+    /* 1) الصفحة الأولى: تحت زرار «ادخل بمب» */
+    var cta = document.querySelector('.in-cta');
+    if (cta && cta.parentNode && !document.getElementById('pumpInstallHome')) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.id = 'pumpInstallHome';
+      b.style.cssText = STYLE;
+      b.innerHTML = btnHTML();
+      b.addEventListener('click', fire);
+      cta.parentNode.insertBefore(b, cta.nextSibling);
+    }
+    /* 2) تبويب المزيد: نفس الزرار اللي موجود في الكود، بس ظاهر وبيشتغل صح */
+    var m = document.getElementById('btnInstall');
+    if (m) {
+      try { if (m.parentNode && m.parentNode.firstElementChild !== m) m.parentNode.insertBefore(m, m.parentNode.firstElementChild); } catch (e) {}
+      m.classList.remove('hide');
+      m.style.cssText = STYLE + ';margin-top:6px';
+      m.innerHTML = btnHTML();
+      m.onclick = fire;
+    }
+  }
+
+  function later() { setTimeout(place, 300); }
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); bip = e; later(); });
+  window.addEventListener('appinstalled', function () { ls('pump_install_hide', '1'); hideAll(); });
   if (window.matchMedia) {
     try {
       var mq = window.matchMedia('(display-mode: standalone)');
-      if (mq.addEventListener) mq.addEventListener('change', function (e) { if (e.matches) hide(); });
+      if (mq.addEventListener) mq.addEventListener('change', function (e) { if (e.matches) hideAll(); });
     } catch (e) {}
   }
-  window.addEventListener('load', function () { setTimeout(showPill, 2200); });
+  window.addEventListener('load', function () {
+    setTimeout(place, 900);
+    setTimeout(place, 2600);
+    try {
+      var mo = new MutationObserver(function () { if (!document.getElementById('pumpInstallHome') && !standalone()) place(); });
+      mo.observe(document.body, { childList: true, subtree: true });
+    } catch (e) {}
+  });
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest ? e.target.closest('#bnav button') : null;
+    if (t) later();
+  }, true);
 })();
