@@ -6,6 +6,9 @@
   'use strict';
   if (window.__pumpPay) return; window.__pumpPay = 1;
   var STORE = 'pump_proof_tmp';
+  /* switches: both stay off until the server side is confirmed (see report) */
+  var PHONE_AUTH = false;   /* sign in with mobile number: needs Supabase "Confirm email" turned off */
+  var PUMP_REF = false;     /* reference code starting with PUMP- instead of GYM- */
   function EN() { try { return typeof LANG !== 'undefined' && LANG === 'en'; } catch (e) { return false; } }
   function T(ar, en) { return EN() ? en : ar; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -37,7 +40,7 @@
   function ref() { try { return pwRef(); } catch (e) { return ''; } }
   /* the reference code starts with PUMP- (older saved codes keep their digits) */
   var oref = window.pwRef;
-  if (typeof oref === 'function') {
+  if (PUMP_REF && typeof oref === 'function') {
     window.pwRef = function () {
       var r = oref.apply(this, arguments);
       if (/^GYM-/.test(r)) {
@@ -119,9 +122,9 @@
     var out = [t.firstChild];
     if (acct) {
       var i = acct.querySelector('i'); if (i) i.textContent = '1';
-      var bb = acct.querySelector('b'); if (bb) bb.textContent = T('سجّل برقم موبايلك', 'Register with your mobile number');
-      var nt = acct.querySelector('.note'); if (nt) nt.textContent = T('كلمة السر 6 حروف على الأقل.', 'Password: at least 6 characters.');
-      acct.classList.add('v73acct'); phoneify(acct); out.push(acct);
+      var bb = acct.querySelector('b'); if (bb) bb.textContent = PHONE_AUTH ? T('سجّل برقم موبايلك', 'Register with your mobile number') : T('سجّل حسابك', 'Create your account');
+      var nt = acct.querySelector('.note'); if (nt && PHONE_AUTH) nt.textContent = T('كلمة السر 6 حروف على الأقل.', 'Password: at least 6 characters.');
+      acct.classList.add('v73acct'); if (PHONE_AUTH) phoneify(acct); out.push(acct);
     } else if (done) {
       var i2 = done.querySelector('i'); if (i2) i2.textContent = '\u2713';
       maskPhone(done); out.push(done);
