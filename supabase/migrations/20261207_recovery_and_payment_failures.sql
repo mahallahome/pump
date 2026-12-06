@@ -4,7 +4,7 @@
 -- How recovery works (same shape as the manual payment flow):
 --   1. the member types their mobile number (or email) on "نسيت كلمة السر"  -> recovery_request
 --   2. the request shows up in /admin, the admin presses "إصدار كود استرجاع" -> admin_recovery_issue
---   3. the member types the 6-digit code + a new password                  -> recovery_apply
+--   3. the member types the 6-digit code + a new password                  -> functions/v1/recovery
 -- The code is valid for 24 hours and works once. No email, no SMS.
 
 create extension if not exists pgcrypto;
@@ -62,31 +62,10 @@ begin
   return jsonb_build_object('ok', true, 'id', v_id);
 end $$;
 
--- the member sends the code + the new password
-create or replace function public.recovery_apply(p_handle text, p_code text, p_newpass text)
-returns jsonb language plpgsql security definer set search_path = public as $$
-declare r public.password_recovery;
-begin
-  if length(coalesce(p_newpass, '')) < 6 then
-    return jsonb_build_object('ok', false, 'error', 'weak');
-  end if;
-  select * into r from public.password_recovery
-   where status = 'issued' and code = trim(p_code)
-     and email in (select email from public.pump_emails_for(p_handle))
-   order by issued_at desc limit 1;
-  if r.id is null then
-    return jsonb_build_object('ok', false, 'error', 'bad_code');
-  end if;
-  if r.issued_at < now() - interval '24 hours' then
-    update public.password_recovery set status = 'used', used_at = now() where id = r.id;
-    return jsonb_build_object('ok', false, 'error', 'expired');
-  end if;
-  update auth.users
-     set encrypted_password = crypt(p_newpass, gen_salt('bf')), updated_at = now()
-   where id = r.user_id;
-  update public.password_recovery set status = 'used', used_at = now() where id = r.id;
-  return jsonb_build_object('ok', true);
-end $$;
+-- the member sends the code + the new password: done by the Edge Function
+-- supabase/functions/recovery (it writes the password through GoTrue's admin API, so nothing
+-- here ever touches auth.users.encrypted_password by hand).
+-- Deploy it with:  supabase functions deploy recovery
 
 -- admin: list the requests, then issue a code
 create or replace function public.admin_recovery_list()
@@ -161,7 +140,6 @@ begin
 end $$;
 
 grant execute on function public.recovery_request(text)                              to anon, authenticated;
-grant execute on function public.recovery_apply(text, text, text)                   to anon, authenticated;
 grant execute on function public.log_payment_failure(text, int, int, text, text)    to anon, authenticated;
 grant execute on function public.admin_recovery_list()                              to authenticated;
 grant execute on function public.admin_recovery_issue(uuid)                         to authenticated;

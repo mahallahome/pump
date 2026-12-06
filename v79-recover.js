@@ -14,6 +14,16 @@
     }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); });
   }
 
+  /* the password itself is changed by the Edge Function (supabase/functions/recovery),
+     which calls GoTrue's admin API, so nothing writes auth.users by hand */
+  function recover(handle, code, newpass) {
+    return fetch(GCFG.url + '/functions/v1/recovery', {
+      method: 'POST',
+      headers: { apikey: GCFG.anon, Authorization: 'Bearer ' + GCFG.anon, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ handle: handle, code: code, newpass: newpass })
+    }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); });
+  }
+
   var CSS = ''
     + '#rcLink{display:block;width:100%;margin-top:12px;background:none;border:0;padding:10px;font:inherit;font-size:13.5px;font-weight:700;color:var(--mute);text-decoration:underline;text-underline-offset:4px;cursor:pointer}'
     + '#rcOv{position:fixed;inset:0;z-index:320;background:rgba(3,5,4,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:16px}'
@@ -87,7 +97,7 @@
     if (a.length < 6) { msg(T('كلمة السر الجديدة أقل من 6 حروف.', 'The new password is shorter than 6 characters.'), 'e'); return; }
     if (a !== b) { msg(T('الكلمتين مش زي بعض.', 'The two passwords do not match.'), 'e'); return; }
     msg(T('ثانية…', 'One moment…'));
-    api('recovery_apply', { p_handle: h, p_code: c, p_newpass: a }).then(function (x) {
+    recover(h, c, a).then(function (x) {
       var j = x.j || {};
       if (j.ok) {
         msg(T('تم. سجّل دخولك بكلمة السر الجديدة.', 'Done. Sign in with the new password.'), 'ok');
