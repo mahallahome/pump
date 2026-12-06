@@ -17,6 +17,7 @@ const GLOBAL_DAILY = Number(Deno.env.get('DOCTOR_GLOBAL_DAILY') || 2000);
 const MAX_Q = 300;
 
 const ALLOW = [
+  'https://pump-app.pages.dev',
   'https://mahallahome.github.io',
   'https://gymawy.github.io',
   'http://localhost:8099',
