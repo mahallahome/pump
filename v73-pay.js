@@ -123,7 +123,7 @@
     } else {
       var tt = document.createElement('div');
       tt.innerHTML = stepTransfer(2) + stepRef(3) + stepUpload(4) + stepReview(5);
-      while (tt.firstChild) out.push(tt.firstChild);
+      [].slice.call(tt.childNodes).forEach(function (n) { out.push(n); });
     }
     var ref0 = feat.nextSibling;
     out.forEach(function (n) { feat.parentNode.insertBefore(n, ref0); });
@@ -135,7 +135,7 @@
   if (typeof o !== 'function') return;
   window.pwHTML = function () {
     var h = o.apply(this, arguments);
-    try { return fix(h); } catch (e) { return h; }
+    try { return fix(h); } catch (e) { window.__v73err = String(e && e.stack || e); return h; }
   };
 
   /* keep the chosen receipt across the sign-up, then show it again */
@@ -189,7 +189,7 @@
     + '.pw .pwp.v73c{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}'
     + '.pw .pwp.v73c button{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:22px 10px 14px;min-height:150px;border-radius:18px;font-family:inherit;text-align:center}'
     + '.pw .pwp.v73c b{font-size:18px;font-weight:800}'
-    + '.pw .pwp.v73c .v73pr strong{font-size:30px}.pw .pwp.v73c small{opacity:.8;font-size:12.5px}'
+    + '.pw .pwp.v73c .v73pr{white-space:nowrap;font-size:13px}.pw .pwp.v73c .v73pr strong{font-size:27px}.pw .pwp.v73c small{opacity:.8;font-size:12.5px}'
     + '.pw .pwp.v73c small{opacity:.75;font-size:12px}'
     + '.pw .pwp.v73c span{font-size:15px}.pw .pwp.v73c strong{font-size:26px;font-weight:800}'
     + '.pw .pwp.v73c s{opacity:.55}'
