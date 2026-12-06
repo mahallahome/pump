@@ -1,0 +1,203 @@
+/* v73-pay.js — the payment page: price, steps and receipt upload are visible before sign-up.
+   It only re-arranges the existing paywall (pwHTML output). Every action still goes through the
+   existing functions (pwPlan, pwCopy, pwPick, pwSend, pwAuth), so the request, the reference code
+   and the review flow on the server are unchanged. Prices come from PLANS, the number from GCFG.pay. */
+(function () {
+  'use strict';
+  if (window.__pumpPay) return; window.__pumpPay = 1;
+  var STORE = 'pump_proof_tmp';
+  function EN() { try { return typeof LANG !== 'undefined' && LANG === 'en'; } catch (e) { return false; } }
+  function T(ar, en) { return EN() ? en : ar; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  function plans() {
+    var P = window.PLANS || {}, out = [];
+    Object.keys(P).sort(function (a, b) { return a - b; }).forEach(function (d) {
+      out.push({ d: +d, p: P[d].p, old: P[d].old || 0 });
+    });
+    return out;
+  }
+  function cur() { var d = 30; try { d = +window.PWD || 30; } catch (e) {} return d; }
+  function planOf(d) { var a = plans().filter(function (x) { return x.d === d; })[0]; return a || plans()[0]; }
+  function label(d) { return d === 30 ? T('شهر', 'Monthly') : d === 365 ? T('سنة', 'Yearly') : d + ' ' + T('يوم', 'days'); }
+
+  function cards() {
+    var sel = cur(), ps = plans();
+    return '<div class="pwp v73c">' + ps.map(function (x) {
+      var save = x.old ? x.old - x.p : 0;
+      return '<button type="button" class="' + (x.d === sel ? 'on' : '') + '" onclick="pwPlan(' + x.d + ')">'
+        + '<b>' + label(x.d) + '</b>'
+        + '<span class="v73pr"><strong>' + x.p + '</strong> ' + T('جنيه', 'EGP') + ' / ' + (x.d === 30 ? T('شهر', 'month') : x.d === 365 ? T('سنة', 'year') : x.d + ' ' + T('يوم', 'days')) + '</span>'
+        + (save ? '<small>' + T('بدل ', 'Instead of ') + x.old + ' \u2014 ' + T('توفير ', 'save ') + save + '</small>' : '<small>&nbsp;</small>')
+        + '<i class="v73go">' + (x.d === sel ? T('مختارة', 'Selected') : T('اشترك', 'Subscribe')) + '</i>'
+        + '</button>';
+    }).join('') + '</div>';
+  }
+
+  function ref() { try { return pwRef(); } catch (e) { return ''; } }
+  function num() { try { return (window.GCFG && GCFG.pay) || ''; } catch (e) { return ''; } }
+
+  function row(n, title, body) { return '<div class="pws"><i>' + n + '</i><div><b>' + title + '</b>' + (body || '') + '</div></div>'; }
+  function stepTransfer(n) {
+    var p = planOf(cur());
+    return row(n, T('حوّل المبلغ بفودافون كاش أو إنستاباي', 'Transfer by Vodafone Cash or InstaPay'),
+      '<div class="note">' + T('المبلغ: ', 'Amount: ') + p.p + ' ' + T('جنيه', 'EGP') + '</div>'
+      + '<div class="pwpay"><span>' + T('الرقم', 'Number') + '</span><b dir="ltr">' + esc(num()) + '</b>'
+      + '<button class="pwcp" type="button" onclick="pwCopy(this)">' + T('نسخ', 'Copy') + '</button></div>');
+  }
+  function stepRef(n) {
+    return row(n, T('اكتب كود المرجع في ملاحظة التحويل', 'Write the reference code in the transfer note'),
+      '<div class="pwpay"><span>' + T('الكود', 'Code') + '</span><b dir="ltr">' + esc(ref()) + '</b>'
+      + '<button class="pwcp" type="button" onclick="pwCopy(this)">' + T('نسخ', 'Copy') + '</button></div>');
+  }
+  function stepUpload(n) {
+    return row(n, T('ارفع صورة التحويل', 'Upload the transfer receipt'),
+      '<label class="pwup"><input type="file" accept="image/*" onchange="pwPick(this)" hidden><span>' + T('اختار الصورة', 'Choose image') + '</span></label>'
+      + '<img class="pwpv hide" alt="">'
+      + '<button class="btn" type="button" onclick="pwSend(this)">' + T('ابعت للمراجعة', 'Send for review') + '</button>'
+      + '<div class="pwm note"></div>');
+  }
+  function stepReview(n) {
+    return row(n, T('نراجع التحويل ونفعّل الاشتراك خلال 24 ساعة', 'We review the transfer and activate within 24 hours'));
+  }
+
+  var CC = [['20','مصر','Egypt'],['966','السعودية','Saudi Arabia'],['971','الإمارات','UAE'],['965','الكويت','Kuwait'],['974','قطر','Qatar'],['973','البحرين','Bahrain'],['968','عُمان','Oman'],['962','الأردن','Jordan'],['961','لبنان','Lebanon'],['964','العراق','Iraq'],['970','فلسطين','Palestine'],['963','سوريا','Syria'],['967','اليمن','Yemen'],['218','ليبيا','Libya'],['249','السودان','Sudan'],['213','الجزائر','Algeria'],['212','المغرب','Morocco'],['216','تونس','Tunisia'],['90','تركيا','Turkey'],['44','بريطانيا','UK'],['1','أمريكا وكندا','US / Canada'],['49','ألمانيا','Germany'],['33','فرنسا','France'],['39','إيطاليا','Italy']];
+  window.pwPh = function (el) {
+    var box = el.closest('.v73ph'); if (!box) return;
+    var cc = box.querySelector('.pwcc').value, n = (box.querySelector('.pwph').value || '').replace(/\D/g, '').replace(/^0+/, '');
+    if (n.indexOf(cc) === 0 && n.length > cc.length + 6) n = n.slice(cc.length);
+    var e = box.parentNode.querySelector('.pwe');
+    if (e) e.value = (n.length >= 6 && n.length <= 12) ? (cc + n + '@phone.pump') : '';
+  };
+  function phoneBlock() {
+    var opts = CC.map(function (c) { return '<option value="' + c[0] + '">' + T(c[1], c[2]) + ' +' + c[0] + '</option>'; }).join('');
+    return '<div class="v73ph"><select class="pwcc" dir="ltr" onchange="pwPh(this)" aria-label="' + T('كود الدولة', 'Country code') + '">' + opts + '</select>'
+      + '<input class="pwph" dir="ltr" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="' + T('رقم الموبايل', 'Mobile number') + '" oninput="pwPh(this)"></div>'
+      + '<div class="note v73nt">' + T('بتدخل برقمك وكلمة السر. مفيش كود SMS.', 'You sign in with your number and password. No SMS code.') + '</div>';
+  }
+  function phoneify(root) {
+    var e = root.querySelector('.pwe'); if (!e) return;
+    e.type = 'hidden'; e.removeAttribute('placeholder');
+    var t = document.createElement('div'); t.innerHTML = phoneBlock();
+    var anchor = e;
+    while (t.firstChild) e.parentNode.insertBefore(t.firstChild, anchor);
+    var f = root.querySelector('[onclick*="rpForgot"]');
+    if (f && f.parentNode) f.parentNode.removeChild(f);
+  }
+  function maskPhone(pw) {
+    [].forEach.call(pw.querySelectorAll('.pwdone span[dir="ltr"]'), function (sp) {
+      var m = /^(\d+)@phone\.pump$/.exec(sp.textContent || ''); if (m) sp.textContent = '+' + m[1];
+    });
+  }
+
+  function fix(h) {
+    var d = document.createElement('div'); d.innerHTML = h;
+    var pw = d.querySelector('.pw'); if (!pw) return h;
+    var feat = pw.querySelector('.pwf'); if (!feat) return h;
+    var all = [].slice.call(pw.querySelectorAll(':scope > .pws'));
+    var done = all.filter(function (x) { return x.classList.contains('pwdone'); })[0];
+    var acct = all.filter(function (x) { return x.querySelector('[onclick*="pwAuth"]'); })[0];
+    var pend = all.filter(function (x) { return /\u23f3/.test(x.textContent); })[0];
+    var other = all.filter(function (x) { return x !== done && x !== acct && x !== pend; });
+    var code = pw.querySelector('.pwcode');
+    var chat = pw.querySelector('.pwchat'); if (chat) chat.parentNode.removeChild(chat);
+    var old = pw.querySelector('.pwp'); if (old) old.parentNode.removeChild(old);
+    all.forEach(function (x) { if (x.parentNode) x.parentNode.removeChild(x); });
+    var t = document.createElement('div'); t.innerHTML = cards();
+    var out = [t.firstChild];
+    if (acct) {
+      var i = acct.querySelector('i'); if (i) i.textContent = '1';
+      var bb = acct.querySelector('b'); if (bb) bb.textContent = T('سجّل برقم موبايلك', 'Register with your mobile number');
+      var nt = acct.querySelector('.note'); if (nt) nt.textContent = T('كلمة السر 6 حروف على الأقل.', 'Password: at least 6 characters.');
+      acct.classList.add('v73acct'); phoneify(acct); out.push(acct);
+    } else if (done) {
+      var i2 = done.querySelector('i'); if (i2) i2.textContent = '\u2713';
+      maskPhone(done); out.push(done);
+    }
+    if (pend) {
+      var pb = pend.querySelector('b'); if (pb) pb.textContent = T('وصل طلبك وهو قيد المراجعة', 'Your request was received and is under review');
+      var pn = pend.querySelector('.note,p,span'); 
+      var txt = T('نراجع التحويل ونفعّل الاشتراك خلال 24 ساعة.', 'We review the transfer and activate within 24 hours.');
+      var holders = pend.querySelectorAll('.note'); if (holders[0]) holders[0].textContent = txt; else if (pn && pn !== pb) pn.textContent = txt;
+      out.push(pend);
+    } else {
+      var tt = document.createElement('div');
+      tt.innerHTML = stepTransfer(2) + stepRef(3) + stepUpload(4) + stepReview(5);
+      while (tt.firstChild) out.push(tt.firstChild);
+    }
+    var ref0 = feat.nextSibling;
+    out.forEach(function (n) { feat.parentNode.insertBefore(n, ref0); });
+    if (code) pw.appendChild(code);
+    return d.innerHTML;
+  }
+
+  var o = window.pwHTML;
+  if (typeof o !== 'function') return;
+  window.pwHTML = function () {
+    var h = o.apply(this, arguments);
+    try { return fix(h); } catch (e) { return h; }
+  };
+
+  /* keep the chosen receipt across the sign-up, then show it again */
+  var op = window.pwPick;
+  if (typeof op === 'function') {
+    window.pwPick = function (el) {
+      var r = op.apply(this, arguments);
+      setTimeout(function () { try { if (window.PWF) localStorage.setItem(STORE, window.PWF); } catch (e) {} }, 700);
+      return r;
+    };
+  }
+  var os = window.pwSend;
+  if (typeof os === 'function') {
+    window.pwSend = function (btn) {
+      var signed = false; try { signed = !!window.pwSess(); } catch (e) {}
+      if (!signed) {
+        try { if (window.PWF) localStorage.setItem(STORE, window.PWF); } catch (e) {}
+        var m = btn && btn.parentNode && btn.parentNode.querySelector('.pwm');
+        if (m) m.textContent = window.PWF ? T('سجّل حسابك أو ادخل الأول. صورتك محفوظة وهتكمّل بعدها.', 'Sign in or create your account first. Your receipt is kept.') : T('اختار صورة التحويل الأول.', 'Choose the receipt image first.');
+        var a = document.querySelector('.v73acct'); if (a && window.PWF) a.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        return;
+      }
+      try {
+        if (!window.PWF) { var s = localStorage.getItem(STORE); if (s) window.PWF = s; }
+      } catch (e) {}
+      var r = os.apply(this, arguments);
+      try { localStorage.removeItem(STORE); } catch (e) {}
+      return r;
+    };
+  }
+
+  /* restore a saved receipt when the paywall draws again */
+  function restore() {
+    try {
+      var s = localStorage.getItem(STORE); if (!s || window.PWF) return;
+      window.PWF = s;
+      [].forEach.call(document.querySelectorAll('.pwpv'), function (img) { img.src = s; img.classList.remove('hide'); });
+      [].forEach.call(document.querySelectorAll('.pwup span'), function (sp) { sp.textContent = T('الصورة جاهزة ✓', 'Receipt ready ✓'); });
+    } catch (e) {}
+  }
+  try { new MutationObserver(restore).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+
+  function redraw() {
+    try { if (document.querySelector('.pw') && !document.querySelector('.v73c') && typeof window.applyPro === 'function') window.applyPro(); } catch (e) {}
+  }
+  setTimeout(redraw, 0); setTimeout(redraw, 500); setTimeout(redraw, 1800);
+  document.addEventListener('DOMContentLoaded', redraw);
+
+  var st = document.createElement('style');
+  st.textContent = ''
+    + '.pw .pwp.v73c{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}'
+    + '.pw .pwp.v73c button{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:22px 10px 14px;min-height:150px;border-radius:18px;font-family:inherit;text-align:center}'
+    + '.pw .pwp.v73c b{font-size:18px;font-weight:800}'
+    + '.pw .pwp.v73c .v73pr strong{font-size:30px}.pw .pwp.v73c small{opacity:.8;font-size:12.5px}'
+    + '.pw .pwp.v73c small{opacity:.75;font-size:12px}'
+    + '.pw .pwp.v73c span{font-size:15px}.pw .pwp.v73c strong{font-size:26px;font-weight:800}'
+    + '.pw .pwp.v73c s{opacity:.55}'
+    + '.pw .pwp.v73c .v73go{font-style:normal;margin-top:auto;font-weight:800;font-size:13.5px;padding:8px 18px;border-radius:999px;border:1px solid currentColor}'
+    + '.pw .pwp.v73c button.on .v73go{background:var(--acc);color:var(--accfg);border-color:transparent}'
+    + '.pw .v73after{margin-top:10px}'
+    + '.pw .v73ph{display:grid;grid-template-columns:42% 1fr;gap:8px;margin:10px 0 6px}'
+    + '.pw .v73ph select,.pw .v73ph input{min-height:50px;font-size:16px;border-radius:12px;width:100%}'
+    + '.pw .v73nt{margin:0 0 8px}';
+  document.head.appendChild(st);
+})();
