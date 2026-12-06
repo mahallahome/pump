@@ -27,14 +27,11 @@
   function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
   function cards() {
     var sel = cur(), ps = plans();
-    var monthly = ps.filter(function (y) { return y.d === 30; })[0];
     return '<div class="pwp v73c">' + ps.map(function (x) {
       var per = x.d === 30 ? T('شهر', 'month') : x.d === 365 ? T('سنة', 'year') : x.d + ' ' + T('يوم', 'days');
+      /* no monthly breakdown of the yearly price, ever: the yearly card shows only its own price */
       var sub = '';
-      if (x.d === 365 && monthly) {
-        sub = T('يعني ' + fmt(Math.round(x.p / 12)) + ' جنيه في الشهر بدل ' + fmt(monthly.p),
-                fmt(Math.round(x.p / 12)) + ' EGP a month instead of ' + fmt(monthly.p));
-      } else if (x.old) {
+      if (x.old) {
         sub = T('بدل ' + fmt(x.old), 'Instead of ' + fmt(x.old));
       }
       return '<button type="button" class="' + (x.d === sel ? 'on' : '') + '" onclick="pwPlan(' + x.d + ')">'
