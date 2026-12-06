@@ -35,6 +35,18 @@
   }
 
   function ref() { try { return pwRef(); } catch (e) { return ''; } }
+  /* the reference code starts with PUMP- (older saved codes keep their digits) */
+  var oref = window.pwRef;
+  if (typeof oref === 'function') {
+    window.pwRef = function () {
+      var r = oref.apply(this, arguments);
+      if (/^GYM-/.test(r)) {
+        r = 'PUMP-' + r.slice(4);
+        try { localStorage.setItem('gymawi_ref', r); } catch (e) {}
+      }
+      return r;
+    };
+  }
   function num() { try { return (window.GCFG && GCFG.pay) || ''; } catch (e) { return ''; } }
 
   function row(n, title, body) { return '<div class="pws"><i>' + n + '</i><div><b>' + title + '</b>' + (body || '') + '</div></div>'; }
@@ -194,7 +206,10 @@
     + '.pw .pwp.v73c span{font-size:15px}.pw .pwp.v73c strong{font-size:26px;font-weight:800}'
     + '.pw .pwp.v73c s{opacity:.55}'
     + '.pw .pwp.v73c .v73go{font-style:normal;margin-top:auto;font-weight:800;font-size:13.5px;padding:8px 18px;border-radius:999px;border:1px solid currentColor}'
-    + '.pw .pwp.v73c button.on .v73go{background:var(--acc);color:var(--accfg);border-color:transparent}'
+    + '.pw .pwp.v73c button{background:var(--card)!important;border:1px solid var(--line)!important;color:var(--ink)!important}'
+    + '.pw .pwp.v73c button.on{background:linear-gradient(180deg,#e2c37d,#c9a455)!important;border-color:transparent!important;color:#0b1020!important}'
+    + '.pw .pwp.v73c button.on .v73pr,.pw .pwp.v73c button.on small,.pw .pwp.v73c button.on b{color:#0b1020!important;opacity:1}'
+    + '.pw .pwp.v73c button.on .v73go{background:#0b1020;color:#E9C565;border-color:transparent}'
     + '.pw .v73after{margin-top:10px}'
     + '.pw .v73ph{display:grid;grid-template-columns:42% 1fr;gap:8px;margin:10px 0 6px}'
     + '.pw .v73ph select,.pw .v73ph input{min-height:50px;font-size:16px;border-radius:12px;width:100%}'
