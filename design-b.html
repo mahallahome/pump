@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pump — اتجاه ب</title>
+<style>
+:root{
+  --bg:#0A0C0B; --panel:#141917; --panel2:#1B211E; --ink:#F2F5F0; --mute:#93A198;
+  --lime:#C8F751; --line:#242B27;
+  --ui:'Noto Sans Arabic','Carlito',sans-serif;
+  --num:'Noto Sans Arabic','Carlito',sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden;background:var(--bg);color:var(--ink);font-family:var(--ui)}
+body{min-height:100vh}
+.wrap{max-width:520px;margin:0 auto;padding:0 18px}
+@media(min-width:1000px){.wrap{max-width:1040px;padding:0 34px}}
+
+.bar{display:flex;align-items:center;justify-content:space-between;padding:20px 0 0}
+.brand{display:flex;align-items:center;gap:9px;font-weight:900;font-size:19px;letter-spacing:-.02em}
+.brand i{width:24px;height:24px;border-radius:7px;background:var(--lime);color:#0A0C0B;display:grid;place-items:center;
+  font-style:normal;font-size:13px;font-weight:900}
+.pill{border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:12px;color:var(--mute);font-weight:700}
+
+/* ---------- first ---------- */
+.hero{padding:26px 0 0}
+.tag{display:inline-flex;gap:8px;align-items:center;background:var(--panel);border:1px solid var(--line);
+  border-radius:999px;padding:7px 14px;font-size:12px;font-weight:800;color:var(--lime);letter-spacing:.04em}
+h1{font-size:44px;line-height:1.06;font-weight:900;letter-spacing:-.035em;margin:18px 0 0}
+h1 .lime{color:var(--lime)}
+.sub{font-size:15.5px;line-height:1.75;color:var(--mute);margin:16px 0 0;max-width:40ch}
+.cta{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:24px;border:0;border-radius:14px;
+  background:var(--lime);color:#0A0C0B;font-family:var(--ui);font-size:17px;font-weight:900;padding:18px;cursor:pointer;
+  box-shadow:0 18px 40px -22px rgba(200,247,81,.9)}
+.cta small{font-size:12px;font-weight:800;opacity:.6}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+.stats div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 12px;text-align:center}
+.stats b{display:block;font-size:20px;font-weight:900;letter-spacing:-.02em}
+.stats span{font-size:10.5px;color:var(--mute);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.heroimg{margin:22px 0 0;border-radius:20px;overflow:hidden;position:relative;border:1px solid var(--line)}
+.heroimg img{display:block;width:100%;height:280px;object-fit:cover;object-position:50% 30%;filter:saturate(.8) contrast(1.1) brightness(.9)}
+.heroimg:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(10,12,11,.85))}
+@media(min-width:1000px){
+  .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px}
+  .cols{display:grid;grid-template-columns:1fr .85fr;gap:44px;align-items:center}
+  h1{font-size:76px}
+  .heroimg{margin:0;order:-1}
+  .heroimg img{height:560px}
+  .cta{width:auto;padding-inline:34px;display:inline-flex}
+}
+
+/* ---------- food ---------- */
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;background:var(--panel);border:1px solid var(--line);
+  border-radius:16px;padding:6px;margin-top:22px}
+.tabs b{text-align:center;font-size:12.5px;font-weight:800;color:var(--mute);padding:11px 2px;border-radius:11px;white-space:nowrap}
+.tabs b.on{background:var(--panel2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.hero-num{margin-top:20px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px}
+.hero-num .top{display:flex;align-items:flex-start;justify-content:space-between}
+.hero-num .big{font-size:60px;font-weight:900;letter-spacing:-.05em;line-height:.95}
+.hero-num .big span{font-size:15px;font-weight:800;color:var(--mute);letter-spacing:0;margin-inline-start:8px}
+.hero-num .goal{font-size:12px;color:var(--mute);font-weight:700;text-align:end;line-height:1.7}
+.ring{height:10px;border-radius:99px;background:var(--panel2);margin-top:16px;overflow:hidden;border:1px solid var(--line)}
+.ring i{display:block;height:100%;width:25%;background:linear-gradient(90deg,var(--lime),#9FD52F)}
+.mac{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.mac div{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px}
+.mac b{display:block;font-size:19px;font-weight:900}
+.mac span{font-size:10.5px;color:var(--mute);font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.slot{display:flex;align-items:center;gap:13px;margin-top:10px;background:var(--panel);border:1px solid var(--line);
+  border-radius:16px;padding:14px}
+.slot .ico{width:42px;height:42px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);display:grid;place-items:center;color:var(--lime)}
+.slot .w{flex:1}
+.slot .w b{display:block;font-size:14.5px;font-weight:800}
+.slot .w span{font-size:11.5px;color:var(--mute);font-weight:600}
+.slot .k{font-size:13px;font-weight:900;color:var(--lime)}
+.rm-entry{margin-top:12px;border:1px solid var(--lime);border-radius:16px;padding:16px;display:flex;
+  align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(120deg,rgba(200,247,81,.12),transparent 65%)}
+.rm-entry b{font-size:15px;font-weight:900}
+.rm-entry span{display:block;font-size:11.5px;color:var(--mute);font-weight:700;margin-top:2px}
+.rm-entry .go{width:34px;height:34px;border-radius:11px;background:var(--lime);color:#0A0C0B;display:grid;place-items:center;font-weight:900}
+
+/* ---------- meals ---------- */
+.mhead{display:flex;align-items:center;justify-content:space-between;margin-top:22px}
+.mhead h2{font-size:26px;font-weight:900;letter-spacing:-.03em;margin:0}
+.mhead .count{font-size:12px;font-weight:800;color:#0A0C0B;background:var(--lime);border-radius:999px;padding:6px 12px}
+.chips{display:flex;gap:8px;overflow:auto;padding:14px 0 4px}
+.chips b{border:1px solid var(--line);background:var(--panel);color:var(--mute);border-radius:999px;
+  padding:9px 14px;font-size:12.5px;font-weight:800;white-space:nowrap}
+.chips b.on{background:var(--lime);color:#0A0C0B;border-color:transparent}
+.mi{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;margin-top:10px;display:flex;gap:13px;align-items:center}
+.mi .nm{flex:1;min-width:0}
+.mi .nm b{display:block;font-size:14.5px;font-weight:800;line-height:1.45}
+.mi .row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.mi .row span{font-size:11px;font-weight:800;color:var(--ink);background:var(--panel2);border:1px solid var(--line);
+  border-radius:8px;padding:4px 8px}
+.mi .row span.p{color:var(--lime)}
+.add{border:0;background:var(--lime);color:#0A0C0B;font-family:var(--ui);font-weight:900;font-size:12.5px;
+  padding:11px 15px;border-radius:11px;cursor:pointer;white-space:nowrap}
+.foot{padding:26px 0 60px;font-size:11.5px;color:var(--mute);font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script src="v65-meals-ready.js"></script>
+<script>
+var Q = new URLSearchParams(location.search);
+var LANG = Q.get('lang') || 'ar';
+var SCREEN = Q.get('s') || 'first';
+document.documentElement.lang = LANG;
+document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr';
+function t(ar, en){ return LANG === 'ar' ? ar : en; }
+var R = (window.RMEALS || []);
+var PICK = ['rm01','rm02','rm03','rm59','rm69','rm101'];
+var ICO = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 11h18"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M8 7c0-1.2 1-1.8 1-3"/><path d="M12 7c0-1.2 1-1.8 1-3"/><path d="M16 7c0-1.2 1-1.8 1-3"/></svg>';
+var CATS = [['all','الكل','All'],['b','فطار','Breakfast'],['l','غدا','Lunch'],['d','عشا','Dinner'],['dr','مشروبات','Drinks']];
+function bar(){
+  return '<div class="bar"><div class="brand"><i>P</i><span>Pump</span></div>'
+    + '<div class="pill">' + t('EN','عربي') + '</div></div>';
+}
+function first(){
+  return bar()
+  + '<div class="hero"><div class="cols"><div>'
+  + '<div class="tag">● ' + t('تمرين · أكل · خطة','TRAIN · EAT · PLAN') + '</div>'
+  + '<h1>' + t('النسخة<br><span class="lime">الأقوى</span> منك.','The strongest<br><span class="lime">version</span> of you.') + '</h1>'
+  + '<p class="sub">' + t('خطة أكل وتمرين على مقاس جسمك، من أكل مصري بتعرفه — وبتتعدّل معاك كل أسبوع.',
+      'A food and training plan built around your body, from Egyptian food you know — adjusted with you every week.') + '</p>'
+  + '<button class="cta">' + t('ابدأ دلوقتي','Start now') + ' <small>' + t('٣ أيام مجانًا','3 days free') + '</small></button>'
+  + '<div class="stats"><div><b>١٢٠</b><span>' + t('وجبة','meals') + '</span></div>'
+  + '<div><b>١٠٤٢</b><span>' + t('طبق','dishes') + '</span></div>'
+  + '<div><b>٧</b><span>' + t('أسئلة','questions') + '</span></div></div>'
+  + '</div><div class="heroimg"><img src="hero-gym.webp" alt=""></div></div></div>';
+}
+function food(){
+  var s = R.filter(function(m){ return m.id === 'rm02'; })[0] || R[0];
+  return bar()
+  + '<div class="tabs"><b class="on">' + t('الأكل','Food') + '</b><b>' + t('خطتي','Plan') + '</b><b>' + t('سجلي','Log') + '</b><b>' + t('تمريني','Gym') + '</b><b>' + t('المزيد','More') + '</b></div>'
+  + '<div class="hero-num"><div class="top"><div class="big">743<span>' + t('سعر','kcal') + '</span></div>'
+  + '<div class="goal">' + t('من 3020','of 3020') + '<br>' + t('فاضل 2277','2277 left') + '</div></div>'
+  + '<div class="ring"><i></i></div>'
+  + '<div class="mac"><div><b dir="ltr" style="unicode-bidi:isolate">34<small style="font-size:11px;color:var(--mute)"> / 150</small></b><span>' + t('بروتين','Protein') + '</span></div>'
+  + '<div><b>122</b><span>' + t('كارب','Carbs') + '</span></div>'
+  + '<div><b>13</b><span>' + t('دهون','Fat') + '</span></div></div></div>'
+  + '<div class="slot"><div class="ico">' + ICO + '</div><div class="w"><b>' + t(s.n, s.en || s.n) + '</b>'
+  + '<span>' + s.g + ' g · ' + s.c + ' ' + t('سعر','kcal') + '</span></div><div class="k">✓</div></div>'
+  + '<div class="slot"><div class="ico">' + ICO + '</div><div class="w"><b>' + t('غدا','Lunch') + '</b>'
+  + '<span>' + t('لسه فاضي — اختار وجبة','Empty — pick a meal') + '</span></div><div class="k">+</div></div>'
+  + '<div class="slot"><div class="ico">' + ICO + '</div><div class="w"><b>' + t('عشا','Dinner') + '</b>'
+  + '<span>' + t('لسه فاضي — اختار وجبة','Empty — pick a meal') + '</span></div><div class="k">+</div></div>'
+  + '<div class="rm-entry"><div><b>' + t('وجبات جاهزة','Ready meals') + '</b>'
+  + '<span>' + t('١٢٠ وجبة مصرية — ضغطة واحدة','120 Egyptian meals — one tap') + '</span></div><div class="go">›</div></div>'
+  + '<div class="foot">' + t('الأرقام تقديرية','Numbers are estimates') + '</div>';
+}
+function meals(){
+  var rows = PICK.map(function(id){ return R.filter(function(m){ return m.id === id; })[0]; }).filter(Boolean);
+  return bar()
+  + '<div class="mhead"><h2>' + t('وجبات جاهزة','Ready meals') + '</h2><div class="count">120</div></div>'
+  + '<div class="chips">' + CATS.map(function(c, i){ return '<b class="' + (i === 0 ? 'on' : '') + '">' + t(c[1], c[2]) + '</b>'; }).join('') + '</div>'
+  + '<div class="mgrid">'
+  + rows.map(function(m){
+      return '<div class="mi"><div class="nm"><b>' + t(m.n, m.en || m.n) + '</b>'
+        + '<div class="row"><span>' + m.c + ' ' + t('سعر','kcal') + '</span><span class="p">' + t('بروتين ','protein ') + m.p + '</span><span>' + m.g + t(' جم',' g') + '</span></div>'
+        + '</div><button class="add">' + t('أضف','Add') + '</button></div>';
+    }).join('') + '</div>'
+  + '<div class="foot">' + t('كل وجبة مبنية من قاعدة الأكل بتاعة التطبيق','Every meal is built from the app\'s own food database') + '</div>';
+}
+document.getElementById('app').innerHTML = SCREEN === 'food' ? food() : (SCREEN === 'meals' ? meals() : first());
+</script>
+</body>
+</html>

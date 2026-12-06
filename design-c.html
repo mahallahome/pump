@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pump — اتجاه ج</title>
+<style>
+:root{
+  --sand:#EDE7DC; --card:#FFFFFF; --ink:#241F19; --mute:#8A7F70;
+  --teal:#1E6F5C; --peach:#F6D9C6; --line:#E4DCCE;
+  --ui:'Noto Sans Arabic','Carlito',sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden;background:var(--sand);color:var(--ink);font-family:var(--ui)}
+.wrap{max-width:520px;margin:0 auto;padding:0 16px 40px}
+@media(min-width:1000px){.wrap{max-width:900px;padding:0 30px 60px}}
+
+.card{background:var(--card);border-radius:28px;padding:22px;box-shadow:0 2px 0 rgba(36,31,25,.04),0 16px 34px -26px rgba(36,31,25,.5)}
+.card+.card{margin-top:14px}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:22px 0 16px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.02em}
+.brand i{width:30px;height:30px;border-radius:10px;background:var(--teal);color:#fff;display:grid;place-items:center;
+  font-style:normal;font-weight:800;font-size:14px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:12.5px;font-weight:700;color:var(--mute);background:var(--card)}
+
+/* ---------- first ---------- */
+.big-hero{border-radius:32px;overflow:hidden;position:relative;background:#ddd}
+.big-hero img{display:block;width:100%;height:330px;object-fit:cover;object-position:50% 28%;filter:saturate(.9)}
+.big-hero .over{position:absolute;inset:auto 14px 14px 14px;background:rgba(255,255,255,.94);border-radius:22px;padding:20px}
+@media(min-width:1000px){
+  .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+  .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .mgrid .mcard{margin-bottom:0}
+  .first-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:stretch}
+  .big-hero img{height:100%;min-height:440px}
+  .big-hero .over{inset:auto 18px 18px 18px;padding:24px}
+}
+h1{font-size:34px;line-height:1.2;font-weight:800;letter-spacing:-.02em;margin:0}
+h1 em{font-style:normal;color:var(--teal)}
+.p{font-size:15px;line-height:1.75;color:var(--mute);margin:12px 0 0}
+.go{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin-top:16px;border:0;
+  background:var(--teal);color:#fff;border-radius:20px;padding:19px 22px;font-family:var(--ui);font-size:17px;
+  font-weight:800;cursor:pointer}
+.go .dot{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:16px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.three div{background:var(--card);border-radius:20px;padding:16px 10px;text-align:center}
+.three b{display:block;font-size:22px;font-weight:800;letter-spacing:-.02em}
+.three span{font-size:11px;color:var(--mute);font-weight:700}
+
+/* ---------- food ---------- */
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-radius:22px;padding:7px;margin-bottom:14px}
+.tabs b{text-align:center;font-size:12px;font-weight:700;color:var(--mute);padding:11px 2px;border-radius:16px;white-space:nowrap}
+.tabs b.on{background:var(--teal);color:#fff}
+.today{display:flex;align-items:center;gap:18px}
+.dial{width:112px;height:112px;border-radius:50%;flex:none;display:grid;place-items:center;
+  background:conic-gradient(var(--teal) 0 25%,var(--peach) 25% 100%)}
+.dial i{width:84px;height:84px;border-radius:50%;background:var(--card);display:grid;place-items:center;
+  font-style:normal;font-weight:800;font-size:22px;line-height:1}
+.dial i small{display:block;font-size:10px;font-weight:700;color:var(--mute);margin-top:3px}
+.today .r b{display:block;font-size:19px;font-weight:800}
+.today .r span{font-size:12.5px;color:var(--mute);font-weight:600;display:block;margin-top:4px;line-height:1.6}
+.mrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 0;border-top:1px solid var(--line)}
+.mrow:first-of-type{border-top:0}
+.mrow .l b{display:block;font-size:15px;font-weight:800;line-height:1.5}
+.mrow .l span{font-size:12px;color:var(--mute);font-weight:600}
+.mrow .v{font-weight:800;font-size:15px;color:var(--teal)}
+.bigbtn{display:flex;align-items:center;gap:14px;background:var(--peach);border-radius:22px;padding:18px;margin-top:14px}
+.bigbtn .ic{width:46px;height:46px;border-radius:16px;background:#fff;display:grid;place-items:center;font-size:22px;flex:none}
+.bigbtn b{display:block;font-size:15.5px;font-weight:800}
+.bigbtn span{font-size:12px;color:#7A6A5B;font-weight:600;display:block;margin-top:2px}
+
+/* ---------- meals ---------- */
+.mhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;padding:0 4px}
+.mhead h2{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:0}
+.mhead span{font-size:12.5px;color:var(--mute);font-weight:700}
+.chips{display:flex;gap:8px;overflow:auto;padding:0 2px 12px}
+.chips b{background:var(--card);border-radius:999px;padding:10px 16px;font-size:12.5px;font-weight:700;color:var(--mute);white-space:nowrap}
+.chips b.on{background:var(--ink);color:#fff}
+.mcard{background:var(--card);border-radius:26px;padding:18px;margin-bottom:12px;display:flex;align-items:center;gap:14px}
+.mcard .em{width:54px;height:54px;border-radius:18px;background:var(--sand);display:grid;place-items:center;font-size:24px;flex:none;color:var(--teal)}
+.mcard .n{flex:1;min-width:0}
+.mcard .n b{display:block;font-size:15.5px;font-weight:800;line-height:1.45}
+.mcard .n span{font-size:11.5px;color:var(--mute);font-weight:600;display:block;margin-top:4px;line-height:1.5}
+.mcard button{border:0;background:var(--teal);color:#fff;font-family:var(--ui);font-weight:800;font-size:13px;
+  padding:13px 18px;border-radius:16px;cursor:pointer;white-space:nowrap}
+.foot{font-size:11.5px;color:var(--mute);text-align:center;padding:14px 0 0;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script src="v65-meals-ready.js"></script>
+<script>
+var Q = new URLSearchParams(location.search);
+var LANG = Q.get('lang') || 'ar';
+var SCREEN = Q.get('s') || 'first';
+document.documentElement.lang = LANG;
+document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr';
+function t(ar, en){ return LANG === 'ar' ? ar : en; }
+var R = (window.RMEALS || []);
+var PICK = ['rm01','rm02','rm03','rm59','rm69','rm101'];
+var ICO = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 11h18"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M8 7c0-1.2 1-1.8 1-3"/><path d="M12 7c0-1.2 1-1.8 1-3"/><path d="M16 7c0-1.2 1-1.8 1-3"/></svg>';
+var CATS = [['all','الكل','All'],['b','فطار','Breakfast'],['l','غدا','Lunch'],['d','عشا','Dinner'],['dr','مشروبات','Drinks']];
+function bar(){
+  return '<div class="bar"><div class="brand"><i>P</i><span>Pump</span></div>'
+    + '<div class="chip">' + t('EN','عربي') + '</div></div>';
+}
+function first(){
+  return bar()
+  + '<div class="first-grid">'
+  + '<div class="card" style="display:flex;flex-direction:column;justify-content:center">'
+  + '<h1>' + t('أكل مصري،<br><em>محسوب لك</em>.','Egyptian food,<br><em>worked out</em> for you.') + '</h1>'
+  + '<p class="p">' + t('بتقولنا وزنك وهدفك، وإحنا نطلّعلك احتياجك وخطة أكل من أكل بيتك — بالجرام.',
+      'Tell us your weight and goal, and we work out what you need and build your plan from the food you already eat — in grams.') + '</p>'
+  + '<button class="go">' + t('جهّز خطتي','Build my plan') + '<span class="dot">→</span></button>'
+  + '</div>'
+  + '<div class="big-hero"><img src="hero-gym.webp" alt="">'
+  + '<div class="over"><b style="font-size:15px">' + t('١٢٠ وجبة جاهزة','120 ready meals') + '</b>'
+  + '<div style="font-size:12.5px;color:var(--mute);font-weight:600;margin-top:3px">' + t('ضغطة واحدة وتتحسب في يومك','One tap into your day') + '</div></div>'
+  + '</div></div>'
+  + '<div class="three"><div><b>١٢٠</b><span>' + t('وجبة','meals') + '</span></div>'
+  + '<div><b>١٠٤٢</b><span>' + t('طبق','dishes') + '</span></div>'
+  + '<div><b>٣ أيام</b><span>' + t('تجربة','free trial') + '</span></div></div>';
+}
+function food(){
+  var s = R.filter(function(m){ return m.id === 'rm02'; })[0] || R[0];
+  return bar()
+  + '<div class="tabs"><b class="on">' + t('الأكل','Food') + '</b><b>' + t('خطتي','Plan') + '</b><b>' + t('سجلي','Log') + '</b><b>' + t('تمريني','Gym') + '</b><b>' + t('المزيد','More') + '</b></div>'
+  + '<div class="card"><div class="today">'
+  + '<div class="dial"><i>743<small>' + t('سعر','kcal') + '</small></i></div>'
+  + '<div class="r"><b>' + t('النهارده','Today') + '</b><span>' + t('الهدف 3020 سعر · فاضل 2277','Goal 3020 kcal · 2277 left') + '</span>'
+  + '<span>' + t('بروتين 34 من 150 جم','Protein 34 of 150 g') + '</span></div></div></div>'
+  + '<div class="card"><div class="mrow"><div class="l"><b>' + t('فطار','Breakfast') + '</b><span>' + t(s.n, s.en || s.n) + '</span></div>'
+  + '<div class="v">' + s.c + '</div></div>'
+  + '<div class="mrow"><div class="l"><b>' + t('غدا','Lunch') + '</b><span>' + t('لسه فاضي — اختار','Empty — pick one') + '</span></div><div class="v">+</div></div>'
+  + '<div class="mrow"><div class="l"><b>' + t('عشا','Dinner') + '</b><span>' + t('لسه فاضي — اختار','Empty — pick one') + '</span></div><div class="v">+</div></div></div>'
+  + '<div class="bigbtn"><div class="ic">' + ICO + '</div><div><b>' + t('وجبات جاهزة','Ready meals') + '</b>'
+  + '<span>' + t('١٢٠ وجبة مصرية بسعراتها','120 Egyptian meals with calories') + '</span></div></div>'
+  + '<div class="foot">' + t('الأرقام تقديرية','Numbers are estimates') + '</div>';
+}
+function meals(){
+  var rows = PICK.map(function(id){ return R.filter(function(m){ return m.id === id; })[0]; }).filter(Boolean);
+  return bar()
+  + '<div class="mhead"><h2>' + t('وجبات جاهزة','Ready meals') + '</h2><span>' + t('١٢٠ وجبة','120 meals') + '</span></div>'
+  + '<div class="chips">' + CATS.map(function(c, i){ return '<b class="' + (i === 0 ? 'on' : '') + '">' + t(c[1], c[2]) + '</b>'; }).join('') + '</div>'
+  + '<div class="mgrid">'
+  + rows.map(function(m){
+      return '<div class="mcard"><div class="em">' + ICO + '</div><div class="n"><b>' + t(m.n, m.en || m.n) + '</b>'
+        + '<span>' + m.c + ' ' + t('سعر','kcal') + ' · ' + m.p + ' ' + t('جم بروتين','g protein') + ' · ' + m.g + t(' جم',' g') + '</span></div>'
+        + '<button>' + t('أضف','Add') + '</button></div>';
+    }).join('') + '</div>'
+  + '<div class="foot">' + t('كل وجبة مبنية من قاعدة الأكل بتاعة التطبيق','Every meal is built from the app\'s own food database') + '</div>';
+}
+document.getElementById('app').innerHTML = SCREEN === 'food' ? food() : (SCREEN === 'meals' ? meals() : first());
+</script>
+</body>
+</html>
