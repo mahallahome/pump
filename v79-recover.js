@@ -103,7 +103,11 @@
         msg(T('تم. سجّل دخولك بكلمة السر الجديدة.', 'Done. Sign in with the new password.'), 'ok');
         setTimeout(close, 2200);
       } else if (j.error === 'bad_code') {
-        msg(T('الكود غلط أو استخدمته قبل كده.', 'That code is wrong or was already used.'), 'e');
+        msg(j.tries_left != null
+          ? T('الكود غلط. باقي لك ' + j.tries_left + ' محاولات قبل ما الطلب يتلغي.', 'Wrong code. ' + j.tries_left + ' attempts left before the request is cancelled.')
+          : T('الكود غلط أو استخدمته قبل كده.', 'That code is wrong or was already used.'), 'e');
+      } else if (j.error === 'too_many_tries') {
+        msg(T('الكود اتكتب غلط 5 مرات فالطلب اتلغى. اطلب استرجاع جديد.', 'The code was wrong 5 times, so the request was cancelled. Ask for a new one.'), 'e');
       } else if (j.error === 'expired') {
         msg(T('الكود انتهت صلاحيته (24 ساعة). اطلب واحد جديد.', 'The code expired (24 hours). Ask for a new one.'), 'e');
       } else if (j.error === 'weak') {

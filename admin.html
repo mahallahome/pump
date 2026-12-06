@@ -170,7 +170,7 @@ button.o{background:transparent;color:var(--acc);border:1px solid var(--acc)}but
       if(!Array.isArray(rows)){ box.innerHTML='<div class="m err">'+esc(rows&&rows.message||'خطأ')+'</div>'; return; }
       if(!rows.length){ box.innerHTML='<div class="m">مفيش طلبات استرجاع.</div>'; return; }
       box.innerHTML=rows.map(function(r){
-        var st=r.status==='used'?'<span class="st-used">اتستخدم</span>':r.status==='issued'?'<span class="st-new">اتصدر كود</span>':'<span>جديد</span>';
+        var st=r.status==='used'?'<span class="st-used">اتستخدم</span>':r.status==='issued'?'<span class="st-new">اتصدر كود</span>':r.status==='canceled'?'<span class="err">اتلغى (5 محاولات غلط)</span>':'<span>جديد</span>';
         var right=r.code
           ? '<div style="text-align:left"><div class="big" style="font-size:20px;letter-spacing:4px">'+esc(r.code)+'</div>'
             +'<button class="o s" onclick="rcCopy(\''+esc(r.code)+'\')">نسخ</button> '

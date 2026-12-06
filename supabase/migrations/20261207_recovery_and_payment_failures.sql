@@ -15,8 +15,9 @@ create table if not exists public.password_recovery (
   handle     text not null,
   email      text not null,
   user_id    uuid,
-  status     text not null default 'new',   -- new | issued | used
+  status     text not null default 'new',   -- new | issued | used | canceled
   code       text,
+  tries      int not null default 0,        -- wrong code attempts on the issued code (max 5)
   created_at timestamptz not null default now(),
   issued_at  timestamptz,
   used_at    timestamptz
@@ -78,7 +79,7 @@ begin
   end if;
   return query
     select jsonb_build_object('id', r.id, 'handle', r.handle, 'email', r.email,
-                              'status', r.status, 'code', r.code,
+                              'status', r.status, 'code', r.code, 'tries', r.tries,
                               'created_at', r.created_at, 'issued_at', r.issued_at)
     from public.password_recovery r
     where r.created_at > now() - interval '14 days'

@@ -76,7 +76,7 @@ Deno.serve(async (req: Request) => {
 
   const { data: row, error } = await db
     .from('password_recovery')
-    .select('id, email, user_id, status, code, issued_at')
+    .select('id, email, user_id, status, code, issued_at, tries')
     .eq('code', code)
     .eq('status', 'issued')
     .in('email', emails)
@@ -85,7 +85,29 @@ Deno.serve(async (req: Request) => {
     .maybeSingle();
 
   if (error) return json({ ok: false, error: 'server', detail: error.message }, 200, req);
-  if (!row) return json({ ok: false, error: 'bad_code' }, 200, req);
+
+  /* wrong code: count it against the newest issued request for this member.
+     5 wrong attempts cancel the request; after that a new one has to be requested. */
+  if (!row) {
+    const { data: latest } = await db
+      .from('password_recovery')
+      .select('id, tries')
+      .eq('status', 'issued')
+      .in('email', emails)
+      .order('issued_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (latest) {
+      const tries = (latest.tries || 0) + 1;
+      if (tries >= 5) {
+        await db.from('password_recovery').update({ status: 'canceled', tries }).eq('id', latest.id);
+        return json({ ok: false, error: 'too_many_tries' }, 200, req);
+      }
+      await db.from('password_recovery').update({ tries }).eq('id', latest.id);
+      return json({ ok: false, error: 'bad_code', tries_left: 5 - tries }, 200, req);
+    }
+    return json({ ok: false, error: 'bad_code' }, 200, req);
+  }
 
   const issued = row.issued_at ? new Date(row.issued_at as string).getTime() : 0;
   if (!issued || Date.now() - issued > 24 * 60 * 60 * 1000) {
