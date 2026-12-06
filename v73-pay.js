@@ -126,7 +126,7 @@
     var out = [t.firstChild];
     if (acct) {
       var i = acct.querySelector('i'); if (i) i.textContent = '1';
-      var bb = acct.querySelector('b'); if (bb) bb.textContent = PHONE_AUTH ? T('سجّل برقم موبايلك', 'Register with your mobile number') : T('سجّل حسابك', 'Create your account');
+      var bb = acct.querySelector('b'); if (bb) bb.textContent = PHONE_AUTH ? T('سجّل برقم موبايلك أو إيميلك', 'Register with your mobile number or email') : T('سجّل حسابك', 'Create your account');
       var nt = acct.querySelector('.note'); if (nt && PHONE_AUTH) nt.textContent = T('كلمة السر 6 حروف على الأقل.', 'Password: at least 6 characters.');
       acct.classList.add('v73acct'); if (PHONE_AUTH) phoneify(acct); out.push(acct);
     } else if (done) {
