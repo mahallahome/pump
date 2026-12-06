@@ -7,6 +7,10 @@ const TEXT = {
   test: { ar: ['تنبيه تجريبي 🔔', 'التنبيهات شغالة حتى والتطبيق مقفول.'], en: ['Test notification 🔔', 'Notifications work even with the app closed.'] }
 };
 
+const DOCTOR_URL = 'https://gipkthnbydelqnfwpjao.supabase.co/functions/v1/doctor';
+const DOCTOR_KEY = 'sb_publishable_ZQ4w9gc5DG9a6E7Sb4rluw_T8-tRcUz';
+const DOCTOR_RL_HOUR = 40;                                  /* max doctor calls per IP per hour */
+
 const sha = async (s) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map((x) => x.toString(16).padStart(2, '0')).join('');
 
 const origins = (env) => String(env.ALLOW_ORIGIN || '').split(',').map((s) => s.trim()).filter(Boolean);
@@ -72,6 +76,29 @@ async function handle(req, env) {
   if (url.pathname === '/v1/test') {
     const r = await sendPush(b.sub, payload('test', b.lang), vapid(env), { ttl: 120, urgency: 'high' });
     return json(env, req, { ok: r.ok, status: r.status });
+  }
+  if (url.pathname === '/v1/doctor') {
+    /* server-to-server proxy: the app talks to us, we talk to the doctor function.
+       No CORS in the middle, the user's own token is forwarded so its quota still applies. */
+    const ip = req.headers.get('CF-Connecting-IP') || 'unknown';
+    const hour = new Date().toISOString().slice(0, 13);
+    let used = 0;
+    try {
+      const row = await env.DB.prepare('INSERT INTO doctor_rl(id,hour,n) VALUES(?,?,1) ON CONFLICT(id,hour) DO UPDATE SET n=doctor_rl.n+1 RETURNING n').bind(ip, hour).first();
+      used = row ? row.n : 1;
+    } catch (e) { used = 1; }
+    if (used > DOCTOR_RL_HOUR) return json(env, req, { error: 'too many requests' }, 429);
+    const body = await req.text();
+    if (!body || body.length > 4000) return json(env, req, { error: 'bad request' }, 400);
+    const auth = req.headers.get('authorization') || '';
+    const r = await fetch(DOCTOR_URL, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', apikey: DOCTOR_KEY, authorization: auth },
+      body,
+    });
+    const out = await r.text();
+    const h = { ...cors(env, req), 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Doc-Remaining': r.headers.get('x-doc-remaining') || '', 'X-Doc-Safe': r.headers.get('x-doc-safe') || '' };
+    return new Response(out, { status: r.status, headers: h });
   }
   if (url.pathname === '/v1/sync') {
     const tz = validTz(b.tz) ? b.tz : 'Africa/Cairo', lang = b.lang === 'en' ? 'en' : 'ar';
