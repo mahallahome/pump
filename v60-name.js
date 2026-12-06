@@ -1,9 +1,9 @@
 /* Pump: rename pass for brand strings rendered from the sealed v29 bundle */
 (function () {
   if (window.__pumpName) return; window.__pumpName = 1;
-  var AR = /جيماوي/g, LA = /Gymawy/g;
+  var AR = /جيماوي/g, LA = /Gymaw[yi]/g;
   function fix(s) { AR.lastIndex = 0; LA.lastIndex = 0; return s.replace(AR, 'بمب').replace(LA, 'Pump'); }
-  function dirty(s) { return s.indexOf('جيماوي') > -1 || s.indexOf('Gymawy') > -1; }
+  function dirty(s) { return s.indexOf('جيماوي') > -1 || /Gymaw[yi]/.test(s); }
   function walk(root) {
     var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
       acceptNode: function (n) {
@@ -14,6 +14,19 @@
     });
     var list = [], n; while ((n = w.nextNode())) list.push(n);
     for (var i = 0; i < list.length; i++) list[i].nodeValue = fix(list[i].nodeValue);
+  }
+  /* the sealed bundle assigns document.title itself: intercept the setter so every write is cleaned */
+  function guardTitle() {
+    try {
+      var d = Object.getOwnPropertyDescriptor(Document.prototype, 'title') ||
+              Object.getOwnPropertyDescriptor(HTMLDocument.prototype, 'title');
+      if (!d || !d.set || !d.get) return;
+      Object.defineProperty(document, 'title', {
+        configurable: true,
+        get: function () { return d.get.call(document); },
+        set: function (v) { d.set.call(document, fix(String(v))); }
+      });
+    } catch (e) {}
   }
   /* Wordmark stays Latin: headings that carry only the brand read "Pump" at their original size */
   function scaleBrand() {
@@ -34,6 +47,7 @@
   var t = null;
   function soon() { if (t) return; t = setTimeout(function () { t = null; run(); }, 120); }
   function start() {
+    guardTitle();
     run();
     try { new MutationObserver(soon).observe(document.body, { childList: true, subtree: true, characterData: true }); } catch (e) {}
   }
