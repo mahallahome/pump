@@ -7,10 +7,12 @@ const TEXT = {
   test: { ar: ['تنبيه تجريبي 🔔', 'التنبيهات شغالة حتى والتطبيق مقفول.'], en: ['Test notification 🔔', 'Notifications work even with the app closed.'] }
 };
 
-const DOCTOR_URL = 'https://gipkthnbydelqnfwpjao.supabase.co/functions/v1/doctor';
+const SUPA = 'https://gipkthnbydelqnfwpjao.supabase.co';
+const DOCTOR_URL = SUPA + '/functions/v1/doctor';
 const DOCTOR_KEY = 'sb_publishable_ZQ4w9gc5DG9a6E7Sb4rluw_T8-tRcUz';
 const DOCTOR_RL_HOUR = 40;                                  /* max doctor calls per user per hour */
-const DOCTOR_RL_IP = 600;                                   /* wide per-IP ceiling (CGNAT: many users share one IP) */
+const DOCTOR_RL_IP = 600;
+const PRO_RL_HOUR = 300;                                    /* pro-content reads per account per hour */                                   /* wide per-IP ceiling (CGNAT: many users share one IP) */
 
 const sha = async (s) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map((x) => x.toString(16).padStart(2, '0')).join('');
 
@@ -79,6 +81,25 @@ async function handle(req, env) {
   if (req.method !== 'POST') return json(env, req, { error: 'not found' }, 404);
   const o = req.headers.get('Origin');
   if (!allowed(env, o)) return json(env, req, { error: 'forbidden' }, 403);
+  if (url.pathname === '/v1/pro') {
+    /* PRO content gate: the app never reads pro_content directly any more. We check the
+       caller's own token against get_my_pro first, and only then fetch the rows for them. */
+    const auth = req.headers.get('authorization') || '';
+    if (!auth) return json(env, req, { error: 'auth' }, 401);
+    const who = await sha(auth);
+    if ((await bump(env, 'p:' + who)) > PRO_RL_HOUR) return json(env, req, { error: 'too many requests' }, 429);
+    let until = null;
+    try {
+      const r = await fetch(SUPA + '/rest/v1/rpc/get_my_pro', { method: 'POST', headers: { apikey: DOCTOR_KEY, authorization: auth, 'content-type': 'application/json' }, body: '{}' });
+      if (r.ok) until = await r.json();
+    } catch (e) { until = null; }
+    const pro = typeof until === 'string' && new Date(until).getTime() > Date.now();
+    if (!pro) return json(env, req, { error: 'pro_required' }, 403);
+    const qs = url.search || '';
+    const pr = await fetch(SUPA + '/rest/v1/pro_content' + qs, { headers: { apikey: DOCTOR_KEY, authorization: auth } });
+    const out = await pr.text();
+    return new Response(out, { status: pr.status, headers: { ...cors(env, req), 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
+  }
   if (url.pathname === '/v1/doctor') {
     /* server-to-server proxy: the app talks to us, we talk to the doctor function.
        No CORS in the middle, the user's own token is forwarded so its quota still applies. */
