@@ -202,9 +202,18 @@
     return Promise.resolve(null);
   }
 
+  var PROXY = 'https://pump-push.mohamedelmasry129129.workers.dev/v1/doctor';
   function apiUrl() {
-    try { if (typeof GCFG !== 'undefined' && GCFG && GCFG.url) return GCFG.url + '/functions/v1/doctor'; } catch (e) {}
-    return '';
+    /* our worker proxies the doctor function server-to-server, so the browser never
+       needs the function's CORS to allow this origin */
+    try {
+      var h = location.hostname;
+      if (h === 'localhost' || h === '127.0.0.1') {
+        if (typeof GCFG !== 'undefined' && GCFG && GCFG.url) return GCFG.url + '/functions/v1/doctor';
+        return '';
+      }
+    } catch (e) {}
+    return PROXY;
   }
 
   function ask(text) {
