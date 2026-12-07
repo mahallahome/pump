@@ -2791,7 +2791,28 @@ window.PUMP_EN_NAMES = [
 "وودتشوب كابل من فوق لتحت|High-to-low cable woodchop",
 "وودتشوب كابل من تحت لفوق|Low-to-high cable woodchop",
 "عقلة بالمساعدة (ماشين)|Assisted pull-up machine",
-"ديبس بالمساعدة (ماشين)|Assisted dip machine"
+"ديبس بالمساعدة (ماشين)|Assisted dip machine",
+"الكل|All",
+"صدر|Chest",
+"ضهر|Back",
+"رجل|Legs",
+"أرجل|Legs",
+"كتف|Shoulders",
+"أكتاف|Shoulders",
+"دراع|Arms",
+"باي|Biceps",
+"تراي|Triceps",
+"بطن|Abs",
+"بطن وكارديو|Abs and cardio",
+"كابل|Cable",
+"جهاز|Machine",
+"سميث ماشين|Smith machine",
+"دمبل|Dumbbell",
+"برو|Pro"
+  "الفخذ الداخلي|Inner thigh",
+  "دكتور غذائي|Nutrition doctor",
+  "دكتور تغذية|Nutrition doctor",
+  "غذائي|nutrition",
 ];
 window.PUMP_EN_NOTREADY = [];
 
