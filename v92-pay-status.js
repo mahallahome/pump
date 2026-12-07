@@ -132,9 +132,15 @@
     if (!pw) return;
     if (!pw.querySelector('#v92st')) {
       var box = document.createElement('div'); box.id = 'v92st'; box.innerHTML = card();
-      var anchor = pw.querySelector('.pwp.v73c') || pw.querySelector('.pwp');
-      if (anchor && anchor.parentNode === pw) pw.insertBefore(box, anchor.nextSibling);
-      else pw.insertBefore(box, pw.firstChild);
+      /* right under the title, above the feature list: the status is the first thing to read,
+         and up there it is never behind the fixed tab bar */
+      var feat = pw.querySelector('.pwf');
+      if (feat && feat.parentNode === pw) pw.insertBefore(box, feat);
+      else {
+        var anchor = pw.querySelector('.pwp.v73c') || pw.querySelector('.pwp');
+        if (anchor && anchor.parentNode === pw) pw.insertBefore(box, anchor.nextSibling);
+        else pw.insertBefore(box, pw.firstChild);
+      }
       if (!S.loaded) load();
     }
     if (!pw.querySelector('#v92code')) {
