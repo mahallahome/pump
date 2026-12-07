@@ -21,61 +21,82 @@
 
   /* ---- 1: subscription screen that opens for everyone ---- */
   var CSS = ''
-    + '#subPanel{position:relative;z-index:5}'
-    + '#subPanel .sp-card{background:var(--card,#0E1411);border:1px solid var(--line,#24302a);border-radius:18px;padding:16px;margin:0 0 12px;font-family:inherit}'
-    + '#subPanel .sp-t{font-weight:800;font-size:16px;margin:0 0 6px}'
-    + '#subPanel .sp-row{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:6px 0;border-bottom:1px dashed var(--line,#24302a)}'
-    + '#subPanel .sp-row:last-child{border:0}'
-    + '#subPanel .sp-k{opacity:.75}'
-    + '#subPanel .sp-big{font-weight:800;font-size:22px;color:#E9C565;margin:2px 0 8px}'
-    + 'html[data-theme="light"] #subPanel .sp-big{color:#9A7418}';
+    + '#subSheet{position:fixed;inset:0;z-index:9997;background:var(--bg,#070a09);overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px calc(90px + env(safe-area-inset-bottom))}'
+    + '#subSheet .ss-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 14px}'
+    + '#subSheet .ss-title{font-weight:800;font-size:19px}'
+    + '#subSheet .ss-x{background:transparent;border:1px solid var(--line,#24302a);color:var(--ink,#F4F2E8);border-radius:12px;width:40px;height:40px;font-size:18px;line-height:1;font-family:inherit;cursor:pointer}'
+    + '#subSheet .sp-card{background:var(--card,#0E1411);border:1px solid var(--line,#24302a);border-radius:18px;padding:16px;margin:0 0 12px;font-family:inherit}'
+    + '#subSheet .sp-t{font-weight:800;font-size:16px;margin:0 0 6px}'
+    + '#subSheet .sp-row{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:7px 0;border-bottom:1px dashed var(--line,#24302a)}'
+    + '#subSheet .sp-row:last-child{border:0}'
+    + '#subSheet .sp-k{opacity:.75}'
+    + '#subSheet .sp-big{font-weight:800;font-size:22px;color:#E9C565;margin:2px 0 8px}'
+    + '#subSheet .sp-in{width:100%;box-sizing:border-box;margin-top:10px;padding:13px 14px;border-radius:14px;border:1px solid var(--line,#24302a);background:var(--soft,#111713);color:var(--ink,#F4F2E8);font:600 15px inherit;font-family:inherit;text-align:center}'
+    + '#subSheet .sp-go{width:100%;margin-top:10px;padding:13px;border-radius:14px;border:0;background:#E9C565;color:#141005;font:800 15px inherit;font-family:inherit;cursor:pointer}'
+    + '#subSheet .sp-note{font-size:12.5px;opacity:.7;margin-top:8px;line-height:1.6}'
+    + 'html[data-theme="light"] #subSheet .sp-big{color:#9A7418}';
   var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
 
   function isPro() {
     try { return document.body.className.indexOf('pro-off') < 0; } catch (e) { return !!ls('gymawi_pro'); }
   }
 
-  function panel() {
-    var v9 = document.getElementById('v9');
-    if (!v9) return;
-    if (document.getElementById('subPanel')) return;
-    var info = proInfo();
-    var wrap = document.createElement('div');
-    wrap.id = 'subPanel';
-    var html = '<div class="sp-card"><div class="sp-t">' + T('باقتك', 'Your plan') + '</div>';
-    if (info) {
-      html += '<div class="sp-big">' + T('برو مفعّل', 'Pro is active') + '</div>'
-        + '<div class="sp-row"><span class="sp-k">' + T('بينتهي في', 'Ends on') + '</span><b>' + fmtDate(info.until) + '</b></div>'
-        + '<div class="sp-row"><span class="sp-k">' + T('فاضل', 'Left') + '</span><b>' + (info.days > 0 ? info.days + ' ' + T('يوم', 'days') : T('انتهى', 'expired')) + '</b></div>';
-    } else {
-      html += '<div class="sp-big">' + T('برو مفعّل', 'Pro is active') + '</div>';
-    }
-    html += '<div class="sp-row"><span class="sp-k">' + T('للتمديد أو تفعيل كود', 'To extend or activate a code') + '</span><b>' + T('كلّم الدعم', 'Contact support') + '</b></div>';
-    html += '</div>';
-    wrap.innerHTML = html;
-    v9.insertBefore(wrap, v9.firstChild);
+  function closeSub() {
+    var d = document.getElementById('subSheet');
+    if (d) d.remove();
   }
 
   function openSub() {
-    var free = !isPro();
-    if (free) { try { tab(6); } catch (e) {} return; }
-    /* PRO: show the subscription section itself instead of letting tab(6) land on the report */
-    try {
-      var secs = document.querySelectorAll('main > section');
-      for (var i = 0; i < secs.length; i++) secs[i].style.display = 'none';
-      var v9 = document.getElementById('v9');
-      if (v9) v9.style.display = 'block';
-      document.body.classList.add('pwfull');
-      panel();
-      window.scrollTo(0, 0);
-    } catch (e) {}
+    if (!isPro()) { try { tab(6); } catch (e) {} return; }
+    if (document.getElementById('subSheet')) return;
+    var info = proInfo();
+    var d = document.createElement('div');
+    d.id = 'subSheet';
+    var html = '<div class="ss-head"><div class="ss-title">' + T('الاشتراك', 'Subscription') + '</div>'
+      + '<button type="button" class="ss-x" aria-label="' + T('قفل', 'Close') + '">×</button></div>';
+    html += '<div class="sp-card"><div class="sp-t">' + T('باقتك', 'Your plan') + '</div>'
+      + '<div class="sp-big">' + T('برو مفعّل', 'Pro is active') + '</div>';
+    if (info) {
+      html += '<div class="sp-row"><span class="sp-k">' + T('بينتهي في', 'Ends on') + '</span><b>' + fmtDate(info.until) + '</b></div>'
+        + '<div class="sp-row"><span class="sp-k">' + T('فاضل', 'Left') + '</span><b>' + (info.days > 0 ? info.days + ' ' + T('يوم', 'days') : T('انتهى', 'expired')) + '</b></div>';
+    }
+    html += '</div>';
+    html += '<div class="sp-card"><div class="sp-t">' + T('كود التمديد', 'Extension code') + '</div>'
+      + '<input class="sp-in" id="subCode" dir="ltr" placeholder="' + T('اكتب الكود هنا', 'Enter the code here') + '">'
+      + '<button type="button" class="sp-go" id="subGo">' + T('فعّل الكود', 'Activate the code') + '</button>'
+      + '<div class="sp-note" id="subMsg">' + T('الكود بيتمنح من الإدارة، وبيضيف المدة على اشتراكك.', 'Codes are issued by the admin and add time to your subscription.') + '</div></div>';
+    d.innerHTML = html;
+    document.body.appendChild(d);
+    d.querySelector('.ss-x').addEventListener('click', closeSub);
+    d.querySelector('#subGo').addEventListener('click', function () {
+      var code = (d.querySelector('#subCode').value || '').trim().toUpperCase();
+      var msg = d.querySelector('#subMsg');
+      if (!code) { msg.textContent = T('اكتب الكود الأول.', 'Enter the code first.'); return; }
+      msg.textContent = T('بيتحقق…', 'Checking…');
+      fetch('https://gipkthnbydelqnfwpjao.supabase.co/rest/v1/rpc/activate_code', {
+        method: 'POST',
+        headers: { 'apikey': 'sb_publishable_ZQ4w9gc5DG9a6E7Sb4rluw_T8-tRcUz', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_code: code })
+      }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, status: r.status, j: j }; }, function () { return { ok: r.ok, status: r.status, j: null }; }); })
+        .then(function (res) {
+          if (res.status === 404) {
+            msg.textContent = T('تفعيل الكود لسه مش متاح في التطبيق. كلّم الدعم وهم هيفعّلوه لك.', 'Code activation is not available in the app yet. Contact support and they will activate it for you.');
+            return;
+          }
+          if (res.ok) {
+            msg.textContent = T('تم تفعيل الكود. اقفل الشاشة وافتحها تاني عشان تشوف المدة.', 'Code activated. Reopen this screen to see the new end date.');
+          } else {
+            msg.textContent = T('الكود مش صح أو مستعمل. كلّم الدعم لو المشكلة مستمرة.', 'The code is wrong or already used. Contact support if it keeps failing.');
+          }
+        })
+        .catch(function () { msg.textContent = T('مفيش نت. جرّب تاني.', 'No connection. Try again.'); });
+    });
   }
   window.openSub = openSub;
 
   function wire() {
     var a = document.getElementById('subEntry'); if (a) a.onclick = function (e) { if (e) e.preventDefault(); openSub(); };
     var b = document.getElementById('subEntrySheet'); if (b) b.onclick = function (e) { if (e) e.preventDefault(); try { bMore(1); } catch (x) {} openSub(); };
-    if (isPro()) panel();
   }
   setTimeout(wire, 1600); setTimeout(wire, 3600); setTimeout(wire, 6000);
   document.addEventListener('click', function (e) {
