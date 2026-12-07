@@ -23,20 +23,23 @@
   };
 
   /* ---------------- palette ---------------- */
+  /* The palette points at the app's own theme variables instead of fixed hex values, so the
+     light/dark switch reaches every surface this file styles. The accent stays the app's yellow
+     in dark; in light it follows --acc like the rest of the light theme. */
   var P = {
-    bg: '#070A09',      /* page (the app's own value) */
-    card: '#0E1411',
-    soft: '#141B17',
-    ink: '#F4F2E8',
-    mute: '#93A097',
-    dim: '#8B978F',
-    line: 'rgba(255,255,255,.085)',
-    acc: '#E9C565',     /* the app's yellow */
-    accInk: '#0A0F0C',
-    accTint: 'rgba(233,197,101,.15)',
-    accLine: 'rgba(233,197,101,.38)',
-    btn: 'linear-gradient(180deg,#e2c37d,#c9a455)',  /* the app's own button fill */
-    btnInk: '#0b1020',
+    bg: 'var(--bg)',
+    card: 'var(--card)',
+    soft: 'var(--soft)',
+    ink: 'var(--ink)',
+    mute: 'var(--mute)',
+    dim: 'var(--mute)',
+    line: 'var(--line)',
+    acc: 'var(--acc)',
+    accInk: 'var(--accfg)',
+    accTint: 'var(--acc-tint)',
+    accLine: 'var(--acc-line)',
+    btn: 'var(--btn-fill)',
+    btnInk: 'var(--btn-ink)',
     cta: 'linear-gradient(180deg,#ffeeb0,#ecc96b 44%,#c99f45)',
     ctaInk: '#150f05'
   };
@@ -120,7 +123,7 @@
     + '#intro .in-cta svg{display:none!important}'
     + '#intro .in-foot{margin-top:14px!important;font-size:11px!important;color:' + P.dim + '!important;letter-spacing:.08em}'
     + '#bstat{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px;width:100%}'
-    + '#bstat div{background:rgba(14,20,17,.78);border:1px solid ' + P.line + ';border-radius:14px;padding:12px 8px;text-align:center}'
+    + '#bstat div{background:var(--card);border:1px solid ' + P.line + ';border-radius:14px;padding:12px 8px;text-align:center}'
     + '#bstat b{display:block;font-size:20px;font-weight:800;letter-spacing:-.03em;color:' + P.ink + '}'
     + '#bstat span{font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:' + P.mute + '}'
     + '@media(min-width:900px){'

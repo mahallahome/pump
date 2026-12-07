@@ -122,6 +122,23 @@
       });
     }).then(function () { window.__pumpPushOn = on; return 'ok'; }, function (e) { window.__pumpPushOn = false; setState(false); throw e; });
   }
+
+  /* keep the server's schedule in step with this phone: on every open, and when the app
+     comes back to the foreground, so a closed app still gets its reminders */
+  function autoSync() {
+    try {
+      var p = prefs();
+      if (!(p.workout || p.weigh)) return;
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      if (!navigator.onLine) return;
+      sync().catch(function () {});
+    } catch (e) {}
+  }
+  try {
+    document.addEventListener('DOMContentLoaded', function () { setTimeout(autoSync, 4000); });
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') setTimeout(autoSync, 2500); });
+    window.addEventListener('online', function () { setTimeout(autoSync, 2000); });
+  } catch (e) {}
   function status(msg) { var e = document.getElementById('pushNote'); if (e) e.textContent = msg; }
   /* reminders save: schedule for real */
   if (typeof window.remSave === 'function') {
