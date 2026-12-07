@@ -83,6 +83,9 @@
     credit();
     nameFix();
     var on = en();
+    /* food data first: meal titles are built from the data, so English has to be there
+       before the page renders them */
+    if (typeof window.__pumpDataPass === 'function') { try { window.__pumpDataPass(on); } catch (e) {} }
     var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
     var n;
     while ((n = walker.nextNode())) {

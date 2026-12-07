@@ -2872,6 +2872,45 @@ window.PUMP_EN_NOTREADY = [];
     return parts.join('');
   }
 
+  /* Data-level pass: the app's own data arrays are translated in place, so anything that
+     reads them (including the bundle's internal translator, which we cannot reach) already
+     sees English. Originals are kept so Arabic mode comes back exactly as it was. */
+  var DKEYS = ['n', 'name', 'ar', 't', 'title'];
+  var dstore = [];
+
+  function dataPass(on) {
+    if (!build()) return;
+    var arrs = [window.MEALS, window.RMEALS, window.F, window.DISHES, window.ZN, window.EX];
+    var i, j, k, arr, it, key, v, t;
+    if (on) {
+      if (dstore.length) return;
+      for (i = 0; i < arrs.length; i++) {
+        arr = arrs[i];
+        if (!arr || !arr.length) continue;
+        for (j = 0; j < arr.length; j++) {
+          it = arr[j];
+          if (typeof it === 'string') {
+            if (!AR.test(it)) continue;
+            t = translate(it);
+            if (t && t !== it) { dstore.push([arr, j, it]); arr[j] = t; }
+            continue;
+          }
+          if (!it || typeof it !== 'object') continue;
+          for (k = 0; k < DKEYS.length; k++) {
+            key = DKEYS[k]; v = it[key];
+            if (typeof v !== 'string' || !AR.test(v)) continue;
+            t = translate(v);
+            if (t && t !== v) { dstore.push([it, key, v]); it[key] = t; }
+          }
+        }
+      }
+    } else {
+      for (i = dstore.length - 1; i >= 0; i--) dstore[i][0][dstore[i][1]] = dstore[i][2];
+      dstore = [];
+    }
+  }
+  window.__pumpDataPass = dataPass;
+
   /* the one call v86 makes before its word dictionary: a whole name wins over word-by-word */
   window.pumpNameTranslate = function (s) {
     if (!s || !AR.test(s) || !build()) return null;
