@@ -1,11 +1,11 @@
 /* v87-en-names.js — English names for every dish, meal and exercise in the app.
    Data only: one entry per name, Arabic -> English, written by hand (no word-by-word
-   substitution, each compound name is translated as one unit).
-   The dictionary is applied by v86-lang-fix.js through window.__pumpNamePass: whole-name
-   matching on each text segment, never a substring inside a longer Arabic word.
-   Units (بيضة، رغيف، كوباية…) are in here too, so "≈ 1.5 ساندوتش" reads "≈ 1.5 sandwich".
-   Names that are not ready go in NOTREADY: English mode hides them instead of showing
-   Arabic or a broken name. */
+   substitution; each compound name is translated as one unit).
+   Applied by v86-lang-fix.js: a whole name wins over the word dictionary, so a name is
+   never half-translated ("Cake بروتين"). Matched on whole segments only, never inside a
+   longer Arabic word. Units (بيضة، رغيف، كوباية…) are here too, so "≈ 1.5 ساندوتش" reads
+   "≈ 1.5 sandwich". A name listed in PUMP_EN_NOTREADY is hidden in English mode instead of
+   showing Arabic or a broken name. */
 window.PUMP_EN_NAMES = [
 "3 بيضات مسلوقة مع عيش بلدي (رغيف ونص) وزيتون|Boiled eggs with baladi bread",
 "بصارة مع عيش بلدي (رغيف ونص) وسلطة|Basara with baladi bread",
@@ -2655,7 +2655,143 @@ window.PUMP_EN_NAMES = [
 "رفرفة خلفية بالدمبل|Dumbbell rear-delt fly",
 "كيك باك|Triceps kickback",
 "كرانش بدمبل|Dumbbell crunch",
-"روسيان تويست بدمبل|Russian twist with dumbbell"
+"روسيان تويست بدمبل|Russian twist with dumbbell",
+"بنش بريس مسطح|Flat bench press",
+"بنش بريس مائل|Incline bench press",
+"بنش بريس منحدر|Decline bench press",
+"بنش بريس بقبضة ضيقة|Close-grip bench press",
+"ضغط دمبل مسطح|Flat dumbbell press",
+"ضغط دمبل مائل|Incline dumbbell press",
+"ضغط دمبل منحدر|Decline dumbbell press",
+"ضغط دمبل على الأرض|Dumbbell floor press",
+"فلاي دمبل مائل|Incline dumbbell fly",
+"ضغط دمبل بقبضة محايدة|Neutral-grip dumbbell press",
+"ديد ليفت|Deadlift",
+"تجديف بالبار بقبضة سفلية|Underhand barbell row",
+"تجديف بيندلاي|Pendlay row",
+"شراغز بالبار|Barbell shrug",
+"تجديف دمبل بإسناد الصدر على بنش مائل|Chest-supported dumbbell row",
+"تجديف دمبل بالذراعين|Two-arm dumbbell row",
+"شراغز بالدمبل|Dumbbell shrug",
+"ضغط كتف بالبار واقف|Standing barbell shoulder press",
+"ضغط كتف بالبار جالس|Seated barbell shoulder press",
+"سحب البار للذقن|Barbell upright row",
+"ضغط خلف الرقبة|Behind-the-neck press",
+"ضغط كتف دمبل جالس|Seated dumbbell shoulder press",
+"ضغط أرنولد|Arnold press",
+"رفرفة أمامية|Front raise",
+"رفرفة خلفية مائلة|Bent-over rear-delt raise",
+"كيرل بار مستقيم|Straight-bar curl",
+"كيرل بار EZ|EZ-bar curl",
+"كيرل بار بقبضة واسعة|Wide-grip barbell curl",
+"كيرل بار بقبضة ضيقة|Close-grip barbell curl",
+"كيرل بار عكسي|Reverse barbell curl",
+"كيرل دمبل واقف|Standing dumbbell curl",
+"كيرل دمبل بالتبادل|Alternating dumbbell curl",
+"كيرل دمبل مائل|Incline dumbbell curl",
+"هامر كيرل|Hammer curl",
+"كيرل تركيز|Concentration curl",
+"فرنش بريس بالبار EZ|EZ-bar French press",
+"فرنش بريس بالبار خلف الرأس|Overhead EZ-bar French press",
+"تراي أوفر هيد بدمبل|Overhead dumbbell triceps extension",
+"فرنش بريس نايم بالدمبل|Lying dumbbell French press",
+"ضغط دمبل بقبضة ضيقة|Close-grip dumbbell press",
+"سكوات خلفي|Back squat",
+"سكوات أمامي|Front squat",
+"لانجز بالبار|Barbell lunge",
+"ستيب أب بالدمبل|Dumbbell step-up",
+"جلوت بريدج بالدمبل|Dumbbell glute bridge",
+"ستيف ليج ديد ليفت|Stiff-leg deadlift",
+"روماني ديد ليفت بالدمبل|Dumbbell Romanian deadlift",
+"ديد ليفت بساق واحدة|Single-leg deadlift",
+"سمانة واقف بالبار|Standing barbell calf raise",
+"سمانة واقف بالدمبل|Standing dumbbell calf raise",
+"سمانة جالس بالدمبل|Seated dumbbell calf raise",
+"رولاوت بالبار|Barbell rollout",
+"لاندماين تويست بالبار|Landmine twist",
+"ثني جانبي بالدمبل|Dumbbell side bend",
+"فارمر كاري|Farmer's carry",
+"رفع الرجل بدمبل بين القدمين|Leg raise with dumbbell between feet",
+"ريست كيرل بالبار|Barbell wrist curl",
+"ريست كيرل عكسي بالبار|Reverse barbell wrist curl",
+"ريست كيرل بالدمبل|Dumbbell wrist curl",
+"بنش بريس بقبضة عكسية|Reverse-grip bench press",
+"بنش بريس مائل بقبضة ضيقة|Incline close-grip bench press",
+"بنش بريس بوقفة (Paused)|Paused bench press",
+"فلاي دمبل منحدر|Decline dumbbell fly",
+"فلاي دمبل على الأرض|Dumbbell floor fly",
+"راك بول|Rack pull",
+"ديد ليفت سومو|Sumo deadlift",
+"تجديف T-Bar (لاندماين)|T-bar row (landmine)",
+"تجديف سيل (على بنش)|Seal row on bench",
+"ديد ليفت بالدمبل|Dumbbell deadlift",
+"تجديف ميدوز بدمبل|Meadows row",
+"بلوفر دمبل للضهر|Dumbbell pullover for back",
+"بوش بريس|Push press",
+"ضغط كتف بالبار من الأرض (Z-Press)|Barbell Z-press from the floor",
+"ضغط كتف دمبل بذراع واحدة|One-arm dumbbell shoulder press",
+"ضغط كتف دمبل من الأرض (Z-Press)|Dumbbell Z-press from the floor",
+"سحب الدمبل للذقن|Dumbbell upright row",
+"كيرل بريتشر بالبار|Barbell preacher curl",
+"كيرل بريتشر بالدمبل|Dumbbell preacher curl",
+"جيه إم بريس|JM press",
+"تيت بريس|Tate press",
+"تراي أوفر هيد بدمبل بذراع واحدة|One-arm overhead dumbbell extension",
+"زيرتشر سكوات|Zercher squat",
+"سكوات على بوكس|Box squat",
+"سكوات بوقفة (Paused)|Paused squat",
+"هاك سكوات بالبار|Barbell hack squat",
+"لانجز عكسي بالبار|Reverse barbell lunge",
+"لانجز عكسي بالدمبل|Reverse dumbbell lunge",
+"لانجز ماشي بالدمبل|Walking dumbbell lunge",
+"سكوات سومو بدمبل|Dumbbell sumo squat",
+"هيب ثراست بالدمبل|Dumbbell hip thrust",
+"كرانش بالدمبل على الصدر|Dumbbell crunch on chest",
+"لات بول داون قبضة واسعة|Wide-grip lat pulldown",
+"لات بول داون قبضة ضيقة|Close-grip lat pulldown",
+"لات بول داون قبضة عكسية|Underhand lat pulldown",
+"سيتد كيبل رو قبضة ضيقة|Close-grip seated cable row",
+"سيتد كيبل رو قبضة واسعة|Wide-grip seated cable row",
+"ستريت آرم بول داون|Straight-arm pulldown",
+"فيس بول|Face pull",
+"سحب الكابل للذقن|Cable upright row",
+"ضغط كابل للصدر واقف|Standing cable chest press",
+"تراي بوش داون بالبار|Barbell triceps pushdown",
+"تراي بوش داون بالحبل|Rope triceps pushdown",
+"تراي بوش داون قبضة عكسية|Reverse-grip triceps pushdown",
+"تراي أوفر هيد بالحبل|Overhead rope triceps extension",
+"كيرل كابل بالبار|Cable barbell curl",
+"هامر كيرل كابل بالحبل|Cable rope hammer curl",
+"شست برس ماشين|Chest press machine",
+"شولدر برس ماشين|Shoulder press machine",
+"لات بول داون ماشين قبضة واسعة|Wide-grip lat pulldown machine",
+"لات بول داون ماشين قبضة محايدة|Neutral-grip lat pulldown machine",
+"سيتد رو ماشين|Seated row machine",
+"ليج إكستنشن|Leg extension",
+"ليج كيرل جالس|Seated leg curl",
+"سمانة واقف ماشين|Standing calf raise machine",
+"سمانة جالس ماشين|Seated calf raise machine",
+"أب كرانش ماشين|Ab crunch machine",
+"سكوات سميث|Smith machine squat",
+"بنش بريس سميث|Smith machine bench press",
+"بنش بريس مائل سميث|Smith machine incline bench press",
+"شولدر برس سميث جالس|Seated Smith machine shoulder press",
+"روماني ديد ليفت سميث|Smith machine Romanian deadlift",
+"لانجز سميث|Smith machine lunge",
+"كيبل فلاي من فوق لتحت|High-to-low cable fly",
+"كيبل فلاي من تحت لفوق|Low-to-high cable fly",
+"كيبل فلاي متوسط|Mid cable fly",
+"بيك ديك فلاي ماشين|Pec deck fly machine",
+"رفرفة جانبية كابل بذراع واحدة|One-arm cable lateral raise",
+"رفرفة جانبية ماشين|Machine lateral raise",
+"هيب أبداكشن ماشين|Hip abduction machine",
+"هيب أدداكشن ماشين|Hip adduction machine",
+"هيب أبداكشن كابل واقف|Standing cable hip abduction",
+"لانجز جانبي بالدمبل|Dumbbell side lunge",
+"وودتشوب كابل من فوق لتحت|High-to-low cable woodchop",
+"وودتشوب كابل من تحت لفوق|Low-to-high cable woodchop",
+"عقلة بالمساعدة (ماشين)|Assisted pull-up machine",
+"ديبس بالمساعدة (ماشين)|Assisted dip machine"
 ];
 window.PUMP_EN_NOTREADY = [];
 
@@ -2714,6 +2850,13 @@ window.PUMP_EN_NOTREADY = [];
     for (var i = 0; i < parts.length; i += 2) parts[i] = seg(parts[i]);
     return parts.join('');
   }
+
+  /* the one call v86 makes before its word dictionary: a whole name wins over word-by-word */
+  window.pumpNameTranslate = function (s) {
+    if (!s || !AR.test(s) || !build()) return null;
+    var t = translate(s);
+    return t === s ? null : t;
+  };
 
   var ATTRS = ['placeholder', 'title', 'aria-label', 'alt'];
 

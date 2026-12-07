@@ -39,6 +39,12 @@
 
   function translate(s) {
     if (!s || !AR.test(s) || !build()) return s;
+    /* a whole dish, meal or exercise name wins over the word dictionary (v87-en-names.js),
+       so a name is never half translated the way "كيك بروتين" became "Cake بروتين" */
+    if (typeof window.pumpNameTranslate === 'function') {
+      var nm = window.pumpNameTranslate(s);
+      if (nm !== null) return nm;
+    }
     return s.replace(re, function (m, pre, hit) { return pre + (map[hit] || hit); });
   }
 
