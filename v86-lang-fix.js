@@ -75,6 +75,7 @@
   function pass() {
     guard();
     credit();
+    nameFix();
     var on = en();
     var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
     var n;
@@ -92,6 +93,26 @@
     }
     var els = document.querySelectorAll('[placeholder],[aria-label],[title],[alt]');
     for (var i = 0; i < els.length; i++) fixAttrs(els[i], on);
+  }
+
+  /* the owner's name in Latin letters inside Arabic text becomes Arabic in Arabic mode */
+  var NAME = /Mohamed\s+Elmasry/g;
+  function nameFix() {
+    var on = !en();
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+    var n;
+    while ((n = walker.nextNode())) {
+      var v = n.nodeValue;
+      if (!v || v.indexOf('Mohamed') < 0) continue;
+      if (!ORIG.has(n)) ORIG.set(n, v);
+      var base = ORIG.get(n);
+      if (on) {
+        var t = base.replace(NAME, 'محمد المصري');
+        if (t !== v) n.nodeValue = t;
+      } else if (v !== base) {
+        n.nodeValue = base;
+      }
+    }
   }
 
   /* the intro footer credit follows the language: Arabic name in Arabic mode */
