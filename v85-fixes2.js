@@ -95,6 +95,7 @@
           if (err === 'used') msg.textContent = T('الكود ده اتستخدم قبل كده.', 'This code has already been used.');
           else if (err === 'expired') msg.textContent = T('الكود ده انتهت صلاحيته.', 'This code has expired.');
           else if (err === 'no_session') msg.textContent = T('سجّل دخول الأول.', 'Sign in first.');
+          else if (err === 'no_profile') msg.textContent = T('مفيش حساب مرتبط بالإيميل ده. كلّم الدعم.', 'No account is linked to this email. Contact support.');
           else if (err === 'pro_store_unknown') msg.textContent = T('تفعيل الكود مش متاح دلوقتي. كلّم الدعم.', 'Code activation is not available right now. Contact support.');
           else msg.textContent = T('الكود مش صح. راجع الكود وجرّب تاني.', 'The code is not correct. Check it and try again.');
         })

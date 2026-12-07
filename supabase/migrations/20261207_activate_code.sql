@@ -8,10 +8,10 @@
 --   * the app gets back the new end date so the screen can say
 --     «تم التفعيل، باقتك بقت تنتهي في …».
 --
--- The pro period itself lives behind public.get_my_pro_info(), which returns
--- until / trial_until / paid_until. This migration needs the table and column that
--- hold the paid expiry so the extension writes to the same place the app reads.
--- Until that is confirmed it raises 'pro_store_unknown' instead of guessing.
+-- The paid period lives in public.profiles.pro_until (timestamptz): get_my_pro()
+-- reads it, and get_my_pro_info() returns it under the key 'until'.
+-- Extension rule: start from the later of now() and the current end, then add the
+-- days. A live subscription is pushed forward, an expired one restarts from today.
 
 create extension if not exists pgcrypto;
 
@@ -28,12 +28,24 @@ update public.codes set plan_days = days where plan_days is null;
 create index if not exists codes_hash_idx on public.codes (code_hash);
 
 -- 3) extend the paid period by N days from max(now(), current end)
---    Replace the body of this function with the real pro table/column once confirmed.
 create or replace function public.pump_extend_pro(p_uid uuid, p_days int)
 returns timestamptz language plpgsql security definer set search_path = public as $$
 declare v_end timestamptz;
 begin
-  raise exception 'pro_store_unknown';
+  if p_days is null or p_days <= 0 then
+    raise exception 'bad_days';
+  end if;
+
+  update public.profiles
+     set pro_until = greatest(coalesce(pro_until, now()), now()) + make_interval(days => p_days)
+   where user_id = p_uid
+  returning pro_until into v_end;
+
+  if v_end is null then
+    raise exception 'no_profile';
+  end if;
+
+  return v_end;
 end $$;
 revoke all on function public.pump_extend_pro(uuid, int) from anon, authenticated;
 
@@ -83,6 +95,7 @@ begin
   return jsonb_build_object('ok', true, 'days', coalesce(v_row.plan_days, v_row.days, 30), 'until', v_new);
 exception
   when others then
+    -- bad_days / no_profile surface to the app as-is; the row stays 'new'
     return jsonb_build_object('ok', false, 'error', sqlerrm);
 end $$;
 
