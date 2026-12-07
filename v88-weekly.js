@@ -156,7 +156,7 @@
         '<div class="sub">' + T('نشاط الأسبوع', 'activity this week') +
         (rank ? ' · ' + T('المركز ', 'rank ') + rank + (total ? T(' من ' + total, ' of ' + total) : '') : '') + '</div>' +
         '<div style="background:var(--soft);border-radius:9px;height:10px;margin:12px 0;overflow:hidden"><div style="width:' + pct + '%;height:100%;background:var(--acc)"></div></div>' +
-        '<div class="sub" style="margin-bottom:10px">' + T(days + ' أيام من ٧', days + ' of 7 days') +
+        '<div class="sub" style="margin-bottom:10px">' + T(days === 0 ? 'لسه مفيش أيام' : days === 1 ? 'يوم واحد من ٧' : days + ' أيام من ٧', days + ' of 7 days') +
         (me.streak > 1 ? ' · ' + T('سلسلة ' + me.streak + ' يوم', me.streak + '-day streak') : '') + '</div>' +
         (doneToday
           ? '<button class="btn out" disabled>' + T('متسجل النهارده', 'Logged today') + '</button>'
