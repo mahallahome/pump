@@ -1,0 +1,200 @@
+800|Garlic lemon shrimp
+801|Oven crispy shrimp
+802|Fried calamari
+803|Grilled octopus
+804|Cooked mussels
+805|Cooked oysters
+806|Salted anchovies
+807|Fish curry
+808|Fish tagine with vegetables
+809|Oven fish fingers
+810|Fish cakes
+811|Grilled shrimp skewers
+812|Grilled fish kofta
+813|Tuna in water
+814|Canned sardines in tomato
+815|Raw salmon sashimi
+816|Grilled tilapia fillet
+817|Grilled mullet fillet
+818|Grilled sole
+819|Mullet with bran crust
+820|Shrimp curry
+821|Butter shrimp
+822|Oven fish with lemon and thyme
+823|Garlic prawns
+824|Tuna with light mayo
+825|Shrimp salad
+826|Fish fried in bran
+827|Grilled herring
+828|Salted fish (melouha)
+829|Fried squid
+830|Shrimp in tomato
+831|White fish in cream
+832|Oven salmon fillet
+833|Grilled tuna with sesame
+834|Fish balls in broth
+835|Cooked lobster
+836|Vegetable bulgur
+837|Chicken freekeh
+838|Vegetable quinoa
+839|Brown vegetable rice
+840|Pasta with light white sauce
+841|Baked cheesy pasta
+842|Vegetable noodles
+843|Boiled potato with skin
+844|Light mashed potato
+845|Oven sweet potato fingers
+846|Saffron rice
+847|Bean rice
+848|Vermicelli bulgur
+849|Cooked millet
+850|Savoury vegetable oats
+851|Oven bread chips
+852|Canned sweetcorn
+853|Boiled peas
+854|Canned white beans
+855|Canned chickpeas
+856|Peas with rice
+857|Toasted bread cubes
+858|Olive-oil rice
+859|Vegetable pasta
+860|Rice noodles
+861|Baked potato wedges
+862|Beetroot quinoa
+863|Cumin rice
+864|Oven garlic bread
+865|Spanish potato tortilla
+866|Polenta
+867|Cooked semolina
+868|Vegetable barley
+869|Lentil pasta
+870|Sweet rice pudding
+871|Lemon cabbage salad
+872|Red bean salad
+873|Couscous salad
+874|Chickpea salad
+875|Arugula salad with cheese
+876|Rocket salad
+877|Grilled vegetable salad
+878|Sweet potato salad
+879|Quinoa salad
+880|Grilled chicken salad
+881|Chicken lettuce salad
+882|Steamed vegetables
+883|Lemon garlic broccoli
+884|Oven cauliflower
+885|Grilled zucchini
+886|Cabbage with lemon and oil
+887|Honey carrots
+888|Garlic green beans
+889|Spinach with milk
+890|Roasted beetroot
+891|Celery with lemon
+892|Grilled tomato
+893|Grilled onion
+894|Oven mushrooms
+895|Leeks in oil
+896|Red cabbage salad
+897|Pea salad
+898|Pasta salad
+899|Eggplant with yogurt
+900|Cucumber with yogurt
+901|Lentil salad with vegetables
+902|Lettuce salad with toasted bread
+903|Avocado and corn salad
+904|Green salad with nuts
+905|Mixed vegetables in sauce
+906|Okra with tomato
+907|Peppers stuffed with vegetables
+908|Oven kale chips
+909|Roasted squash with zaatar
+910|Pickled turnip
+911|Artichoke hearts in oil
+912|Vegetables cooked in broth
+913|Celery soup
+914|Squash soup
+915|Onion soup
+916|Chicken noodle soup
+917|Creamy vegetable soup
+918|Bean soup
+919|Okra soup
+920|Spinach soup
+921|Carrot ginger soup
+922|Miso soup
+923|Cabbage soup
+924|Creamy mushroom soup
+925|Chicken and corn soup
+926|French onion soup
+927|Tomato basil soup
+928|Lentil soup with cumin
+929|Sweet potato soup
+930|Cauliflower cheese soup
+931|Fish soup
+932|Seafood soup
+933|Lemon chicken soup
+934|Barley soup
+935|Wonton soup
+936|Vietnamese pho
+937|Boiled egg with qareesh cheese
+938|Greek yogurt with protein
+939|Chia pudding
+940|Protein muffin
+941|Protein cookies
+942|Protein brownie
+943|Protein cake
+944|Protein milkshake
+945|Qareesh cheese with honey
+946|Tuna with cucumber
+947|Qareesh cheese with olives
+948|Turkey slices with cheese
+949|Smoked salmon with cucumber
+950|Hummus with vegetables
+951|Fried tofu
+952|Protein balls
+953|Chocolate nuts
+954|Peanut butter on toast
+955|Cocoa protein shake
+956|Blueberry yogurt
+957|Shrimp cocktail
+958|Tuna yogurt salad
+959|Halloumi with cucumber
+960|Labneh with carrots
+961|Eggs with avocado
+962|Cheese sticks
+963|Eggs beaten with milk
+964|Lemon tuna
+965|Protein oat cups
+966|Cocoa milk
+967|Yogurt with seeds
+968|Egg whites with spinach
+969|Egg muffin
+970|Vegetable omelette muffin
+971|Protein oat biscuits
+972|Quark with berries
+973|Protein soy milk
+974|Raw nuts
+975|Roasted almonds
+976|Roasted walnuts
+977|Aleppo pistachios
+978|Roasted hazelnuts
+979|Sunflower seeds
+980|Qareesh cheese with cumin
+981|Eggs with zaatar
+982|Tuna with corn
+983|Lemon salmon
+984|Boiled shrimp
+985|Shredded boiled chicken
+986|Grilled turkey breast
+987|Cold sliced beef
+988|Cheese with wheat bread
+989|Protein juice
+990|Frozen yogurt
+991|Protein ice cream
+992|Salted edamame
+993|Turkey lettuce wraps
+994|Cheese omelette slices
+995|Green apple
+996|Navel orange
+997|Green grapes
+998|Red grapes
+999|Blueberries

@@ -1,0 +1,200 @@
+600|Semolina dessert
+601|Lokum
+602|Tulumba
+603|Cheesecake
+604|Chocolate pudding
+605|Crepe with honey
+606|Small piece of dark chocolate
+607|Salmon poke bowl
+608|Chicken bowl with rice and beans
+609|Egg fried rice
+610|Stir-fried beef with vegetables
+611|Chicken satay
+612|Chicken fajita
+613|Chicken souvlaki
+614|Beef gyro
+615|Wholewheat chicken wrap
+616|Tuna wrap
+617|Egg sandwich
+618|Alexandrian liver sandwich
+619|Grilled chicken burger
+620|Turkey burger
+621|Baked chicken balls
+622|Fish taco
+623|Chicken dumplings
+624|Tuna sushi roll
+625|Ratatouille
+626|Shakshuka with feta
+627|Indian dal
+628|Chana masala
+629|Chicken biryani
+630|Tofu stir-fry
+631|Seitan
+632|Greek yogurt bowl with nuts and honey
+633|Lentil and vegetable stew
+634|Qareesh cheese with cucumber and mint
+635|Qareesh cheese with black pepper
+636|White cheese with olives
+637|Low-fat cheddar
+638|Smoked Gouda cheese
+639|Bramili cheese
+640|Light blue cheese
+641|Light feta
+642|Ricotta with honey
+643|Cottage cheese
+644|Aged rass cheese
+645|Provolone
+646|Light mozzarella
+647|Halloumi with zaatar
+648|Labneh with olives
+649|Greek yogurt with honey
+650|Baladi yogurt
+651|Yogurt with cucumber and mint
+652|Low-sugar fruit yogurt
+653|Skyr with strawberry
+654|Quark
+655|Garlic cream cheese
+656|Low-fat spreadable cheese
+657|Cold whole milk
+658|Buttermilk
+659|Spinach omelette
+660|Cheese and tomato omelette
+661|Egg fried in butter
+662|Eggs with onion and pepper
+663|Eggs with Roumi cheese
+664|Tuna with qareesh cheese
+665|Smoked salmon
+666|Grilled baladi sausage
+667|Sausage in tomato
+668|Smoked turkey slices
+669|Boiled chicken breast
+670|Chicken luncheon
+671|Beef hot dog
+672|Eggs with spring onion
+673|Zucchini omelette
+674|Basturma shakshuka
+675|Hard-boiled egg
+676|Pasteurised egg whites
+677|Eggs with tomato and onion
+678|Foul with garlic and lemon
+679|Foul with green chili
+680|Foul with olive oil
+681|Foul with green pepper
+682|Crushed foul
+683|Sprouted foul (nabet)
+684|Ta'meya with sesame
+685|Chickpea falafel
+686|Plate of hummus with tahini
+687|Salted lupini beans
+688|White beans in sauce
+689|Lentils in sauce
+690|Wholewheat toast
+691|Cinnamon toast
+692|Oat bread
+693|Flax bread
+694|Seeded bread
+695|Wholewheat crackers
+696|Brown fino bread
+697|Iraqi samoon
+698|Tortilla bread
+699|Naan bread
+700|Saj bread
+701|Mini oat pancakes
+702|Belila (wheat and milk)
+703|Wheat herisseh
+704|Saleeg with milk
+705|Oats with honey and cinnamon
+706|Oats with apple and cinnamon
+707|Cocoa oats
+708|Oats with seeds
+709|Rice cake
+710|Graham crackers
+711|Oat biscuits
+712|Apricot jam
+713|Strawberry jam
+714|White honey
+715|Pomegranate molasses
+716|Tahini honey
+717|Halet basseh
+718|Bran bread
+719|Tandoori chicken
+720|Grilled paprika chicken
+721|Herb roast chicken
+722|Butter garlic chicken
+723|Lemon herb chicken thighs
+724|BBQ chicken
+725|Honey mustard chicken
+726|Light chicken curry
+727|Spanish chicken with onion and pepper
+728|Chicken cacciatore
+729|Baked chicken parmesan
+730|Baked chicken schnitzel
+731|Baked chicken nuggets
+732|Chicken balls in tomato sauce
+733|Chicken shawarma plate, no bread
+734|Chicken tikka masala
+735|Chicken mandi
+736|Molokhia with chicken
+737|Peas with chicken
+738|Green beans with chicken
+739|Oven chicken with potatoes
+740|Chicken with cream and mushrooms
+741|Yakitori
+742|Baked chicken katsu
+743|BBQ wings
+744|Oven chicken drumsticks
+745|Whole roast chicken
+746|Chicken liver with onions
+747|Gizzards in sauce
+748|Grilled chicken hearts
+749|Chicken boiled in broth
+750|Smoked shredded chicken
+751|Chicken skewers with vegetables
+752|Baked chicken with cheese
+753|Chicken with broccoli
+754|Chicken with cashews
+755|Chicken with almonds
+756|Chicken with olives
+757|Chicken with zaatar
+758|Sumac chicken with onions
+759|Oregano lemon chicken
+760|Entrecote steak
+761|Minute steak
+762|Roast beef
+763|Braised beef in broth
+764|Beef and vegetable stew
+765|Beef goulash
+766|Light beef stroganoff
+767|Charcoal-grilled kofta
+768|Baked kofta with tahini
+769|Baked kofta with egg
+770|Liver in butter
+771|Grilled lamb chops
+772|Oven lamb leg
+773|Cooked lamb shank
+774|Grilled lamb kofta
+775|Cooked lamb trotters
+776|Grilled beef burger patty
+777|Oven beef sausage
+778|Beef with broccoli
+779|Beef with bell peppers
+780|Beef with onions
+781|Peas with meat
+782|Potato and meat tray
+783|Pasta with minced meat
+784|Oven rice with meat
+785|Eggplant with minced meat
+786|Kibbeh labaniyeh
+787|Shish barak
+788|Molokhia with meat
+789|Liver tagine
+790|Green beans with meat
+791|Carrots with meat
+792|Lahm b'ajin (meat pastry)
+793|Oven lamb mandi
+794|Beef curry
+795|Cabbage with minced meat
+796|Meatballs in broth
+797|Grilled hake fillet
+798|Oven cod
+799|Teriyaki salmon

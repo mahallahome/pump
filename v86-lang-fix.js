@@ -93,6 +93,8 @@
     }
     var els = document.querySelectorAll('[placeholder],[aria-label],[title],[alt]');
     for (var i = 0; i < els.length; i++) fixAttrs(els[i], on);
+    /* dish, meal and exercise names (v87-en-names.js): same pass, whole-name matching */
+    if (typeof window.__pumpNamePass === 'function') { try { window.__pumpNamePass(on); } catch (e) {} }
   }
 
   /* the owner's name in Latin letters inside Arabic text becomes Arabic in Arabic mode */
