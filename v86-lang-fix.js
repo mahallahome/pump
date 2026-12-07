@@ -74,6 +74,7 @@
 
   function pass() {
     guard();
+    credit();
     var on = en();
     var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
     var n;
@@ -91,6 +92,15 @@
     }
     var els = document.querySelectorAll('[placeholder],[aria-label],[title],[alt]');
     for (var i = 0; i < els.length; i++) fixAttrs(els[i], on);
+  }
+
+  /* the intro footer credit follows the language: Arabic name in Arabic mode */
+  function credit() {
+    var f = document.querySelectorAll('.in-foot span');
+    for (var i = 0; i < f.length; i++) {
+      var want = en() ? 'By Mohamed Elmasry' : 'محمد المصري';
+      if ((f[i].textContent || '').trim() !== want) f[i].textContent = want;
+    }
   }
 
   var pend = null;
