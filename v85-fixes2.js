@@ -61,6 +61,17 @@
         + '<div class="sp-row"><span class="sp-k">' + T('فاضل', 'Left') + '</span><b>' + (info.days > 0 ? info.days + ' ' + T('يوم', 'days') : T('انتهى', 'expired')) + '</b></div>';
     }
     html += '</div>';
+    /* payment methods, above the transfer section */
+    html += '<div class="sp-card" id="subPay"><div class="sp-t">' + T('طرق الدفع', 'Payment methods') + '</div>'
+      + '<div class="sp-row"><span class="sp-k">' + T('فودافون كاش', 'Vodafone Cash') + '</span>'
+      + '<b dir="ltr" id="vcNum" style="cursor:pointer;letter-spacing:.4px">01005891879</b></div>'
+      + '<button type="button" class="sp-go" id="vcCopy" style="background:transparent;border:1px solid var(--line,#24302a);color:var(--ink,#F4F2E8)">'
+      + T('انسخ الرقم', 'Copy the number') + '</button>'
+      + '<div class="sp-note" style="margin-top:12px">'
+      + '<div style="margin-bottom:6px">' + T('١) حوّل المبلغ على الرقم.', '1) Transfer the amount to the number.') + '</div>'
+      + '<div style="margin-bottom:6px">' + T('٢) اكتب كود المرجع في ملاحظة التحويل.', '2) Put the reference code in the transfer note.') + '</div>'
+      + '<div>' + T('٣) ارفع صورة التحويل تحت.', '3) Upload the transfer screenshot below.') + '</div>'
+      + '</div></div>';
     html += '<div class="sp-card"><div class="sp-t">' + T('كود التمديد', 'Extension code') + '</div>'
       + '<input class="sp-in" id="subCode" dir="ltr" placeholder="' + T('اكتب الكود هنا', 'Enter the code here') + '">'
       + '<button type="button" class="sp-go" id="subGo">' + T('فعّل الكود', 'Activate the code') + '</button>'
@@ -68,14 +79,51 @@
     d.innerHTML = html;
     document.body.appendChild(d);
     d.querySelector('.ss-x').addEventListener('click', closeSub);
+    (function () {
+      var num = '01005891879';
+      var btn = d.querySelector('#vcCopy');
+      var lbl = btn.textContent;
+      function done() {
+        btn.textContent = T('اتنسخ', 'Copied');
+        setTimeout(function () { btn.textContent = lbl; }, 1600);
+      }
+      function fallback() {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = num; ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta); ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta); done();
+        } catch (e) {}
+      }
+      function copy() {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(num).then(done, fallback);
+            return;
+          }
+        } catch (e) {}
+        fallback();
+      }
+      btn.addEventListener('click', copy);
+      var n = d.querySelector('#vcNum'); if (n) n.addEventListener('click', copy);
+    })();
     d.querySelector('#subGo').addEventListener('click', function () {
       var code = (d.querySelector('#subCode').value || '').trim().toUpperCase();
       var msg = d.querySelector('#subMsg');
       if (!code) { msg.textContent = T('اكتب الكود الأول.', 'Enter the code first.'); return; }
       msg.textContent = T('بيتحقق…', 'Checking…');
+      var tok = null;
+      try { var ss = (typeof pwSess === 'function') ? pwSess() : null; tok = ss && (ss.t || ss.access_token || null); } catch (e) {}
+      if (!tok) {
+        try { var raw = JSON.parse(ls('gymawi_sb') || 'null'); tok = raw && (raw.t || raw.access_token || null); } catch (e) {}
+      }
+      var hdr = { 'apikey': 'sb_publishable_ZQ4w9gc5DG9a6E7Sb4rluw_T8-tRcUz', 'Content-Type': 'application/json' };
+      if (tok) hdr['Authorization'] = 'Bearer ' + tok;
       fetch('https://gipkthnbydelqnfwpjao.supabase.co/rest/v1/rpc/activate_code', {
         method: 'POST',
-        headers: { 'apikey': 'sb_publishable_ZQ4w9gc5DG9a6E7Sb4rluw_T8-tRcUz', 'Content-Type': 'application/json' },
+        headers: hdr,
         body: JSON.stringify({ p_code: code })
       }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, status: r.status, j: j }; }, function () { return { ok: r.ok, status: r.status, j: null }; }); })
         .then(function (res) {
@@ -89,11 +137,18 @@
             msg.textContent = when
               ? T('تم التفعيل، باقتك بقت تنتهي في ' + when, 'Activated. Your plan now ends on ' + when)
               : T('تم التفعيل.', 'Activated.');
+            /* the app reads its pro state from this cache; update it before anything re-renders */
+            try {
+              if (j.until) localStorage.setItem('pump_pro_v', JSON.stringify({ until: j.until, paid_until: j.until, source: 'code', at: Date.now() }));
+              localStorage.setItem('gymawi_pro', '1');
+            } catch (e) {}
+            try { if (typeof proVerify === 'function') proVerify(); } catch (e) {}
+            try { if (typeof proRefresh === 'function') proRefresh(); } catch (e) {}
             return;
           }
           var err = String(j.error || '');
-          if (err === 'used') msg.textContent = T('الكود ده اتستخدم قبل كده.', 'This code has already been used.');
-          else if (err === 'expired') msg.textContent = T('الكود ده انتهت صلاحيته.', 'This code has expired.');
+          if (err === 'used') msg.textContent = T('الكود ده اتستخدم.', 'This code has already been used.');
+          else if (err === 'expired') msg.textContent = T('انتهت صلاحيته.', 'This code has expired.');
           else if (err === 'no_session') msg.textContent = T('سجّل دخول الأول.', 'Sign in first.');
           else if (err === 'no_profile') msg.textContent = T('مفيش حساب مرتبط بالإيميل ده. كلّم الدعم.', 'No account is linked to this email. Contact support.');
           else if (err === 'pro_store_unknown') msg.textContent = T('تفعيل الكود مش متاح دلوقتي. كلّم الدعم.', 'Code activation is not available right now. Contact support.');

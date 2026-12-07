@@ -1,5 +1,5 @@
 /* بمب (Pump) service worker — offline app shell */
-var CACHE = 'pump-v44';
+var CACHE = 'pump-v45';
 var SHELL = [
   './',
   'index.html',
