@@ -81,7 +81,6 @@
   function pass() {
     guard();
     credit();
-    nameFix();
     var on = en();
     /* food data first: meal titles are built from the data, so English has to be there
        before the page renders them */
@@ -102,6 +101,8 @@
     }
     var els = document.querySelectorAll('[placeholder],[aria-label],[title],[alt]');
     for (var i = 0; i < els.length; i++) fixAttrs(els[i], on);
+    /* the owner's name goes back to Arabic after the restore pass, not before it */
+    nameFix();
     /* dish, meal and exercise names (v87-en-names.js): same pass, whole-name matching */
     if (typeof window.__pumpNamePass === 'function') { try { window.__pumpNamePass(on); } catch (e) {} }
   }
