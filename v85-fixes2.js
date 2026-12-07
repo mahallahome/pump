@@ -79,15 +79,24 @@
         body: JSON.stringify({ p_code: code })
       }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, status: r.status, j: j }; }, function () { return { ok: r.ok, status: r.status, j: null }; }); })
         .then(function (res) {
+          var j = res.j || {};
           if (res.status === 404) {
             msg.textContent = T('تفعيل الكود لسه مش متاح في التطبيق. كلّم الدعم وهم هيفعّلوه لك.', 'Code activation is not available in the app yet. Contact support and they will activate it for you.');
             return;
           }
-          if (res.ok) {
-            msg.textContent = T('تم تفعيل الكود. اقفل الشاشة وافتحها تاني عشان تشوف المدة.', 'Code activated. Reopen this screen to see the new end date.');
-          } else {
-            msg.textContent = T('الكود مش صح أو مستعمل. كلّم الدعم لو المشكلة مستمرة.', 'The code is wrong or already used. Contact support if it keeps failing.');
+          if (j.ok) {
+            var when = j.until ? fmtDate(new Date(j.until)) : '';
+            msg.textContent = when
+              ? T('تم التفعيل، باقتك بقت تنتهي في ' + when, 'Activated. Your plan now ends on ' + when)
+              : T('تم التفعيل.', 'Activated.');
+            return;
           }
+          var err = String(j.error || '');
+          if (err === 'used') msg.textContent = T('الكود ده اتستخدم قبل كده.', 'This code has already been used.');
+          else if (err === 'expired') msg.textContent = T('الكود ده انتهت صلاحيته.', 'This code has expired.');
+          else if (err === 'no_session') msg.textContent = T('سجّل دخول الأول.', 'Sign in first.');
+          else if (err === 'pro_store_unknown') msg.textContent = T('تفعيل الكود مش متاح دلوقتي. كلّم الدعم.', 'Code activation is not available right now. Contact support.');
+          else msg.textContent = T('الكود مش صح. راجع الكود وجرّب تاني.', 'The code is not correct. Check it and try again.');
         })
         .catch(function () { msg.textContent = T('مفيش نت. جرّب تاني.', 'No connection. Try again.'); });
     });
