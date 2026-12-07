@@ -121,7 +121,7 @@
       var isUn = !!seen[b.id];
       h += '<div class="bd' + (isUn ? '' : ' lock') + '">' +
         (fresh.indexOf(b.id) >= 0 ? '<span class="new">' + L('جديد', 'NEW') + '</span>' : '') +
-        '<div class="ic">' + (isUn ? b.ic : '🔒') + '</div>' +
+        '<div class="ic">' + (isUn ? b.ic : '<svg class="lk" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" style="vertical-align:-2px;margin-inline-end:4px"><path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="4.5" y="10" width="15" height="10" rx="2.5" fill="currentColor"/></svg>') + '</div>' +
         '<b>' + b.n + '</b><small>' + b.d + '</small>';
       if (isUn) h += '<span class="when">' + seen[b.id].split('-').reverse().join('/') + '</span>';
       else { var p = b.pr(); if (p[1] > 1) h += '<div class="pr"><i style="width:' + Math.min(100, Math.round(p[0] / p[1] * 100)) + '%"></i></div>'; }

@@ -43,7 +43,7 @@
       h += '<p class="note" style="margin:6px 0 0">' +
         L('تابع التزامك يوم بيوم وخلي سلسلتك شغالة.', 'Track your consistency day by day and keep your streak alive.') + '</p>' +
         '<button class="btn" onclick="tab(18)"><i class="pb">PRO</i> ' +
-        L('فعّل المتابعة اليومية 🔒 جرّب برو 3 أيام مجانًا', 'Enable daily check-in 🔒 Try Pro free for 3 days') + '</button>';
+        L('فعّل المتابعة اليومية <svg class="lk" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" style="vertical-align:-2px;margin-inline-end:4px"><path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="4.5" y="10" width="15" height="10" rx="2.5" fill="currentColor"/></svg> جرّب برو 3 أيام مجانًا', 'Enable daily check-in <svg class="lk" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" style="vertical-align:-2px;margin-inline-end:4px"><path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="4.5" y="10" width="15" height="10" rx="2.5" fill="currentColor"/></svg> Try Pro free for 3 days') + '</button>';
     } else if (trained) {
       h += '<p style="margin:6px 0 2px">' + L('بطل! تمرين النهارده متسجل ✅', 'Champ! Today\'s workout is in ✅') +
         (s > 1 ? ' — ' + s + ' 🔥' : '') + '</p>' +
