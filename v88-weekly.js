@@ -118,7 +118,7 @@
     var n = 0;
     try { if (typeof wlDays === 'function') { var k = iso(cairoNow()); var d = wlDays(); n += (d && d[k] && d[k].length) ? 3 * d[k].length : 0; } } catch (e) {}
     try { if (typeof wmToday === 'function') { var m = wmToday(); n += Array.isArray(m) ? m.length : 0; } } catch (e) {}
-    return Math.max(0, Math.min(40, n));
+    return Math.max(0, Math.min(10, n));
   }
 
   function score(b) {
@@ -182,7 +182,7 @@
     }
 
     html += '<div class="card"><h2>' + T('إزاي بيتحسب؟', 'How it is scored') + '</h2>' +
-      '<p class="sub">' + T('النشاط = كل يوم تسجله + ٣ لكل تمرين تكتبه + ١ لكل وجبة تسجلها. الحساب والترتيب على السيرفر — مفيش تزوير.', 'Activity = each day you log + 3 per workout you record + 1 per meal you log. Scoring and ranking happen on the server — no cheating.') + '</p></div>';
+      '<p class="sub">' + T('النشاط = كل يوم تسجله + ٣ لكل تمرين تكتبه + ١ لكل وجبة تسجلها، بحد أقصى ١٠ في اليوم. السيرفر بيعدّ يوم واحد بس في اليوم والترتيب منه — مفيش تزوير.', 'Activity = each day you log + 3 per workout you record + 1 per meal you log, capped at 10 a day. The server counts one day per day and does the ranking — no cheating.') + '</p></div>';
 
     html += '<div class="note" style="text-align:center">' + esc(MSG) + '</div>';
     box.innerHTML = html;
