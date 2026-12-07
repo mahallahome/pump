@@ -2859,7 +2859,7 @@ window.PUMP_EN_NOTREADY = [];
     return s.replace(URE, function (m, pre, k) { return pre + (UNITS[k] || k); });
   }
 
-  var DELIM = /([—–·|,،;:\/\(\)\[\]]|\s{2,})/;
+  var DELIM = /([—–·|,،;:\/\(\)\[\]+×]|\s{2,})/;
 
   function translate(s) {
     if (!s || !AR.test(s)) return s;
