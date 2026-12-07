@@ -21,10 +21,15 @@ const ALLOW = [
   'http://127.0.0.1:8099',
 ];
 
+/* every preview branch gets its own <branch>.pump-app.pages.dev origin, so the
+   allow-list also matches that shape instead of only the exact production URL */
+const PREVIEW = /^https:\/\/[a-z0-9-]+\.pump-app\.pages\.dev$/;
+
 function cors(req: Request) {
   const o = req.headers.get('origin') || '';
+  const ok = ALLOW.includes(o) || PREVIEW.test(o);
   return {
-    'Access-Control-Allow-Origin': ALLOW.includes(o) ? o : ALLOW[0],
+    'Access-Control-Allow-Origin': ok ? o : ALLOW[0],
     'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info',
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
     'Access-Control-Max-Age': '86400',
