@@ -29,10 +29,13 @@ $$;
 -- one visible word only: no email, no phone, no digits
 create or replace function public.cw_clean_name(p text) returns text
 language plpgsql immutable as $$
-declare n text;
+declare n text; raw text;
 begin
-  n := split_part(trim(coalesce(p, '')), ' ', 1);
-  n := regexp_replace(n, '@.*$', '');
+  raw := trim(coalesce(p, ''));
+  if raw = '' or position('@' in raw) > 0 or raw ~ '^[0-9+]' then
+    return 'Player';
+  end if;
+  n := split_part(raw, ' ', 1);
   n := regexp_replace(n, '[0-9+_.\-]', '', 'g');
   n := left(trim(n), 20);
   if n = '' then n := 'Player'; end if;
