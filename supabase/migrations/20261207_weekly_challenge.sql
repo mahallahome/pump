@@ -64,7 +64,7 @@ declare
   d    date := (now() at time zone 'Africa/Cairo')::date;
   r    public.challenge_week;
   prev int := 0;
-  add  int := greatest(0, least(40, coalesce(p_activity, 0)));
+  add  int := greatest(0, least(10, coalesce(p_activity, 0)));
 begin
   if auth.uid() is null then raise exception 'auth required'; end if;
   insert into public.challenge_week(user_id, week_start, display_name)
@@ -74,11 +74,8 @@ begin
   select * into r from public.challenge_week
    where user_id = auth.uid() and week_start = ws for update;
 
+  /* one log per day: a repeat call changes nothing, so a script cannot farm activity */
   if r.last_day = d then
-    update public.challenge_week
-       set activity = activity + add, updated_at = now()
-     where user_id = auth.uid() and week_start = ws
-     returning * into r;
     return r;
   end if;
 
@@ -89,7 +86,7 @@ begin
 
   update public.challenge_week
      set days     = days + 1,
-         activity = activity + add + 1,
+         activity = least(70, activity + add + 1),
          streak   = case when prev > 0 then prev + 1 else 1 end,
          last_day = d,
          updated_at = now()
