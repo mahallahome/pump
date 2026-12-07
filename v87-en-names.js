@@ -2808,7 +2808,7 @@ window.PUMP_EN_NAMES = [
 "جهاز|Machine",
 "سميث ماشين|Smith machine",
 "دمبل|Dumbbell",
-"برو|Pro"
+"برو|Pro",
   "الفخذ الداخلي|Inner thigh",
   "دكتور غذائي|Nutrition doctor",
   "دكتور تغذية|Nutrition doctor",
