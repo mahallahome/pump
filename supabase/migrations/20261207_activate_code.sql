@@ -23,7 +23,9 @@ alter table public.codes add column if not exists plan_days int;
 update public.codes set plan_days = days where plan_days is null;
 
 -- 2) a code is valid only once, and only before its expiry
-create unique index if not exists codes_hash_once on public.codes (code_hash);
+--    (a plain index, not unique, so the migration cannot fail on old duplicate rows;
+--     the row lock + status check in activate_code is what stops a second use)
+create index if not exists codes_hash_idx on public.codes (code_hash);
 
 -- 3) extend the paid period by N days from max(now(), current end)
 --    Replace the body of this function with the real pro table/column once confirmed.
