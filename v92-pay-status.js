@@ -39,10 +39,17 @@
   }
 
   /* ---------------------------------------------------------------- data -- */
-  function load() {
+  var lastTry = 0, trying = false;
+  window.__v92 = S;
+  function load(force) {
+    /* before sign-in there is no token; leave loaded=false so the tick retries */
+    if (trying) return Promise.resolve(null);
+    if (!force && Date.now() - lastTry < 2500) return Promise.resolve(null);
+    lastTry = Date.now(); trying = true;
     return tok().then(function (t) {
-      if (!t) { S.loaded = true; S.req = null; paint(); return null; }
+      if (!t) { trying = false; return null; }
       return post('my_payment_status', {}, t).then(function (d) {
+        trying = false;
         if (!d || d.ok === false) { S.loaded = true; paint(); return null; }
         var was = S.req && S.req.status;
         S.req = d.request || null;
@@ -111,8 +118,10 @@
       + T('فعّل', 'Activate') + '</button></div><div class="v92m">' + esc(S.msg) + '</div></div>';
   }
   function paint() {
+    try {
     var a = document.getElementById('v92st'); if (a) a.innerHTML = card();
     var b = document.getElementById('v92code'); if (b) b.innerHTML = codeBlock();
+    } catch (e) { window.__v92err = String(e && e.stack || e); }
   }
   function boxes(pw) {
     if (!pw) return;
@@ -178,7 +187,12 @@
       } catch (e) { return h; }
     };
   }
-  function tick() { try { boxes(document.querySelector('.pw')); } catch (e) {} }
+  function tick() {
+    try {
+      boxes(document.querySelector('.pw'));
+      if (!S.loaded && document.querySelector('.pw')) load();
+    } catch (e) {}
+  }
   setTimeout(tick, 0); setTimeout(tick, 600); setTimeout(tick, 1800); setTimeout(tick, 4000);
   document.addEventListener('DOMContentLoaded', tick);
   setInterval(tick, 1500);
