@@ -57,8 +57,7 @@
         S.isPro = !!d.is_pro;
         S.loaded = true;
         paint();
-        if (S.req && S.req.status === 'approved' && was !== 'approved') activate();
-        else if (S.req && S.req.status === 'new') later();
+        if (S.req && S.req.status === 'new') later();
         return d;
       });
     });
@@ -68,7 +67,13 @@
     S.timer = setTimeout(function () { S.timer = null; load(); }, POLL);
   }
 
-  /* the paid period is live on the server now: drop the cached answer and re-verify */
+  /* the paid period is live on the server: drop the cached answer and re-verify, but keep the
+     paywall on screen so the member reads "باقتك شغالة لحد ..." and taps the button */
+  function refreshPro() {
+    try { localStorage.removeItem(RPC_CACHE); } catch (e) {}
+    try { if (typeof window.__proVerifyNow === 'function') window.__proVerifyNow(); } catch (e) {}
+  }
+  /* the button: now really open the app */
   function activate() {
     try { localStorage.removeItem(RPC_CACHE); } catch (e) {}
     var p = (typeof window.__proVerifyNow === 'function') ? window.__proVerifyNow() : Promise.resolve(null);
@@ -134,7 +139,10 @@
     }
     if (!pw.querySelector('#v92code')) {
       var cb = document.createElement('div'); cb.id = 'v92code'; cb.innerHTML = codeBlock();
-      pw.appendChild(cb);
+      /* right under the status card, never at the very end where the fixed tab bar sits */
+      var anchor2 = pw.querySelector('#v92st');
+      if (anchor2 && anchor2.parentNode === pw) pw.insertBefore(cb, anchor2.nextSibling);
+      else pw.appendChild(cb);
     }
   }
 
