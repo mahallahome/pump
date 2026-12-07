@@ -18,7 +18,13 @@ const PRO_RL_HOUR = 300;                                    /* pro-content reads
 const sha = async (s) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map((x) => x.toString(16).padStart(2, '0')).join('');
 
 const origins = (env) => String(env.ALLOW_ORIGIN || '').split(',').map((s) => s.trim()).filter(Boolean);
-const allowed = (env, o) => !!o && origins(env).includes(o);
+const escRe = (s) => s.replace(/[.+?^${}()|[\]\\]/g, '\\$&');
+const matchOrigin = (pat, o) => {
+  if (pat === o) return true;
+  if (pat.indexOf('*') < 0) return false;
+  return new RegExp('^' + escRe(pat).replace(/\*/g, '[A-Za-z0-9-]+') + '$').test(o);
+};
+const allowed = (env, o) => !!o && origins(env).some((pat) => matchOrigin(pat, o));
 
 function cors(env, req) {
   const o = req.headers.get('Origin');

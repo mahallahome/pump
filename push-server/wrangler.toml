@@ -11,6 +11,6 @@ database_name = "pump-push"
 database_id = "da19f7cf-8a56-4197-90cd-6cd36123f711"
 
 [vars]
-ALLOW_ORIGIN = "https://mahallahome.github.io,https://pump-app.pages.dev"
+ALLOW_ORIGIN = "https://mahallahome.github.io,https://pump-app.pages.dev,https://*.pump-app.pages.dev,http://localhost:*,http://127.0.0.1:*"
 VAPID_SUBJECT = "mailto:mohamedelmasry129129@gmail.com"
 # Secret (set with wrangler, never in this file): VAPID_PRIVATE_JWK
