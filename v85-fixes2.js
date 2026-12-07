@@ -65,6 +65,8 @@
     html += '<div class="sp-card" id="subPay"><div class="sp-t">' + T('طرق الدفع', 'Payment methods') + '</div>'
       + '<div class="sp-row"><span class="sp-k">' + T('فودافون كاش', 'Vodafone Cash') + '</span>'
       + '<b dir="ltr" id="vcNum" style="cursor:pointer;letter-spacing:.4px">01005891879</b></div>'
+      + '<div class="sp-row"><span class="sp-k">' + T('إنستاباي', 'InstaPay') + '</span>'
+      + '<b dir="ltr" style="cursor:pointer;letter-spacing:.4px">01005891879</b></div>'
       + '<button type="button" class="sp-go" id="vcCopy" style="background:transparent;border:1px solid var(--line,#24302a);color:var(--ink,#F4F2E8)">'
       + T('انسخ الرقم', 'Copy the number') + '</button>'
       + '<div class="sp-note" style="margin-top:12px">'
@@ -107,7 +109,8 @@
         fallback();
       }
       btn.addEventListener('click', copy);
-      var n = d.querySelector('#vcNum'); if (n) n.addEventListener('click', copy);
+      var nums = d.querySelectorAll('#vcNum, #subPay .sp-row b');
+      for (var i = 0; i < nums.length; i++) nums[i].addEventListener('click', copy);
     })();
     d.querySelector('#subGo').addEventListener('click', function () {
       var code = (d.querySelector('#subCode').value || '').trim().toUpperCase();
