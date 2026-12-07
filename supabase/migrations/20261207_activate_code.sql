@@ -13,12 +13,12 @@
 -- Extension rule: start from the later of now() and the current end, then add the
 -- days. A live subscription is pushed forward, an expired one restarts from today.
 
-create extension if not exists pgcrypto;
+create extension if not exists pgcrypto with schema extensions;
 
 -- 1) columns the admin panel needs on the existing codes table
+--    codes already has: id, code_hash, days, note, status, created_at, created_by,
+--    used_by, used_at. Only these two are new.
 alter table public.codes add column if not exists expires_at timestamptz;
-alter table public.codes add column if not exists used_by uuid;
-alter table public.codes add column if not exists used_at timestamptz;
 alter table public.codes add column if not exists plan_days int;
 update public.codes set plan_days = days where plan_days is null;
 
@@ -29,7 +29,7 @@ create index if not exists codes_hash_idx on public.codes (code_hash);
 
 -- 3) extend the paid period by N days from max(now(), current end)
 create or replace function public.pump_extend_pro(p_uid uuid, p_days int)
-returns timestamptz language plpgsql security definer set search_path = public as $$
+returns timestamptz language plpgsql security definer set search_path = public, extensions as $$
 declare v_end timestamptz;
 begin
   if p_days is null or p_days <= 0 then
@@ -51,7 +51,7 @@ revoke all on function public.pump_extend_pro(uuid, int) from anon, authenticate
 
 -- 4) the call the app makes
 create or replace function public.activate_code(p_code text)
-returns jsonb language plpgsql security definer set search_path = public as $$
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
 declare
   me text; v_uid uuid; v_row public.codes; v_new timestamptz; v_hash text;
 begin
@@ -64,7 +64,7 @@ begin
     return jsonb_build_object('ok', false, 'error', 'bad_code');
   end if;
 
-  v_hash := encode(digest(upper(regexp_replace(trim(p_code), '[^A-Za-z0-9]', '', 'g')), 'sha256'), 'hex');
+  v_hash := encode(extensions.digest(upper(regexp_replace(trim(p_code), '[^A-Za-z0-9]', '', 'g')), 'sha256'), 'hex');
 
   select id into v_uid from auth.users where lower(email) = me;
   if v_uid is null then
@@ -104,7 +104,7 @@ grant execute on function public.activate_code(text) to authenticated;
 
 -- 5) admin: issue a code for a confirmed payment (called from admin.html with the admin session)
 create or replace function public.issue_code(p_days int, p_note text default null, p_expires_in_days int default 30)
-returns jsonb language plpgsql security definer set search_path = public as $$
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
 declare v_code text; v_admin boolean;
 begin
   select exists (select 1 from public.site_admins a where lower(a.email) = lower(coalesce(auth.jwt() ->> 'email',''))) into v_admin;
@@ -115,11 +115,11 @@ begin
     return jsonb_build_object('ok', false, 'error', 'bad_plan');
   end if;
 
-  v_code := 'PUMP-' || upper(substr(encode(gen_random_bytes(9), 'base64'), 1, 12));
+  v_code := 'PUMP-' || upper(substr(encode(extensions.gen_random_bytes(9), 'base64'), 1, 12));
   v_code := replace(replace(replace(v_code, '/', 'X'), '+', 'Y'), '=', '');
 
   insert into public.codes (code_hash, days, plan_days, note, status, expires_at)
-  values (encode(digest(upper(regexp_replace(v_code, '[^A-Za-z0-9]', '', 'g')), 'sha256'), 'hex'),
+  values (encode(extensions.digest(upper(regexp_replace(v_code, '[^A-Za-z0-9]', '', 'g')), 'sha256'), 'hex'),
           p_days, p_days, p_note, 'new', now() + make_interval(days => greatest(coalesce(p_expires_in_days, 30), 1)));
 
   -- the plain code is shown to the admin once and never stored
