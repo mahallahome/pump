@@ -121,7 +121,7 @@
       + '<div class="qa-b"><div id="qaL"></div><div class="qa-sec">' + T('أو اكتب بإيدك', 'Or enter by hand') + '</div>'
       + '<div class="qa-g"><input id="qaC" type="number" inputmode="numeric" placeholder="' + T('سعرات', 'Calories') + '"><input id="qaP" type="number" inputmode="decimal" placeholder="' + T('بروتين (جم)', 'Protein (g)') + '"></div>'
       + '<button class="qa-add" id="qaM" type="button" style="width:100%">' + T('ضيف لليوم', 'Add to today') + '</button>'
-      + '<div class="qa-k" style="margin-top:12px">' + T('الأرقام تقريبية. تصوير الأكلة لحساب السعرات مش موجود دلوقتي.', 'Numbers are estimates. Photo-based calorie counting is not available yet.') + '</div></div><div class="qa-t"></div>';
+      + '<div class="qa-k" style="margin-top:12px">' + T('الأرقام تقريبية. تصوير الأكلة متاح للمشتركين.', 'Numbers are estimates. Photo of your meal is for subscribers.') + '</div></div><div class="qa-t"></div>';
     document.body.appendChild(o);
     o.querySelector('.qa-x').onclick = close;
     document.getElementById('qaQ').oninput = render;
