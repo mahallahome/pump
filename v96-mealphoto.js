@@ -8,7 +8,25 @@
   function EN() { try { return typeof LANG !== 'undefined' && LANG === 'en'; } catch (e) { return false; } }
   function T(a, e) { return EN() ? e : a; }
   function isPro() { return (typeof PRO !== 'undefined') && !!PRO; }
-  var NOTE_KEY = 'pump_mp_ok_v1', busy = false, items = [], photo = '';
+  var NOTE_KEY = 'pump_mp_ok_v1', busy = false, items = [], photo = '', railTimer = null;
+
+  /* protein-forward dishes from our own food table; the protein number is read from the
+     table at runtime so the rail always shows our real values */
+  var DISHES = [
+    { n: 'صدور فراخ مشوية', en: 'Grilled chicken breast', f: 'img/dish-chicken.jpg' },
+    { n: 'شيش طاووق', en: 'Shish tawook', f: 'img/dish-shish.jpg' },
+    { n: 'لحمة مشوية قليلة الدهن', en: 'Lean grilled beef', f: 'img/dish-beef.jpg' },
+    { n: 'ديك رومي مشوي', en: 'Roast turkey breast', f: 'img/dish-turkey.jpg' },
+    { n: 'تونة (مصفّاة)', en: 'Tuna', f: 'img/dish-tuna.jpg' },
+    { n: 'بيض مسلوق', en: 'Boiled eggs', f: 'img/dish-eggs.jpg' }
+  ];  function dishProtein(d) {
+    try {
+      var r = window.__qa.search(d.n);
+      for (var i = 0; i < r.length; i++) if (r[i].k === 'f' && window.__qa.norm(r[i].n) === window.__qa.norm(d.n)) return Math.round(r[i].p100);
+      if (r.length && r[0].k === 'f') return Math.round(r[0].p100);
+    } catch (e) {}
+    return null;
+  }
 
   var CSS = ''
     + '#mpRes{position:absolute;inset:0;z-index:6;background:var(--bg);display:none;flex-direction:column}'
@@ -17,6 +35,21 @@
     + '#mpRes .mp-ttl{flex:1;font-size:18px;font-weight:800;color:var(--ink)}'
     + '#mpRes .mp-ic{width:38px;height:38px;flex:none;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:12px;font-size:16px;font-family:inherit;cursor:pointer}'
     + '#mpRes .mp-scroll{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:0 14px 24px}'
+    + '#mpRes .mp-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:16px 2px 10px}'
+    + '#mpRes .mp-count{font-size:16px;font-weight:800;color:var(--ink);margin:0}'
+    + '#mpRes .mp-rail{position:relative;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none;border-radius:22px;border:1px solid rgba(201,164,85,.28);background:linear-gradient(180deg,rgba(201,164,85,.10),rgba(201,164,85,0) 60%);padding:10px 0 12px;box-shadow:0 18px 40px -28px rgba(240,211,141,.55) inset}'
+    + '#mpRes .mp-rail:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;background:linear-gradient(90deg,var(--bg),transparent 12%,transparent 88%,var(--bg))}'
+    + '#mpRes .mp-rail::-webkit-scrollbar{display:none}'
+    + '#mpRes .mp-row{display:flex;direction:ltr;gap:10px;width:max-content}'
+    + '#mpRes .mp-row.rev{display:none}'
+    + '@keyframes mpA{from{transform:translateX(0)}to{transform:translateX(-33.3333%)}}'
+    + '@keyframes mpB{from{transform:translateX(-25%)}to{transform:translateX(0)}}'
+    + '@media (prefers-reduced-motion: reduce){#mpRes .mp-row,#mpRes .mp-row.rev{animation:none}}'
+    + '#mpRes .mp-tile{position:relative;flex:none;width:96px;height:96px;border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,.06);background:var(--card)}'
+    + '#mpRes .mp-tile img{width:100%;height:100%;object-fit:cover;display:block}'
+    + '#mpRes .mp-tile:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 42%,rgba(0,0,0,.82))}'
+    + '#mpRes .mp-tn{position:absolute;inset-inline:7px;bottom:7px;z-index:1;font-size:10.5px;font-weight:800;line-height:1.25;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.8)}'
+    + '#mpRes .mp-chip{position:absolute;top:6px;inset-inline-start:6px;z-index:1;padding:3px 7px;border-radius:999px;background:rgba(10,8,4,.62);border:1px solid rgba(240,211,141,.5);color:#f0d38d;font-size:9.5px;font-weight:800;backdrop-filter:blur(4px)}'
     + '#mpRes .mp-hero{position:relative;border-radius:22px;overflow:hidden;border:1px solid var(--line);background:var(--card)}'
     + '#mpRes .mp-hero img{display:block;width:100%;height:190px;object-fit:cover}'
     + '#mpRes .mp-badge i{width:7px;height:7px;border-radius:50%;background:#f0d38d;display:inline-block}'
@@ -101,6 +134,14 @@
   function opts(name) {
     var q = window.__qa; if (!q) return [];
     var res = q.search(name) || [];
+    if (!res.length) {
+      var t = String(name || '').replace(/^ال/, '');
+      if (t !== name) res = q.search(t) || [];
+    }
+    if (!res.length) {
+      var w = String(name || '').split(/\s+/)[0];
+      if (w && w !== name) res = q.search(w) || [];
+    }
     return res.slice(0, 8);
   }
   function itemName(it) { return it.o[it.pick] || null; }
@@ -122,7 +163,9 @@
       var n = q ? q.norm(ar) : '';
       /* English mode never shows an Arabic name: an entry with no English name is dropped,
          unless it is the very same dish the photo showed, which then keeps the photo's name */
-      var o = opts(ar).filter(function (r) { return !EN() || r.en || (q && q.norm(r.n) === n); });
+      var o = opts(ar);
+      if (!o.length && x.name_en) o = opts(x.name_en);
+      o = o.filter(function (r) { return !EN() || r.en || (q && q.norm(r.n) === n); });
       var pick = -1, exact = false, j;
       for (j = 0; j < o.length; j++) if (q && q.norm(o[j].n) === n) { pick = j; exact = true; break; }
       if (pick < 0) for (j = 0; j < o.length; j++) {
@@ -139,7 +182,7 @@
       }
       var nm = EN() ? (x.name_en || ar) : ar;
       if (EN() && nm) nm = nm.charAt(0).toUpperCase() + nm.slice(1).toLowerCase();
-      return { n: nm, ar: ar, g: x.grams, o: o, pick: pick, on: i === 0 && exact };
+      return { n: nm, ar: ar, g: x.grams, o: o, pick: pick, on: pick > -1 };
     });
     openRes();
   }
@@ -151,8 +194,9 @@
     if (!r) {
       r = document.createElement('div'); r.id = 'mpRes';
       r.innerHTML = '<div class="mp-top"><button class="mp-ic" id="mpBack" type="button">✕</button><div class="mp-ttl"></div></div>'
-        + '<div class="mp-scroll"><div class="mp-hero"><img id="mpImg" alt=""><span class="mp-badge"><i></i>' + T('تحليل ذكي', 'Smart scan') + '</span></div>'
-        + '<div class="mp-count" id="mpCount"></div><div id="mpCards"></div><div class="mp-note" id="mpNote"></div>'
+        + '<div class="mp-scroll"><div class="mp-rail" id="mpRail"></div>'
+        + '<div class="mp-head"><span class="mp-badge" style="position:static"><i></i>' + T('تحليل ذكي', 'Smart scan') + '</span><div class="mp-count" id="mpCount"></div></div>'
+        + '<div id="mpCards"></div><div class="mp-note" id="mpNote"></div>'
         + '<button class="mp-again" id="mpAgain" type="button">' + T('صوّر تاني', 'Retake the photo') + '</button></div>'
         + '<div class="mp-foot"><div class="mp-tot"><b id="mpT">0</b><span>' + T('سعر', 'kcal') + '</span><em>·</em><b id="mpP">0</b><span>' + T('جم بروتين', 'g protein') + '</span></div>'
         + '<button class="mp-go" id="mpAdd" type="button">' + T('أضف لليوم', 'Add to today') + '</button></div>';
@@ -163,7 +207,7 @@
       document.getElementById('mpAdd').onclick = addAll;
     }
     r.querySelector('.mp-ttl').textContent = T('نتيجة التحليل', 'Your meal');
-    var im = document.getElementById('mpImg'); if (im && photo) im.src = photo;
+    buildRail();
     var n = items.length;
     document.getElementById('mpCount').textContent = EN()
       ? ('We found ' + n + (n === 1 ? ' item' : ' items'))
@@ -171,6 +215,35 @@
     document.getElementById('mpNote').textContent = T('الأرقام تقدير من صورة، والسعرات محسوبة من قاعدة أكلنا. راجع كل صنف قبل ما تضيفه.', 'Numbers are a guess from a photo; calories come from our own food list. Check each item before adding.');
     r.classList.add('on');
     drawCards();
+  }
+  function buildRail() {
+    var host = document.getElementById('mpRail'); if (!host) return;
+    var tile = function (d) {
+      var p = dishProtein(d);
+      return '<div class="mp-tile"><img src="' + d.f + '" alt="" >'
+        + (p ? '<span class="mp-chip">' + p + T(' جم بروتين', ' g protein') + '</span>' : '')
+        + '<span class="mp-tn">' + (EN() ? d.en : d.n) + '</span></div>';
+    };
+    var a = DISHES.map(tile).join('');
+
+    host.innerHTML = '<div class="mp-row">' + a + a + a + '</div>';
+    /* move the band by scrolling, not by a CSS transform: scrollLeft behaves the same
+       in right-to-left and left-to-right layouts */
+    if (railTimer) clearInterval(railTimer);
+    var row = host.querySelector('.mp-row');
+    var reduce = false;
+    try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    if (!row || reduce) return;
+    var setW = function () { return Math.max(1, Math.round(row.scrollWidth / 3)); };
+    var base = null;
+    railTimer = setInterval(function () {
+      if (!document.getElementById('mpRail') || !document.body.contains(row)) { clearInterval(railTimer); railTimer = null; return; }
+      var w = setW();
+      if (base === null) { base = w; row.scrollLeft = w; }
+      row.scrollLeft += 1;
+      if (row.scrollLeft >= w * 2) row.scrollLeft -= w;
+      if (row.scrollLeft < w) row.scrollLeft += w;
+    }, 28);
   }
   function closeRes() { var r = res(); if (r) r.classList.remove('on'); }
 
