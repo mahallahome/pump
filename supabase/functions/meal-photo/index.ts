@@ -39,9 +39,37 @@ function json(req: Request, status: number, body: unknown, extra: Record<string,
   });
 }
 
-const PROMPT = `You look at one photo of a meal, mostly Egyptian food. Return JSON only:
-{"items":[{"name_ar":"...","name_en":"...","grams":number}],"confidence":"low"|"medium"|"high","not_food":boolean}
-Rules: list each visible dish or ingredient with a rough weight in grams. Use short Egyptian Arabic names for name_ar (for example كشري، فول، طعمية، رز، فراخ مشوية). If the photo is not food, set not_food true and items []. Do not give calories. Do not describe people, faces, text or anything else in the photo.`;
+const PROMPT = `You look at one photo of a meal, mostly Egyptian food. Return JSON only.
+Rules:
+- The first item is always the main dish as it is eaten (for example كشري، رز بالخلطة، فول مدمس، فراخ مشوية).
+- Then list every separate component you can actually see on the plate: sauce, salad, pickles, fried onions, bread, drink.
+- Never merge two components into one name, and never list the same component twice.
+- Keep the same level of detail every time: a main dish plus two sides is three items. Do not stop early and do not pad.
+- name_ar is a short Egyptian Arabic name (كشري، صلصة كشري، دقة، بصل مقلي، حمص، عدس، رز، فراخ مشوية، سلطة بلدي، طحينة، عيش بلدي).
+- name_en is a plain English name for the same dish.
+- grams is a realistic weight of the portion in the photo, from 10 to 1500.
+- If the photo has no food at all, return an empty items list with not_food true.`;
+
+const SCHEMA = {
+  type: 'object',
+  properties: {
+    items: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          name_ar: { type: 'string' },
+          name_en: { type: 'string' },
+          grams: { type: 'number' },
+        },
+        required: ['name_ar', 'name_en', 'grams'],
+      },
+    },
+    confidence: { type: 'string', enum: ['low', 'medium', 'high'] },
+    not_food: { type: 'boolean' },
+  },
+  required: ['items', 'confidence', 'not_food'],
+};
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors(req) });
@@ -93,18 +121,27 @@ Deno.serve(async (req) => {
 
   if (!GKEY) { await give(); return json(req, 503, { error: 'nokey' }, { 'X-Meal-Remaining': String(remaining + 1) }); }
 
-  const res = await fetch(
+  /* Google returns 503 "high demand" in spikes. Retry a couple of times before telling the member. */
+  const ask = () => fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,
     {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': GKEY },
       body: JSON.stringify({
         contents: [{ role: 'user', parts: [{ text: PROMPT }, { inlineData: { mimeType: mime, data: img } }] }],
-        generationConfig: { temperature: 0.2, maxOutputTokens: 400, responseMimeType: 'application/json' },
+        generationConfig: { temperature: 0, maxOutputTokens: 600, responseMimeType: 'application/json', responseSchema: SCHEMA },
       }),
       signal: AbortSignal.timeout(25000),
     },
   ).catch(() => new Response('timeout', { status: 503 }));
+
+  let res = await ask();
+  for (const wait of [1200, 2600]) {
+    if (res.ok || ![429, 500, 502, 503, 504].includes(res.status)) break;
+    try { await res.body?.cancel(); } catch { /* ignore */ }
+    await new Promise((r) => setTimeout(r, wait));
+    res = await ask();
+  }
 
   if (!res.ok) {
     await give();
