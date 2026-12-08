@@ -23,7 +23,7 @@ const ALLOW = [
 function cors(req: Request) {
   const o = req.headers.get('origin') || '';
   return {
-    'Access-Control-Allow-Origin': ALLOW.includes(o) ? o : ALLOW[0],
+    'Access-Control-Allow-Origin': (ALLOW.includes(o) || /^https:\/\/[a-z0-9-]+\.pump-app\.pages\.dev$/.test(o)) ? o : ALLOW[0],
     'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info',
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
     'Access-Control-Max-Age': '86400',

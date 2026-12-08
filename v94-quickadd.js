@@ -67,6 +67,8 @@
   }
   function toast(m) { var t = document.querySelector('#qa .qa-t'); if (!t) return; t.textContent = m; t.classList.add('on'); setTimeout(function () { t.classList.remove('on'); }, 1800); }
 
+  window.__qa = { search: search, add: addLog, toast: toast, norm: norm, render: function () { render(); } };
+
   var CSS = '#qaBtn{margin:0 0 12px}#qaBtn button{width:100%;display:flex;align-items:center;gap:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:18px;padding:14px 16px;font-family:inherit;cursor:pointer;text-align:start}'
     + '#qaBtn b{display:block;font-size:15.5px;font-weight:800}#qaBtn small{display:block;font-size:12px;color:var(--mute);margin-top:2px}#qaBtn .ic{font-size:24px}'
     + '#qa{position:fixed;inset:0;z-index:212;background:var(--bg);display:none;flex-direction:column}#qa.on{display:flex}'
