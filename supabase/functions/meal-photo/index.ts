@@ -106,7 +106,12 @@ Deno.serve(async (req) => {
     },
   ).catch(() => new Response('timeout', { status: 503 }));
 
-  if (!res.ok) { await give(); return json(req, 429, { error: 'busy' }, { 'X-Meal-Remaining': String(remaining + 1) }); }
+  if (!res.ok) {
+    await give();
+    let why = '';
+    try { why = (await res.text()).replace(/AQ\.[A-Za-z0-9_-]+|AIza[A-Za-z0-9_-]+/g, '[key]').slice(0, 300); } catch { /* ignore */ }
+    return json(req, 429, { error: 'busy', upstream: res.status, why }, { 'X-Meal-Remaining': String(remaining + 1) });
+  }
 
   let out: any = null;
   try {
