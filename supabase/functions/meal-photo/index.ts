@@ -6,7 +6,7 @@
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
-const MODEL = Deno.env.get('GEMINI_MEAL_MODEL') || 'gemini-2.5-flash-lite';
+const MODEL = Deno.env.get('GEMINI_MEAL_MODEL') || 'gemini-3.5-flash-lite';
 const PRO_DAILY = Number(Deno.env.get('MEAL_PRO_DAILY') || 5);
 const TRIAL_DAILY = Number(Deno.env.get('MEAL_TRIAL_DAILY') || 1);
 const GLOBAL_DAILY = Number(Deno.env.get('MEAL_GLOBAL_DAILY') || 500);
