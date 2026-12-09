@@ -1,9 +1,13 @@
-/* v102-pay-watch.js - show a sent payment request outside the paywall.
-   After a member uploads the transfer receipt, the only place that says "under review" was the paywall
-   itself. Someone who sent the receipt and closed the app saw nothing at all, and if the review ran past
-   24 hours there was no next step. This puts the status on the home screen and on the account page:
-   under review, under review for over a day (with the support contact), or rejected (with a way back to
-   the reason). It reads the member's own request and never changes money, the price or the review. */
+/* v102-pay-watch.js - the member's payment status outside the paywall, and what happens next.
+   After a receipt is uploaded the only place that said "under review" was the paywall itself, so a
+   member who closed the app saw nothing, and an approval arrived silently. This keeps one card on the
+   home screen and on the account page:
+     new       under review, with a cancel button (once the cancel function exists) and, after 24h, a
+               way to reach the owner
+     approved  active, with the date the paid period runs to
+     rejected  rejected, with the reason the admin wrote
+   While a request is under review the plan cards are hidden so nobody pays twice. It reads the
+   server's own answer (my_payment_status) and never changes money, the price or a decision. */
 (function () {
   'use strict';
   if (window.__pumpPayWatch) return; window.__pumpPayWatch = 1;
@@ -11,39 +15,61 @@
   function T(a, e) { return EN() ? e : a; }
   var SUPPORT = '01005891879';
   var MAIL = 'mohamedelmasry129129@gmail.com';
-  var req = null, done = false;
+  var st = null, timer = null;
 
   function tok() { try { var s = (typeof pwSess === 'function') ? pwSess() : null; return s && s.t ? s.t : null; } catch (e) { return null; } }
   function cfg() { try { return (typeof GCFG !== 'undefined' && GCFG && GCFG.url) ? GCFG : null; } catch (e) { return null; } }
 
-  function day(ts) {
+  function fmt(ts) {
     try {
       var d = new Date(ts);
-      return d.getDate() + ' ' + (EN()
-        ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()]
-        : ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'][d.getMonth()]);
+      var m = EN() ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+        : ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+      return d.getDate() + ' ' + m[d.getMonth()] + ' ' + d.getFullYear();
     } catch (e) { return ''; }
   }
   function hours(ts) { try { return (Date.now() - new Date(ts).getTime()) / 3600000; } catch (e) { return 0; } }
 
-  function line() {
-    if (!req) return null;
-    var h = hours(req.created_at);
-    if (req.status === 'rejected') {
-      return { tone: 'bad', icon: '⚠️',
+  function model(j) {
+    if (!j || !j.ok) return null;
+    var r = j.request || null;
+    if (!r) return null;
+    if (r.status === 'approved') {
+      return { tone: 'done', icon: '<span style="color:#7ac77a;font-weight:900">✓</span>', id: 'pwCard',
+        title: T('اشتراكك شغال', 'Your subscription is active'),
+        body: j.pro_until ? T('باقتك شغالة لحد ' + fmt(j.pro_until) + '.', 'Active until ' + fmt(j.pro_until) + '.')
+          : T('اشتراكك اتفعّل.', 'Your subscription is active.') };
+    }
+    if (r.status === 'rejected') {
+      return { tone: 'bad', icon: '⚠️', id: 'pwCard',
         title: T('طلب الدفع اترفض', 'Your payment request was rejected'),
-        body: T('افتح صفحة الاشتراك وشوف السبب، وتقدر ترفع صورة تحويل تانية.', 'Open the subscription page to see the reason, and you can upload another transfer image.') };
+        body: (r.note ? T('السبب: ' + r.note + '. ', 'Reason: ' + r.note + '. ') : '') +
+          T('افتح صفحة الاشتراك وتقدر ترفع صورة تحويل تانية.', 'Open the subscription page and you can upload another transfer image.') };
     }
-    if (req.status !== 'new') return null;
-    if (h >= 24) {
-      return { tone: 'warn', icon: '⏳',
+    if (r.status !== 'new') return null;
+    if (hours(r.created_at) >= 24) {
+      return { tone: 'warn', icon: '⏳', id: 'pwCard', cancel: r.id,
         title: T('طلبك لسه قيد المراجعة', 'Your request is still under review'),
-        body: T('عدّى أكتر من 24 ساعة على طلبك' + (req.ref ? ' (' + req.ref + ')' : '') + '. كلّمنا على ' + SUPPORT + ' أو ' + MAIL + ' وهنظبطه على طول.',
-          'It has been over 24 hours since your request' + (req.ref ? ' (' + req.ref + ')' : '') + '. Contact us on ' + SUPPORT + ' or ' + MAIL + ' and we will sort it out.') };
+        body: T('عدّى أكتر من 24 ساعة على طلبك' + (r.ref ? ' (' + r.ref + ')' : '') + '. كلّمنا على ' + SUPPORT + ' أو ' + MAIL + ' وهنظبطه على طول.',
+          'It has been over 24 hours since your request' + (r.ref ? ' (' + r.ref + ')' : '') + '. Contact us on ' + SUPPORT + ' or ' + MAIL + ' and we will sort it out.') };
     }
-    return { tone: 'ok', icon: '⏳',
+    return { tone: 'ok', icon: '⏳', id: 'pwCard', cancel: r.id,
       title: T('طلبك قيد المراجعة', 'Your request is under review'),
-      body: T('بعتته في ' + day(req.created_at) + '. بنفعّل الاشتراك خلال 24 ساعة، ومش محتاج تبعت تاني.', 'Sent on ' + day(req.created_at) + '. We activate within 24 hours, and you do not need to send it again.') };
+      body: T('بعتته في ' + fmt(r.created_at) + '. بنفعّل الاشتراك خلال 24 ساعة، ومش محتاج تبعت تاني.',
+        'Sent on ' + fmt(r.created_at) + '. We activate within 24 hours, and you do not need to send it again.') };
+  }
+
+  function hidePlans(on) {
+    try {
+      var root = document.documentElement;
+      if (on) root.setAttribute('data-pay-pending', '1'); else root.removeAttribute('data-pay-pending');
+      if (!document.getElementById('pwPlanCss')) {
+        var s = document.createElement('style');
+        s.id = 'pwPlanCss';
+        s.textContent = 'html[data-pay-pending] .pw .v73c{display:none!important}';
+        document.head.appendChild(s);
+      }
+    } catch (e) {}
   }
 
   function openPay() {
@@ -54,52 +80,101 @@
     try { tab(9); } catch (e) {}
   }
 
-  function card(id) {
-    var l = line(); if (!l) return null;
+  function card(m) {
     var c = document.createElement('div');
-    c.className = 'card'; c.id = id;
-    c.style.cssText = 'margin:0 0 12px;border:1px solid ' + (l.tone === 'bad' ? 'rgba(224,98,74,.55)' : l.tone === 'warn' ? 'rgba(233,197,101,.5)' : 'var(--line)') + ';';
+    c.className = 'card'; c.id = 'pwCard';
+    var border = m.tone === 'bad' ? 'rgba(224,98,74,.55)' : m.tone === 'warn' ? 'rgba(233,197,101,.5)'
+      : m.tone === 'done' ? 'rgba(122,199,122,.5)' : 'var(--line)';
+    c.style.cssText = 'margin:0 0 12px;border:1px solid ' + border + ';';
+    var btn = m.cancel ? '<button class="btn out" type="button" data-act="cancel" style="box-sizing:border-box;margin:8px 0 0;padding:9px 12px;font-size:13px">'
+      + T('إلغاء الطلب', 'Cancel the request') + '</button>' : '';
     c.innerHTML = '<div style="display:flex;gap:10px;align-items:flex-start">' +
-      '<div style="font-size:20px;line-height:1.2">' + l.icon + '</div>' +
-      '<div style="flex:1"><div style="font-weight:800;font-size:14.5px;margin-bottom:4px">' + l.title + '</div>' +
-      '<div class="note" style="margin:0 0 8px">' + l.body + '</div>' +
-      '<button class="btn out" style="box-sizing:border-box;margin:0;padding:9px 12px;font-size:13px" type="button">' +
-      T('افتح صفحة الاشتراك', 'Open the subscription page') + '</button></div></div>';
-    var btn = c.querySelector('button');
-    if (btn) btn.addEventListener('click', openPay);
+      '<div style="font-size:20px;line-height:1.2">' + m.icon + '</div>' +
+      '<div style="flex:1"><div style="font-weight:800;font-size:14.5px;margin-bottom:4px">' + m.title + '</div>' +
+      '<div class="note" style="margin:0 0 8px">' + m.body + '</div>' +
+      (m.tone === 'done' ? '' : '<button class="btn out" type="button" data-act="open" style="box-sizing:border-box;margin:0;padding:9px 12px;font-size:13px">'
+        + T('افتح صفحة الاشتراك', 'Open the subscription page') + '</button>') +
+      btn + '<div class="note" id="pwMsg" style="margin:8px 0 0"></div></div></div>';
+    c.addEventListener('click', function (ev) {
+      var b = ev.target && ev.target.closest ? ev.target.closest('button') : null;
+      if (!b) return;
+      var act = b.getAttribute('data-act');
+      if (act === 'open') openPay();
+      if (act === 'cancel') cancel(m.cancel, b);
+    });
     return c;
   }
 
-  function place() {
-    if (!req) return;
+  function say(t, bad) {
+    var m = document.getElementById('pwMsg'); if (!m) return;
+    m.textContent = t; m.style.color = bad ? '#e0624a' : '';
+  }
+
+  function cancel(id, btn) {
+    var c = cfg(), t = tok();
+    if (!c || !t) return;
+    if (btn && btn.getAttribute('data-arm') !== '1') {
+      btn.setAttribute('data-arm', '1'); btn.textContent = T('متأكد؟ الإلغاء مش هيرجّع فلوس', 'Sure? Cancelling does not refund');
+      setTimeout(function () { if (btn) { btn.removeAttribute('data-arm'); btn.textContent = T('إلغاء الطلب', 'Cancel the request'); } }, 6000);
+      return;
+    }
+    fetch(c.url + '/rest/v1/rpc/cancel_payment_request', {
+      method: 'POST',
+      headers: { 'apikey': c.anon || '', 'Authorization': 'Bearer ' + t, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_id: id })
+    }).then(function (r) {
+      if (r.status === 404) { say(T('الإلغاء هيتفعّل قريب. كلّمنا على ' + SUPPORT + ' لو محتاج تلغي دلوقتي.', 'Cancelling is not switched on yet. Contact us on ' + SUPPORT + ' if you need it now.'), true); return; }
+      return r.json().then(function (j) {
+        if (j && j.ok) { say(T('اتلغى ✓', 'Cancelled ✓')); setTimeout(load, 800); }
+        else say(T('مش قادر ألغي الطلب ده دلوقتي.', 'Could not cancel this request now.'), true);
+      });
+    }).catch(function () { say(T('الشبكة وقعت. جرّب تاني.', 'Network failed. Try again.'), true); });
+  }
+
+  function place(m) {
     var home = document.getElementById('v1');
-    if (home && !document.getElementById('pwHome')) { var a = card('pwHome'); if (a) home.insertBefore(a, home.firstChild); }
+    if (home && !home.querySelector('#pwCard')) { var a = card(m); home.insertBefore(a, home.firstChild); }
     var acct = document.getElementById('v4');
-    if (acct && !document.getElementById('pwAcct')) { var b = card('pwAcct'); if (b) acct.insertBefore(b, acct.firstChild); }
+    if (acct && !acct.querySelector('#pwCard')) { var b = card(m); acct.insertBefore(b, acct.firstChild); }
   }
 
   function load() {
     var c = cfg(), t = tok();
-    if (!c || !t) { return; }
-    fetch(c.url + '/rest/v1/payment_requests?select=id,status,ref,created_at,days&order=created_at.desc&limit=1', {
-      headers: { 'apikey': c.anon || '', 'Authorization': 'Bearer ' + t }
-    }).then(function (r) { return r.ok ? r.json() : null; }).then(function (rows) {
-      if (!Array.isArray(rows) || !rows.length) return;
-      var x = rows[0];
-      if (!x || (x.status !== 'new' && x.status !== 'rejected')) return;
-      req = x; done = true; place();
-      var n = 0;
-      var iv = setInterval(function () { place(); if (++n > 40) clearInterval(iv); }, 1500);
+    if (!c || !t) { hidePlans(false); return; }
+    fetch(c.url + '/rest/v1/rpc/my_payment_status', {
+      method: 'POST',
+      headers: { 'apikey': c.anon || '', 'Authorization': 'Bearer ' + t, 'Content-Type': 'application/json' },
+      body: '{}'
+    }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      st = model(j);
+      hidePlans(!!(st && st.cancel));
+      var old = document.getElementById('pwCard');
+      if (!st) { if (old) old.parentNode.removeChild(old); return; }
+      var fresh = card(st);
+      if (old) old.parentNode.replaceChild(fresh, old);
+      place(st);
+      if (!timer) timer = setInterval(load, 20000);
     }).catch(function () {});
   }
 
   function boot() {
     load();
     try {
-      new MutationObserver(function () { if (req) place(); })
-        .observe(document.body, { childList: true, subtree: true });
+      var of = window.fetch;
+      window.fetch = function (u, o) {
+        var url = String(u && u.url || u || '');
+        var p = of.apply(this, arguments);
+        if (/\/rest\/v1\/payment_requests/.test(url) && o && String(o.method || '').toUpperCase() === 'POST') {
+          p.then(function () { setTimeout(load, 1500); }).catch(function () {});
+        }
+        return p;
+      };
     } catch (e) {}
-    setTimeout(function () { if (req) place(); }, 3000);
+    try {
+      new MutationObserver(function () { if (st) place(st); }).observe(document.body, { childList: true, subtree: true });
+    } catch (e) {}
+    setTimeout(function () { if (st) place(st); }, 3000);
+    setTimeout(function () { if (st) place(st); }, 6000);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
