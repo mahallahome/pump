@@ -15,7 +15,7 @@
   function T(a, e) { return EN() ? e : a; }
   var SUPPORT = '01005891879';
   var MAIL = 'mohamedelmasry129129@gmail.com';
-  var st = null, timer = null;
+  var st = null, timer = null, flip = null;
 
   function tok() { try { var s = (typeof pwSess === 'function') ? pwSess() : null; return s && s.t ? s.t : null; } catch (e) { return null; } }
   function cfg() { try { return (typeof GCFG !== 'undefined' && GCFG && GCFG.url) ? GCFG : null; } catch (e) { return null; } }
@@ -59,6 +59,22 @@
         'Sent on ' + fmt(r.created_at) + '. We activate within 24 hours, and you do not need to send it again.') };
   }
 
+  /* does cancel_payment_request exist yet? a zero uuid can never match a row, so the probe is inert */
+  function probeCancel(c, t) {
+    var cached = null, at = 0;
+    try { cached = localStorage.getItem('pump_cancel_ok'); at = +(localStorage.getItem('pump_cancel_ok_at') || 0); } catch (e) {}
+    if (cached !== null && (Date.now() - at) < 300000) return Promise.resolve(cached === '1');
+    return fetch(c.url + '/rest/v1/rpc/cancel_payment_request', {
+      method: 'POST',
+      headers: { 'apikey': c.anon || '', 'Authorization': 'Bearer ' + t, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_id: '00000000-0000-0000-0000-000000000000' })
+    }).then(function (r) {
+      var ok = r.status !== 404;
+      try { localStorage.setItem('pump_cancel_ok', ok ? '1' : '0'); localStorage.setItem('pump_cancel_ok_at', String(Date.now())); } catch (e) {}
+      return ok;
+    }).catch(function () { return false; });
+  }
+
   function hidePlans(on) {
     try {
       var root = document.documentElement;
@@ -86,8 +102,10 @@
     var border = m.tone === 'bad' ? 'rgba(224,98,74,.55)' : m.tone === 'warn' ? 'rgba(233,197,101,.5)'
       : m.tone === 'done' ? 'rgba(122,199,122,.5)' : 'var(--line)';
     c.style.cssText = 'margin:0 0 12px;border:1px solid ' + border + ';';
-    var btn = m.cancel ? '<button class="btn out" type="button" data-act="cancel" style="box-sizing:border-box;margin:8px 0 0;padding:9px 12px;font-size:13px">'
-      + T('إلغاء الطلب', 'Cancel the request') + '</button>' : '';
+    /* the cancel button only exists when the server function answers; otherwise a plain contact line */
+    var btn = (m.cancel && m.cancelOk) ? '<button class="btn out" type="button" data-act="cancel" style="box-sizing:border-box;margin:8px 0 0;padding:9px 12px;font-size:13px">'
+      + T('إلغاء الطلب', 'Cancel the request') + '</button>'
+      : (m.cancel ? '<div class="note" style="margin:2px 0 0">' + T('محتاج تلغي أو تعدّل الطلب؟ كلّمنا على ' + SUPPORT + '.', 'Need to cancel or change the request? Contact us on ' + SUPPORT + '.') + '</div>' : '');
     c.innerHTML = '<div style="display:flex;gap:10px;align-items:flex-start">' +
       '<div style="font-size:20px;line-height:1.2">' + m.icon + '</div>' +
       '<div style="flex:1"><div style="font-weight:800;font-size:14.5px;margin-bottom:4px">' + m.title + '</div>' +
@@ -147,13 +165,27 @@
       body: '{}'
     }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
       st = model(j);
-      hidePlans(!!(st && st.cancel));
-      var old = document.getElementById('pwCard');
-      if (!st) { if (old) old.parentNode.removeChild(old); return; }
-      var fresh = card(st);
-      if (old) old.parentNode.replaceChild(fresh, old);
-      place(st);
-      if (!timer) timer = setInterval(load, 20000);
+      if (!st) {
+        hidePlans(false);
+        var gone = document.getElementById('pwCard');
+        if (gone) gone.parentNode.removeChild(gone);
+        return;
+      }
+      var ready = (st.cancel ? probeCancel(c, t) : Promise.resolve(false));
+      ready.then(function (ok) {
+        st.cancelOk = ok;
+        hidePlans(!!st.cancel);
+        var old = document.getElementById('pwCard');
+        var fresh = card(st);
+        if (old) old.parentNode.replaceChild(fresh, old);
+        place(st);
+        if (!timer) timer = setInterval(load, 20000);
+        /* the 24 hour promise: flip the card the moment the clock passes it, not up to 20s later */
+        if (st.cancel && !flip) {
+          var left = 24 * 3600000 - (Date.now() - new Date(j.request.created_at).getTime()) + 1500;
+          if (left > 0 && left < 26 * 3600000) flip = setTimeout(function () { flip = null; load(); }, left);
+        }
+      });
     }).catch(function () {});
   }
 

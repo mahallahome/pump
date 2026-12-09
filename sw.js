@@ -1,5 +1,5 @@
 /* بمب (Pump) service worker — offline app shell */
-var CACHE = 'pump-v71a';
+var CACHE = 'pump-v72a';
 var SHELL = [
   './',
   'index.html',
@@ -11,7 +11,7 @@ var SHELL = [
   'v45-smart.js?v=34', 'v46-checkin.js?v=34', 'v47-meals.js?v=34', 'v48-meals-me.js?v=34', 'v49-meals-more.js?v=34',
   'v50-meals-1000.js?v=34', 'meals-1.js?v=34', 'meals-2.js?v=34', 'v52-weekfix.js?v=34', 'v53-figfix.js?v=34', 'v54-doctor.js?v=61', 'v55-authfix.js?v=34', 'v56-polish.js?v=34', 'v57-reset.js?v=34', 'v58-account.js?v=34', 'v63-chpw.js?v=34', 'v64-hits.js?v=34', 'v67-proverify.js?v=34', 'v71-theme-b.js?v=34', 'v74-track.js?v=34', 'v75-update.js?v=34', 'v76-install.js?v=34', 'v77-intro.js?v=34', 'v72-meals-more.js?v=34', 'v73-pay.js?v=34', 'v78-price.js', 'v79-recover.js', 'v80-failog.js', 'v81-trial.js', 'v82-fixes.js', 'v83-pwfull.js', 'v84-i18n.js', 'v85-fixes2.js', 'v88-weekly.js?v=50','v86-lang-fix.js?v=49', 'v87-en-names.js?v=49', 'v65-meals-ready.js?v=34', 'v59-ring.js?v=34', 'v61-push.js?v=34',
     'v60-name.js?v=34', 'v62-moved.js?v=34',
-  'v97-extra-foods.js?v=60', 'v98-signup.js?v=64', 'v99-backup.js?v=66', 'v100-en-clean.js?v=69', 'v101-cloud-backup.js?v=69', 'v102-pay-watch.js?v=71', 'v103-auth-msg.js?v=70',
+  'v97-extra-foods.js?v=60', 'v98-signup.js?v=64', 'v99-backup.js?v=66', 'v100-en-clean.js?v=69', 'v101-cloud-backup.js?v=69', 'v102-pay-watch.js?v=72', 'v103-auth-msg.js?v=70',
   'img/dish-chicken.jpg', 'img/dish-shish.jpg', 'img/dish-beef.jpg',
   'img/dish-turkey.jpg', 'img/dish-tuna.jpg', 'img/dish-eggs.jpg',
   'hero-gym.jpg',
