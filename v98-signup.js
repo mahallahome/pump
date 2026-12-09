@@ -111,6 +111,7 @@
     + '.pw .pwh h2{font-size:32px;letter-spacing:-.6px;margin:14px 0 6px;color:#F6F2E6;font-weight:800}'
     + '.pw .pwh p{color:#9AA39C;font-size:14px;margin:0}'
     + '.pw .note{color:#9AA39C}'
+    + '.pw .pws.v73acct .note:not(.v73nt){display:none!important}'
     + '.pw .note[style]{background:none;border:0;border-radius:0;padding:0;margin:12px 0 0!important;font-size:12.5px!important;color:#8E968F!important;font-weight:600!important}'
     + '.pw .v92code{margin:10px 0 2px}'
     + '.pw .v92lnk{background:none;border:0;color:#8E968F;font-family:inherit;font-size:12.5px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px}'
@@ -171,6 +172,13 @@
       var cards = document.querySelectorAll('.paywall.card');
       for (var c = 0; c < cards.length; c++) swap(cards[c], sex);
       heroes(sex);
+      /* the app's English placeholder is longer than the field: keep it short so it never clips */
+      var pw = document.querySelector('.pw .pws.v73acct .eyew input');
+      if (pw) {
+        var en = (document.documentElement.getAttribute('lang') || '').indexOf('en') === 0;
+        var want = en ? 'Password (6+ characters)' : '\u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631 (6 \u062d\u0631\u0648\u0641 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644)';
+        if (pw.getAttribute('placeholder') !== want) pw.setAttribute('placeholder', want);
+      }
     } finally { painting = false; }
   }
 
