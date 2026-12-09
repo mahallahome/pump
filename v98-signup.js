@@ -23,6 +23,37 @@
   window.pumpSex = getSex;
   window.pumpSetSex = setSex;
 
+  /* ---------- the choice stays a draft until an account is actually created ---------- */
+  var DRAFT = 'gymawi.p.sexp';
+  function hasSess() {
+    try { if (typeof pwSess === 'function') { var q = pwSess(); if (q && q.t) return true; } } catch (e) {}
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i) || '';
+        if (k.indexOf('sb-') === 0 && k.indexOf('auth-token') > -1) return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+  function getDraft() {
+    try {
+      var d = JSON.parse(localStorage.getItem(DRAFT) || 'null');
+      if (!d || (d.s !== 'f' && d.s !== 'm')) return null;
+      if (!d.at || (Date.now() - d.at) > 86400000) return null;
+      return d;
+    } catch (e) { return null; }
+  }
+  function setDraft(s) {
+    try { localStorage.setItem(DRAFT, JSON.stringify({ s: s, at: Date.now() })); } catch (e) {}
+  }
+  function clearDraft() { try { localStorage.removeItem(DRAFT); } catch (e) {} }
+  function shownSex() { var d = getDraft(); return d ? d.s : getSex(); }
+  function choose(s) {
+    if (hasSess()) { clearDraft(); setSex(s); return; }   /* already signed in: this is their own profile */
+    setDraft(s); paint();
+  }
+  function commitDraft() { var d = getDraft(); if (d) setSex(d.s); }
+
   /* ---------- copy: [masculine, feminine] ---------- */
   var PAIRS = [
     ['جرّب برو 3 أيام مجانًا. سجّل حسابك وابدأ.', 'جرّبي برو 3 أيام مجانًا. سجّلي حسابك وابدئي.'],
@@ -87,14 +118,14 @@
     wrap.addEventListener('click', function (e) {
       var b = e.target && e.target.closest ? e.target.closest('button[data-s]') : null;
       if (!b) return;
-      setSex(b.getAttribute('data-s'));
+      choose(b.getAttribute('data-s'));
       try { if (navigator.vibrate) navigator.vibrate(8); } catch (e2) {}
     });
     var bts = wrap.querySelectorAll('button[data-s]');
     for (var bi = 0; bi < bts.length; bi++) {
       bts[bi].addEventListener('click', function (ev) {
         ev.preventDefault();
-        setSex(this.getAttribute('data-s'));
+        choose(this.getAttribute('data-s'));
       });
     }
     var title = host.querySelector('b');
@@ -159,7 +190,7 @@
     if (painting) return;
     painting = true;
     try {
-      var sex = getSex();
+      var sex = shownSex();
       var pick = document.getElementById('sxPick');
       if (pick) {
         var bs = pick.querySelectorAll('button[data-s]');
@@ -186,6 +217,39 @@
     injectCss();
     build();
     paint();
+    /* a signed-in member is never switched by a leftover tap */
+    if (hasSess()) clearDraft();
+    /* the draft becomes the profile sex only when a new account is really created */
+    (function hookFetch() {
+      var of = window.fetch;
+      if (!of || of.__v98sex) return;
+      var signedAt = 0;
+      window.fetch = function (u, o) {
+        var pr = of.apply(this, arguments);
+        try {
+          var s = String((u && u.url) || u);
+          var m = String((o && o.method) || 'GET').toUpperCase();
+          if (m === 'POST' && s.indexOf('/auth/v1/signup') > -1 && pr && pr.then) {
+            pr.then(function (r) {
+              if (r && r.ok) {
+                signedAt = Date.now();
+                setTimeout(commitDraft, 600);
+                setTimeout(commitDraft, 2000);
+                setTimeout(commitDraft, 5000);
+                setTimeout(clearDraft, 6500);
+              }
+            }).catch(function () {});
+          }
+          if (m === 'POST' && s.indexOf('/auth/v1/token') > -1 && s.indexOf('grant_type=password') > -1 && pr && pr.then) {
+            pr.then(function (r) {
+              if (r && r.ok && (!signedAt || Date.now() - signedAt > 20000)) clearDraft();
+            }).catch(function () {});
+          }
+        } catch (e) {}
+        return pr;
+      };
+      window.fetch.__v98sex = 1;
+    })();
     var mo = new MutationObserver(function () {
       if (painting) return;
       build();
