@@ -142,7 +142,12 @@
       var w = String(name || '').split(/\s+/)[0];
       if (w && w !== name) res = q.search(w) || [];
     }
-    return res.slice(0, 8);
+    /* a dish whose name is exactly what the photo says goes first, so a long ready meal cannot push it out */
+    var nn = q.norm(name), ex = [], rest = [], all = [];
+    try { all = q.all() || []; } catch (e) {}
+    all.forEach(function (r) { if (r && r.n && q.norm(r.n) === nn) ex.push(r); });
+    res.forEach(function (r) { if (ex.indexOf(r) < 0 && q.norm(r.n) !== nn) rest.push(r); });
+    return ex.concat(rest).slice(0, 8);
   }
   function itemName(it) { return it.o[it.pick] || null; }
   function kcal(it) { var m = itemName(it); return m ? Math.round(m.c100 * it.g / 100) : null; }
@@ -159,6 +164,10 @@
     var q = window.__qa;
     items = list.map(function (x, i) {
       var ar = x.name_ar || x.name_en || '';
+      /* English mode: the app's data is already in English, so look the dish up by OUR English name for it */
+      var tr = null;
+      try { if (EN() && x.name_ar && window.pumpNameTranslate) tr = window.pumpNameTranslate(x.name_ar); } catch (e) {}
+      if (tr) ar = tr;
       /* English mode never shows an Arabic name: an entry with no English name is dropped */
       var n = q ? q.norm(ar) : '';
       /* English mode never shows an Arabic name: an entry with no English name is dropped,
@@ -180,8 +189,10 @@
           if (rr.indexOf(n) > -1 && rr.length < bl) { pick = j; bl = rr.length; }
         }
       }
-      var nm = EN() ? (x.name_en || ar) : ar;
-      if (EN() && nm) nm = nm.charAt(0).toUpperCase() + nm.slice(1).toLowerCase();
+      /* English name: our own table wins over the model's wording */
+      var own = tr || ((pick > -1 && o[pick] && o[pick].en) ? o[pick].en : '');
+      var nm = EN() ? (own || x.name_en || ar) : ar;
+      if (EN() && nm && !own) nm = nm.charAt(0).toUpperCase() + nm.slice(1).toLowerCase();
       return { n: nm, ar: ar, g: x.grams, o: o, pick: pick, on: pick > -1 };
     });
     openRes();

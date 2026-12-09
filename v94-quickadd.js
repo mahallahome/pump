@@ -27,7 +27,7 @@
   }
   var idx = null;
   function build() {
-    if (idx) return idx; idx = [];
+    if (idx && idx.length) return idx; idx = [];
     try {
       (window.RMEALS || []).forEach(function (m) {
         var mc = 0, mp = 0, g = 0;
