@@ -43,14 +43,37 @@ v104-coach.js  →  POST /functions/v1/coach  →  Supabase Edge Function "coach
 
 مفيش سياسة RLS على البروفايل والعدادات (service role بس). العضو يقدر يقرا ثريده ورسايله بس.
 
-## النشر (لما يتوافق)
+## النشر (لما يتوافق) — بالترتيب
+
+محتاج Supabase CLI + صلاحية على مشروع `gipkthnbydelqnfwpjao`.
 
 ```bash
-supabase db push                                  # أو شغل الـmigration
-supabase functions deploy coach
+# 1) ربط المشروع (مرة واحدة)
+npx supabase login                                  # أو SUPABASE_ACCESS_TOKEN في البيئة
+npx supabase link --project-ref gipkthnbydelqnfwpjao
+
+# 2) الجداول والدوال (member_profile, coach_threads, coach_messages, coach_usage/hourly/global,
+#    coach_consume, coach_refund, coach_usage_prune)
+npx supabase db push                                # أو نفّذ supabase/migrations/20261211_coach_chat.sql
+
+# 3) المتغيرات — كلها اختيارية ما عدا المفتاح اللي موجود أصلاً
+npx supabase secrets set COACH_MODEL=gemini-3.5-flash-lite
+npx supabase secrets set COACH_FALLBACK_MODEL=gemini-2.5-flash-lite
+npx supabase secrets set COACH_PRO_DAILY=60 COACH_TRIAL_DAILY=10 COACH_HOURLY=20 COACH_GLOBAL_DAILY=800
+
+# 4) الفنكشن
+npx supabase functions deploy coach
+
+# 5) تأكد إن الدكتور لسه شغال (المفتاح مشترك)
+curl -sS -D- -X POST "https://gipkthnbydelqnfwpjao.supabase.co/functions/v1/doctor" \
+  -H "Authorization: Bearer <USER_JWT>" -H "apikey: <ANON_KEY>" \
+  -H "Content-Type: application/json" -d '{"q":"أكل إيه بعد التمرين؟"}'
 ```
 
-بعدها: افتح التطبيق من نسخة البريفيو، سجّل دخول، افتح تاب مدربي، وابعت رسالة. أول فتح بيبعت لقطة البروفايل مرة واحدة (والفنكشن بيقصّها ويخزنها)، وبعدها كل رسالة بتقرا من الداتابيز.
+بعد كده: افتح التطبيق من نسخة بريفيو (مش production)، سجّل دخول، افتح تاب "مدربي"، وابعت رسالة.
+أول فتح بيبعت لقطة البروفايل مرة واحدة، والفنكشن بيقصّها ويخزنها في `member_profile`؛ بعد كده كل رسالة بتقرا من الداتابيز.
+
+**التراجع (rollback):** الواجهة القديمة لسه في الباندل ومخفية بس، فحذف سطر `<script src="v104-coach.js">` من index.html بيرجع الشات القديم فورًا. الفنكشن نفسه مش موصول بحاجة تانية.
 
 ## الفلتر
 
