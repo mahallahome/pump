@@ -223,13 +223,14 @@
       b.setAttribute('data-en', en);
       b.textContent = EN ? en : ar;
       b.onclick = function () {
-        try { (0, eval)(call + ';bMore(1)'); } catch (e) { try { (0, eval)(call); } catch (e2) {} }
+        try { call(); } catch (e) {}
+        try { bMore(1); } catch (e2) {}
         setTimeout(markMore, 40);
       };
       return b;
     }
-    sheet.insertBefore(mk('bsDoctor', 'دكتور', 'Doctor', 'tab(8)'), sheet.firstChild);
-    sheet.insertBefore(mk('bsCoach', 'مدربي', 'My coach', 'tab(5)'), sheet.firstChild);
+    sheet.insertBefore(mk('bsDoctor', 'دكتور', 'Doctor', function () { tab(8); }), sheet.firstChild);
+    sheet.insertBefore(mk('bsCoach', 'مدربي', 'My coach', function () { tab(5); }), sheet.firstChild);
   }
 
   function markMore() {
