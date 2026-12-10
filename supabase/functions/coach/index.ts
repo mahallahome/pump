@@ -402,9 +402,7 @@ Deno.serve(async (req) => {
     if (!r.ok) {
       // no answer: give the message back and tell the app the coach is busy
       await admin.rpc('coach_refund', { p_uid: uid });
-      if (!finalText) {
-        await writer.write(enc.encode('__ERR_BUSY__'));
-      }
+      if (!finalText) await writer.write(enc.encode('__ERR_BUSY__'));
       saved = true;
       try { await writer.close(); } catch { /* closed */ }
       return;

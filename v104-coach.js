@@ -178,11 +178,10 @@
     push('u', q);
 
     var c = cfg();
-    var t = tok();
-    if (!c || !t) { bubble('c', MSG.login); push('c', MSG.login); return; }
-
     busy = true;
     typing(true);
+    Promise.resolve(tok()).then(function (t) {
+    if (!c || !t) { busy = false; typing(false); bubble('c', MSG.login); push('c', MSG.login); return; }
     var node = null;
     var acc = '';
 
@@ -231,6 +230,7 @@
       typing(false);
       bubble('c', MSG.off); push('c', MSG.off);
     }).then(function () { busy = false; typing(false); });
+    });
   }
 
   /* ---------- boot ---------- */
