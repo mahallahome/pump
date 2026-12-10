@@ -242,8 +242,10 @@
       if (!open) return;
       var bm = document.getElementById('bm');
       if (!bm) return;
-      [].forEach.call(document.querySelectorAll('#bnav button'), function (b) { b.classList.remove('on'); });
-      bm.classList.add('on');
+      var wrong = [].filter.call(document.querySelectorAll('#bnav button.on'), function (b) { return b !== bm; });
+      if (!wrong.length && bm.classList.contains('on')) return;
+      [].forEach.call(wrong, function (b) { b.classList.remove('on'); });
+      if (!bm.classList.contains('on')) bm.classList.add('on');
     } catch (e) {}
   }
 
