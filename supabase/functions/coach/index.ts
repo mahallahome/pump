@@ -17,7 +17,9 @@
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { redHit, redMatch, RED_REPLY } from './redflags.ts';
-import { buildSystem, type Profile } from './prompt.ts';
+import { buildSystem } from './prompt.ts';
+import { sanitizeProfile, profileFromBackup, type Profile } from './profile.ts';
+import { Holdback, factBody } from './holdback.ts';
 
 const MODEL = Deno.env.get('COACH_MODEL') || 'gemini-3.5-flash-lite';
 const FALLBACK_MODEL = Deno.env.get('COACH_FALLBACK_MODEL') || 'gemini-2.5-flash-lite';
@@ -67,66 +69,6 @@ function clean(v: unknown, max = MAX_Q): string {
 type Msg = { role: 'user' | 'model'; parts: { text: string }[] };
 
 /* ---------- profile: read from the database, not from the phone ---------- */
-
-function num(v: unknown, lo: number, hi: number): number | null {
-  const n = typeof v === 'string' ? Number(v.replace(',', '.')) : Number(v);
-  return Number.isFinite(n) && n >= lo && n <= hi ? n : null;
-}
-
-/** clamp anything the app sends before it becomes a stored profile */
-function sanitizeProfile(raw: any): Profile | null {
-  if (!raw || typeof raw !== 'object') return null;
-  const p: Profile = {};
-  if (raw.sex === 'm' || raw.sex === 'f') p.sex = raw.sex;
-  p.age = num(raw.age, 13, 90);
-  p.height_cm = num(raw.height_cm ?? raw.h, 120, 230);
-  p.weight_kg = num(raw.weight_kg ?? raw.w, 30, 300);
-  if (raw.goal === 'cut' || raw.goal === 'keep' || raw.goal === 'bulk') p.goal = raw.goal;
-  if (typeof raw.activity === 'string') p.activity = clean(raw.activity, 40);
-  if (typeof raw.level === 'string') p.level = clean(raw.level, 20);
-  p.days = num(raw.days, 1, 7);
-  if (typeof raw.injuries === 'string') p.injuries = clean(raw.injuries, 300);
-  if (raw.targets && typeof raw.targets === 'object') {
-    const t: any = {};
-    if (num(raw.targets.cal, 800, 6000)) t.cal = Math.round(num(raw.targets.cal, 800, 6000)!);
-    if (num(raw.targets.pro, 0, 400)) t.pro = Math.round(num(raw.targets.pro, 0, 400)!);
-    if (num(raw.targets.carb, 0, 900)) t.carb = Math.round(num(raw.targets.carb, 0, 900)!);
-    if (num(raw.targets.fat, 0, 300)) t.fat = Math.round(num(raw.targets.fat, 0, 300)!);
-    if (Object.keys(t).length) p.targets = t;
-  }
-  if (Array.isArray(raw.weights)) {
-    p.weights = raw.weights
-      .slice(-10)
-      .map((x: any) => Array.isArray(x) ? [String(x[0] || '').slice(0, 10), num(x[1], 30, 300)] : null)
-      .filter((x: any) => x && x[1]) as [string, number][];
-  }
-  return Object.keys(p).length ? p : null;
-}
-
-/** best-effort read of the optional cloud backup (pump_backups.data holds JSON strings) */
-function profileFromBackup(data: any): Profile | null {
-  try {
-    const g = typeof data?.gymawi === 'string' ? JSON.parse(data.gymawi) : data?.gymawi;
-    if (!g || typeof g !== 'object') return null;
-    const W = Array.isArray(g.W) ? g.W.slice(-6) : null;
-    const lastW = W && W.length ? num(W[W.length - 1]?.[1], 30, 300) : null;
-    return sanitizeProfile({
-      sex: g.sex,
-      age: g.age,
-      height_cm: g.h ?? g.ht,
-      weight_kg: g.w ?? g.wt ?? lastW,
-      goal: g.goal,
-      activity: g.act === '1.375' ? 'تمرين 1-3 أيام' : g.act === '1.55' ? 'تمرين 4-5 أيام'
-        : g.act === '1.725' ? 'تمرين يومي ومجهود' : g.act === '1.2' ? 'شبه خامل' : g.act,
-      days: g.days,
-      injuries: g.inj,
-      targets: g.T,
-      weights: W,
-    });
-  } catch {
-    return null;
-  }
-}
 
 /* ---------- Gemini streaming ---------- */
 
@@ -359,45 +301,30 @@ Deno.serve(async (req) => {
   let finalText = '';
   let saved = false;
 
-  const remember = (line: string) => {
+  const remember = (tag: string) => {
     try {
-      const m = line.match(/\[حفظ\s*:\s*(.+?)\]/);
-      if (!m) return;
+      const entry = factBody(tag);
+      if (!entry) return;
       const facts: Record<string, string> = { ...(thread.facts || {}) };
-      const entry = m[1].slice(0, 120);
-      const key = entry.split(/[:：-]/)[0].trim().slice(0, 30) || 'ملاحظة';
+      const key = (entry.split(/[:：-]/)[0] || '').trim().slice(0, 30) || 'ملاحظة';
       if (!facts[key] && Object.keys(facts).length >= MAX_FACTS) return;
-      facts[key] = entry;
+      facts[key] = entry.slice(0, 120);
       thread.facts = facts;
       admin.from('coach_threads').update({ facts }).eq('id', threadId).then(() => {});
     } catch { /* ignore */ }
   };
 
   // the model may end its answer with [حفظ: ...] for the server; keep it out of the phone
-  let pend = '';
+  const hb = new Holdback();
   const emit = async (t: string) => { if (t) { finalText += t; await writer.write(enc.encode(t)); } };
-  const flush = async (force = false) => {
-    while (pend.length) {
-      const i = pend.indexOf('[');
-      if (i < 0) { await emit(pend); pend = ''; return; }
-      if (i > 0) { await emit(pend.slice(0, i)); pend = pend.slice(i); }
-      const close = pend.indexOf(']');
-      if (close >= 0) {
-        const inner = pend.slice(0, close + 1);
-        if (/^\[حفظ\s*:/.test(inner)) { remember(inner); pend = pend.slice(close + 1); continue; }
-        await emit(pend.slice(0, 1)); pend = pend.slice(1); continue;
-      }
-      if (force || pend.length > 160) { await emit(pend.slice(0, 1)); pend = pend.slice(1); continue; }
-      return;
-    }
-  };
 
   const run = async () => {
-    let r = await geminiStream(GKEY, MODEL, sys, contents, async (t) => { pend += t; await flush(); });
+    let r = await geminiStream(GKEY, MODEL, sys, contents, async (t) => { await emit(hb.push(t)); });
     if (!r.ok && (r.status === 503 || r.status === 500 || r.status === 429)) {
-      r = await geminiStream(GKEY, FALLBACK_MODEL, sys, contents, async (t) => { pend += t; await flush(); });
+      r = await geminiStream(GKEY, FALLBACK_MODEL, sys, contents, async (t) => { await emit(hb.push(t)); });
     }
-    await flush(true);
+    await emit(hb.end());
+    for (const tag of hb.facts) remember(tag);
 
     if (!r.ok) {
       // no answer: give the message back and tell the app the coach is busy

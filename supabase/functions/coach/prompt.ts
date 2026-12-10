@@ -3,20 +3,8 @@
 // Nothing here comes from the phone: the profile block is built from the database
 // row for the signed-in account (member_profile, falling back to pump_backups).
 
-export type Profile = {
-  sex?: 'm' | 'f' | null;
-  age?: number | null;
-  height_cm?: number | null;
-  weight_kg?: number | null;
-  goal?: 'cut' | 'keep' | 'bulk' | null;
-  activity?: string | null;
-  level?: string | null;
-  days?: number | null;
-  injuries?: string | null;
-  targets?: { cal?: number; pro?: number; carb?: number; fat?: number } | null;
-  weights?: [string, number][] | null;
-};
-
+import type { Profile } from './profile.ts';
+export type { Profile };
 const SEX_AR: Record<string, string> = { m: 'ذكر', f: 'أنثى' };
 const GOAL_AR: Record<string, string> = { cut: 'تنشيف (خسارة دهون)', keep: 'تثبيت', bulk: 'تضخيم (زيادة عضل)' };
 

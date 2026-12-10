@@ -60,15 +60,36 @@
   /* ---------- profile: read the plan the app already has on the phone, send once ---------- */
   function plan() { try { return JSON.parse(localStorage.getItem('gymawi') || 'null'); } catch (e) { return null; } }
   function val(id) { var el = $(id); return el ? el.value : ''; }
+  /* the weight log is its own key (gymawi_w), not part of the plan blob */
+  function weightLog() {
+    var raw = null;
+    try { raw = JSON.parse(localStorage.getItem('gymawi_w') || 'null'); } catch (e) { return []; }
+    var out = [];
+    (function walk(v, d) {
+      if (!v || d > 4) return;
+      if (Object.prototype.toString.call(v) === '[object Array]') {
+        if (v.length >= 2 && typeof v[1] !== 'object' && isFinite(Number(v[1]))) { out.push([String(v[0] || '').slice(0, 10), Number(v[1])]); return; }
+        for (var i = 0; i < v.length; i++) walk(v[i], d + 1);
+        return;
+      }
+      if (typeof v === 'object') {
+        var w = (v.w !== undefined ? v.w : (v.kg !== undefined ? v.kg : v.weight));
+        if (w !== undefined && isFinite(Number(w))) out.push([String(v.d || v.date || v.day || '').slice(0, 10), Number(w)]);
+        else for (var k in v) if (Object.prototype.hasOwnProperty.call(v, k)) walk(v[k], d + 1);
+      }
+    })(raw, 0);
+    return out.slice(-10);
+  }
+
   function readProfile() {
     var g = plan() || {};
-    var W = Array.isArray(g.W) ? g.W.slice(-10) : [];
-    var lastW = W.length ? Number(W[W.length - 1][1]) : null;
+    var W = weightLog();
+    var lastW = W.length ? W[W.length - 1][1] : null;
     var p = {
       sex: g.sex || val('sex') || null,
       age: g.age || val('age') || null,
       height_cm: g.h || g.ht || val('h') || null,
-      weight_kg: g.w || g.wt || lastW || val('w') || null,
+      weight_kg: lastW || g.w || g.wt || val('w') || null,
       goal: g.goal || val('goal') || null,
       activity: g.act || val('act') || null,
       days: g.days || null,
