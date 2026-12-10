@@ -56,28 +56,6 @@
     try { var g = JSON.parse(localStorage.getItem('gymawi') || 'null'); return (g && g.p && g.p.sex === 'f') ? 'f' : 'm'; } catch (e) { return 'm'; }
   }
 
-  /* ---------- what we send as context (no identity) ---------- */
-  function ctx() {
-    var o = {};
-    try {
-      var g = JSON.parse(localStorage.getItem('gymawi') || 'null');
-      if (g && g.p) {
-        o.sex = g.p.sex === 'f' ? 'f' : 'm';
-        o.age = +g.p.age || null; o.h = +g.p.h || null; o.w = +g.p.w || null;
-        o.act = +g.p.act || null; o.goal = g.p.goal || null;
-      }
-      if (g && g.T) o.t = { cal: g.T.cal, pro: g.T.pro, carb: g.T.carb, fat: g.T.fat };
-      if (g && g.plan && g.plan.length) o.meals = g.plan.map(function (m) { return m.N; }).slice(0, 6);
-    } catch (e) {}
-    try {
-      if (typeof WL !== 'undefined' && WL && WL.length) {
-        o.wlog = WL.slice(-3).map(function (x) { return (x && typeof x === 'object') ? (x.w || x[1] || null) : x; });
-      }
-    } catch (e) {}
-    try { if (typeof CKH !== 'undefined' && CKH && CKH.length) o.days = CKH.length; } catch (e) {}
-    return o;
-  }
-
   /* ---------- copy ---------- */
   function say() {
     var ar = {
@@ -260,11 +238,9 @@
     if (!url) { push('doc', c.off); return; }
 
     typing(true);
-    var body = {
-      q: q,
-      ctx: ctx(),
-      hist: h.slice(-7, -1).map(function (m) { return { role: m.r === 'u' ? 'user' : 'model', text: m.t }; })
-    };
+    /* privacy: the server keeps only the typed question. Nothing about the profile
+       and no earlier turns leave the phone. */
+    var body = { q: q };
 
     tok().then(function (t) {
       if (!t) { typing(false); push('doc', c.login); return; }
