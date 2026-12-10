@@ -1,0 +1,2 @@
+# the deploy workflow assembles this from the repo root; never commit it
+dist/
