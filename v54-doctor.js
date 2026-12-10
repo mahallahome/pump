@@ -59,7 +59,7 @@
   /* ---------- copy ---------- */
   function say() {
     var ar = {
-      intro: 'أهلاً 👋 أنا دكتورك الغذائي في بمب، مساعد بالذكاء الاصطناعي شايف بياناتك وهدفك. اسألني عن أكلك أو وجباتك أو أي حاجة محتار فيها في التغذية.',
+      intro: 'أهلاً 👋 أنا دكتورك الغذائي في بمب، مساعد تغذية بالذكاء الاصطناعي. بجاوب من اللي بتكتبه لي، ولو عايز تحسب وجبة من صورة فيه زر «صوّر أكلتك». اسألني عن أكلك أو أي حاجة محتار فيها في التغذية.',
       ph: 'اكتب سؤالك هنا…',
       send: 'إرسال',
       clear: 'امسح الشات',
@@ -78,7 +78,7 @@
       chips: ['أكل إيه بعد التمرين؟', 'عايز أزوّد وزني', 'بدائل للفراخ', 'البروتين بتاعي قليل', 'أنا جعان بالليل']
     };
     if (sexOf() === 'f') {
-      ar.intro = 'أهلاً 👋 أنا دكتورك الغذائي في بمب، مساعد بالذكاء الاصطناعي شايف بياناتك وهدفك. اسأليني عن أكلك أو وجباتك أو أي حاجة محتارة فيها في التغذية.';
+      ar.intro = 'أهلاً 👋 أنا دكتورك الغذائي في بمب، مساعدة تغذية بالذكاء الاصطناعي. بجاوب من اللي بتكتبيه ليا، ولو عايزة تحسبي وجبة من صورة فيه زر «صوّر أكلتك». اسأليني عن أكلك أو أي حاجة محتارة فيها في التغذية.';
       ar.ph = 'اكتبي سؤالك هنا…';
       ar.clear = 'امسحي الشات';
       ar.note = 'إجابات عامة عن التغذية، مش تشخيص ولا بديل لدكتور. لو عندك أعراض شديدة أو مرض مزمن، روحي لدكتور فورًا.';
@@ -94,7 +94,7 @@
       ar.chips = ['أكل إيه بعد التمرين؟', 'عايزة أزوّد وزني', 'بدائل للفراخ', 'البروتين بتاعي قليل', 'أنا جعانة بالليل'];
     }
     var en = {
-      intro: 'Hi. I am your nutrition doctor in Pump, an AI assistant that can see your data and your goal. Ask me about your food, your meals, or anything you are unsure about.',
+      intro: 'Hi. I am your nutrition doctor in Pump, an AI nutrition assistant. I answer from what you type, and to count a meal from a photo use the "Photo of your meal" button. Ask me about your food or anything you are unsure about.',
       ph: 'Type your question…',
       send: 'Send',
       clear: 'Clear chat',
