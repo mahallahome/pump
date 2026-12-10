@@ -243,6 +243,12 @@
     try { threadId = localStorage.getItem(KEY_THREAD + '_' + UID) || ''; } catch (e) {}
     mount();
     if (t && cfg()) syncProfile(t);
+    // the member may log a new weight or change the goal while the app is open:
+    // re-send the snapshot when it actually changed (syncProfile compares a stamp)
+    setInterval(function () {
+      if (!cfg()) return;
+      Promise.resolve(tok()).then(function (v) { if (v) syncProfile(v); });
+    }, 90000);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
