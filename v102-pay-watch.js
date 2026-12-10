@@ -167,8 +167,8 @@
       st = model(j);
       if (!st) {
         hidePlans(false);
-        var gone = document.getElementById('pwCard');
-        if (gone) gone.parentNode.removeChild(gone);
+        var gone = document.querySelectorAll('#pwCard');
+        for (var gi = 0; gi < gone.length; gi++) gone[gi].parentNode.removeChild(gone[gi]);
         return;
       }
       var ready = (st.cancel ? probeCancel(c, t) : Promise.resolve(false));
