@@ -102,6 +102,28 @@ async function handle(req, env) {
     const out = await pr.text();
     return new Response(out, { status: pr.status, headers: { ...cors(env, req), 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
   }
+  if (url.pathname === '/v1/coach') {
+    /* gym assistant proxy. Defense in depth for the data boundary: the body is REBUILT here from
+       the typed question and the last 4 chat turns only. Whatever else a client sends (profile,
+       plan, weight, ids...) is dropped before it reaches Supabase, and so before any model provider. */
+    const ip = req.headers.get('CF-Connecting-IP') || 'unknown';
+    const auth = req.headers.get('authorization') || '';
+    const who = auth ? await sha(auth) : '';
+    if ((await bump(env, 'ip:' + ip)) > DOCTOR_RL_IP) return json(env, req, { error: 'too many requests' }, 429);
+    if (who && (await bump(env, 't:' + who)) > DOCTOR_RL_HOUR) return json(env, req, { error: 'too many requests' }, 429);
+    let inb; try { inb = JSON.parse((await req.text()).slice(0, 4000)); } catch (e) { return json(env, req, { error: 'bad request' }, 400); }
+    const q = typeof (inb && inb.q) === 'string' ? inb.q.slice(0, 300) : '';
+    if (!q) return json(env, req, { error: 'bad request' }, 400);
+    const hist = (Array.isArray(inb.hist) ? inb.hist.slice(-4) : []).map((m) => ({ role: m && m.role === 'model' ? 'model' : 'user', text: typeof (m && m.text) === 'string' ? m.text.slice(0, 400) : '' }));
+    const r = await fetch(SUPA + '/functions/v1/coach', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', apikey: DOCTOR_KEY, authorization: auth },
+      body: JSON.stringify({ q, hist }),
+    });
+    const out = await r.text();
+    const h = { ...cors(env, req), 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Doc-Remaining': r.headers.get('x-doc-remaining') || '', 'X-Doc-Safe': r.headers.get('x-doc-safe') || '' };
+    return new Response(out, { status: r.status, headers: h });
+  }
   if (url.pathname === '/v1/doctor') {
     /* server-to-server proxy: the app talks to us, we talk to the doctor function.
        No CORS in the middle, the user's own token is forwarded so its quota still applies. */
