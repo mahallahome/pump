@@ -11,9 +11,9 @@ deployments → Connect to Git → `mahallahome/pump`.
 - Framework preset: **None**
 - Build command: *(empty)*
 - Build output directory: `/`
-- Production branch: `main`
+- Production branch: `release/prod`
 
-From then on every push to `main` publishes, and every other branch gets its own preview
+From then on every push to `release/prod` publishes, and every other branch gets its own preview
 at `https://<branch>.pump-app.pages.dev`.
 
 ## 2. GitHub Actions (`.github/workflows/deploy.yml`, already in the repo)
@@ -29,7 +29,7 @@ The workflow checks out the commit, runs `node --check` on every script at the r
 copies the site into `dist/` (everything except `supabase/`, `push-server/`, `docs/`,
 `.github/`), and runs `wrangler pages deploy dist --project-name=pump-app`.
 
-- Push to `main` → production deploy.
+- Push to `release/prod` → production deploy.
 - Push to any other branch → preview deploy at `https://<branch>.pump-app.pages.dev`.
 
 ## Rolling back
