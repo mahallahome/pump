@@ -20,14 +20,18 @@
 </script>
 <script>
 /* Moved: the app now lives at https://pump-app.pages.dev
-   On the old GitHub Pages address this sends you there, carrying this browser's saved
-   data across once (a different address means different storage). On the new address
-   it does nothing. */
+   Old links still exist in shares, bookmarks and messages: mahallahome.github.io/gymawy,
+   mahallahome.github.io/pump and gymawy.github.io. On those hosts this sends the browser
+   to the matching page on the new origin, carrying this browser's saved data across once
+   (a different address means different storage). On the new origin it does nothing. */
 (function(){
   try {
-    if (location.hostname !== 'mahallahome.github.io') return;
+    var HOSTS = /^(?:www\.)?(?:mahallahome|gymawy)\.github\.io$/i;
+    if (!HOSTS.test(location.hostname)) return;
     var T = 'https://pump-app.pages.dev';
-    var path = location.pathname.replace(/^\/pump\/?/, '/');
+    /* /gymawy/... and /pump/... are the old app roots; everything after them is the real path */
+    var path = location.pathname.replace(/^\/(?:gymawy|pump)(?=\/|$)/i, '') || '/';
+    if (path.charAt(0) !== '/') path = '/' + path;
     var q = location.search || ''; q = q ? q + '&moved=1' : '?moved=1';
     var hash = location.hash || '';
     if (!hash) {

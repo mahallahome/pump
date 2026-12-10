@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pump</title>
+<script>
+/* A link that points at a path this site does not have. Old app links look like
+   /gymawy/... or /pump/... on the previous address; if one reaches this origin it is
+   sent to the same path under the real root instead of dying here. Anything else gets
+   a plain way back to the app. */
+(function(){
+  try {
+    var p = location.pathname || '/';
+    var m = /^\/(?:gymawy|pump)(\/.*)?$/i.exec(p);
+    if (m) { location.replace((m[1] || '/') + (location.search || '') + (location.hash || '')); return; }
+    if (/^\/(?:index\.html)?$/i.test(p)) { location.replace('/' + (location.search || '') + (location.hash || '')); return; }
+    document.documentElement.setAttribute('data-miss', '1');
+  } catch (e) {}
+})();
+</script>
+<style>
+:root{color-scheme:dark}
+html,body{margin:0;height:100%}
+body{background:#0b120e;color:#f4f2e8;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;display:flex;align-items:center;justify-content:center;padding:24px}
+.card{max-width:380px;width:100%;text-align:center;border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:28px 22px;background:#111a15}
+h1{margin:0 0 8px;font-size:22px;letter-spacing:.2px}
+p{margin:0 0 20px;color:#97a39c;font-size:14px;line-height:1.8}
+a{display:inline-block;padding:14px 22px;border-radius:14px;font-weight:800;font-size:15px;text-decoration:none;color:#150f05;background:linear-gradient(180deg,#ffeeb0,#ecc96b 44%,#c99f45)}
+</style>
+</head><body>
+<div class="card">
+  <h1>مفيش صفحة بالعنوان ده</h1>
+  <p>الرابط قديم أو مكتوب غلط. التطبيق كله على الصفحة الرئيسية.</p>
+  <a href="/">افتح Pump</a>
+  <p style="margin:18px 0 0;font-size:12.5px" dir="ltr">This page does not exist. Open the app instead.</p>
+</div>
+</body></html>
