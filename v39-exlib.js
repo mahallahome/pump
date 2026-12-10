@@ -48,6 +48,16 @@
       'قاعد وجسمك مائل لورا ورجليك مرفوعة. لف الدامبل يمين وشمال بهدوء وتحكم.']
   ];
 
+  // Fix: the lateral-raise pose was stored with only the first 3 of its 7 angles
+  // ([8,0,0] / [85,0,0]), so P() read undefined angles, sin/cos returned NaN and the
+  // figure + start/end chart drew nothing (console filled with "Expected number, NaN").
+  // Complete it like the other standing dumbbell poses: [torso, upperArm, forearm,
+  // thigh, shin, support, grip] — arms down at 8 deg, raised to shoulder level at 85.
+  if (window.ZP['lat']) {
+    window.ZP['lat'].A = [0, 8, 0, 180, 180, 0, 'h'];
+    window.ZP['lat'].B = [0, 85, 0, 180, 180, 0, 'h'];
+  }
+
   var G = ['الكل', 'صدر', 'ضهر', 'أرجل', 'أكتاف', 'باي', 'تراي', 'بطن'];
   // filter group for the site's original 9 entries (kept aligned with EX order)
   var OLDG = ['صدر', 'صدر', 'أرجل', 'ضهر', 'أرجل', 'ضهر', 'أكتاف', 'باي', 'تراي'];
