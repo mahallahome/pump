@@ -1,0 +1,53 @@
+# Pump is plain HTML, CSS and scripts with no bundler, so a commit is the artefact.
+# Pushing to the production branch publishes to https://pump-app.pages.dev; any other
+# branch publishes a preview at https://<branch>.pump-app.pages.dev, which is the shape
+# the recovery function and its CORS allow-list already expect.
+#
+# The site is uploaded from dist/, which is the repo minus the things that are not part
+# of the app (the Supabase functions and migrations, the push worker, the docs and this
+# workflow). Nothing is compiled or rewritten on the way.
+name: Deploy
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  deployments: write
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pages:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the commit
+        uses: actions/checkout@v4
+
+      - name: Check the scripts parse
+        run: |
+          for f in *.js; do node --check "$f" || exit 1; done
+
+      - name: Collect the site
+        run: |
+          mkdir -p dist
+          rsync -a --delete \
+            --exclude '.git' --exclude '.github' \
+            --exclude 'supabase' --exclude 'push-server' --exclude 'docs' \
+            --exclude 'dist' \
+            ./ dist/
+
+      - name: Publish to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: >-
+            pages deploy dist --project-name=pump-app
+            --branch=${{ github.ref_name }}
+            --commit-dirty=true
