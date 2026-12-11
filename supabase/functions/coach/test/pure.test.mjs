@@ -90,19 +90,32 @@ ok('garbage backup is null, not a crash', () => {
 });
 
 console.log('system prompt');
-ok('profile block is there and tells the model not to re-ask', () => {
-  const s = buildSystem({ sex: 'm', age: 24, height_cm: 178, weight_kg: 82, goal: 'cut', days: 4, targets: { cal: 2300, pro: 150 } }, null, null);
+const FULL = { sex: 'm', age: 24, height_cm: 178, weight_kg: 82, goal: 'cut', days: 4, targets: { cal: 2300, pro: 150 } };
+ok('free tier: persona only, no stored member data', () => {
+  const s = buildSystem(FULL, 'الهدف تنشيف ووزنه 82', { 'إصابة': 'كتف يمنين' });
+  assert.match(s, /عامية مصرية/);
+  assert.match(s, /مفيش عندك أي بيانات محفوظة/);
+  for (const leak of ['178', '2300', 'كتف يمنين', 'الهدف تنشيف ووزنه']) {
+    assert.equal(s.includes(leak), false, 'leaked: ' + leak);
+  }
+});
+ok('free tier: the prompt is identical for every member', () => {
+  const a = buildSystem(FULL, 'ملخص خاص', { 'إصابة': 'كتف' });
+  const b = buildSystem({ sex: 'f', age: 41, weight_kg: 63, injuries: 'ركبة' }, 'ملخص تاني', { 'أكل': 'عدس' });
+  assert.equal(a, b, 'nothing about the member may change the free-tier prompt');
+});
+ok('paid tier: profile block is there and says do not re-ask', () => {
+  const s = buildSystem(FULL, null, null, { freeTier: false });
   assert.match(s, /بيانات العضو/);
   assert.match(s, /178/);
   assert.match(s, /2300/);
   assert.match(s, /من غير ما تسأل/);
-  assert.match(s, /عامية مصرية/);
 });
-ok('no profile says so plainly', () => {
-  assert.match(buildSystem(null, null, null), /مش متسجلة/);
+ok('paid tier: no profile says so plainly', () => {
+  assert.match(buildSystem(null, null, null, { freeTier: false }), /مش متسجلة/);
 });
-ok('summary and facts are included', () => {
-  const s = buildSystem(null, 'الهدف تنشيف', { 'إصابة': 'كتف يمنين' });
+ok('paid tier: summary and facts are included', () => {
+  const s = buildSystem(null, 'الهدف تنشيف', { 'إصابة': 'كتف يمنين' }, { freeTier: false });
   assert.match(s, /الهدف تنشيف/);
   assert.match(s, /كتف يمنين/);
 });

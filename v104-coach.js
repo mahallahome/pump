@@ -25,8 +25,8 @@
       'Hi 👋 Ask me about training or food, and I will take it step by step.'),
     ph: T('اكتب سؤالك…', 'Type your question…'),
     send: T('ابعت', 'Send'),
-    note: T('مدرب بمب بيرد بذكاء اصطناعي على تمرينك وأكلك، ومش بديل لدكتور. لو عندك أعراض خطرة كلم دكتور.',
-      'Pump coach answers with AI about your training and food, and is not a doctor. If you have serious symptoms, see a doctor.'),
+    note: T('المدرب بيشوف اللي بتكتبه في الشات بس، مش بيانات حسابك ولا خطتك. متكتبش اسمك ولا رقمك ولا أي حاجة حساسة. ومش بديل لدكتور: لو عندك أعراض خطرة كلم دكتور.',
+      'The coach sees only what you type here, not your account or your plan. Do not type your name, phone or anything sensitive. Not a doctor: if you have serious symptoms, see a doctor.'),
     login: T('سجّل دخولك الأول عشان المدرب يشتغل.', 'Please log in first so the coach can work.'),
     locked: T('المدرب متاح في التجربة المجانية ومع PRO. فعّل PRO من تاب المزيد.', 'The coach is available in the free trial and with PRO. Activate PRO from the More tab.'),
     busy: T('المدرب مشغول دلوقتي، جرّب تاني بعد شوية.', 'The coach is busy right now. Try again shortly.'),
@@ -49,70 +49,12 @@
 
   var KEY_LOG = 'pump_coach_log';
   var KEY_THREAD = 'pump_coach_thread';
-  var KEY_SYNC = 'pump_coach_sync';
   var UID = '';
   var threadId = '';
   var busy = false;
 
   function loadLog() { try { return JSON.parse(localStorage.getItem(KEY_LOG + '_' + UID) || '[]') || []; } catch (e) { return []; } }
   function saveLog(a) { try { localStorage.setItem(KEY_LOG + '_' + UID, JSON.stringify(a.slice(-40))); } catch (e) {} }
-
-  /* ---------- profile: read the plan the app already has on the phone, send once ---------- */
-  function plan() { try { return JSON.parse(localStorage.getItem('gymawi') || 'null'); } catch (e) { return null; } }
-  function val(id) { var el = $(id); return el ? el.value : ''; }
-  /* the weight log is its own key (gymawi_w), not part of the plan blob */
-  function weightLog() {
-    var raw = null;
-    try { raw = JSON.parse(localStorage.getItem('gymawi_w') || 'null'); } catch (e) { return []; }
-    var out = [];
-    (function walk(v, d) {
-      if (!v || d > 4) return;
-      if (Object.prototype.toString.call(v) === '[object Array]') {
-        if (v.length >= 2 && typeof v[1] !== 'object' && isFinite(Number(v[1]))) { out.push([String(v[0] || '').slice(0, 10), Number(v[1])]); return; }
-        for (var i = 0; i < v.length; i++) walk(v[i], d + 1);
-        return;
-      }
-      if (typeof v === 'object') {
-        var w = (v.w !== undefined ? v.w : (v.kg !== undefined ? v.kg : v.weight));
-        if (w !== undefined && isFinite(Number(w))) out.push([String(v.d || v.date || v.day || '').slice(0, 10), Number(w)]);
-        else for (var k in v) if (Object.prototype.hasOwnProperty.call(v, k)) walk(v[k], d + 1);
-      }
-    })(raw, 0);
-    return out.slice(-10);
-  }
-
-  function readProfile() {
-    var g = plan() || {};
-    var W = weightLog();
-    var lastW = W.length ? W[W.length - 1][1] : null;
-    var p = {
-      sex: g.sex || val('sex') || null,
-      age: g.age || val('age') || null,
-      height_cm: g.h || g.ht || val('h') || null,
-      weight_kg: lastW || g.w || g.wt || val('w') || null,
-      goal: g.goal || val('goal') || null,
-      activity: g.act || val('act') || null,
-      days: g.days || null,
-      injuries: g.inj || null,
-      targets: g.T || null,
-      weights: W
-    };
-    var any = p.sex || p.age || p.height_cm || p.weight_kg || p.goal;
-    return any ? p : null;
-  }
-  function syncProfile(t) {
-    var p = readProfile();
-    if (!p) return;
-    var stamp = JSON.stringify(p);
-    try { if (localStorage.getItem(KEY_SYNC + '_' + UID) === stamp) return; } catch (e) {}
-    fetch(cfg().url + '/functions/v1/coach', {
-      method: 'POST',
-      headers: { apikey: cfg().anon || '', Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ profile: p })
-    }).then(function (r) {
-      if (r.ok) { try { localStorage.setItem(KEY_SYNC + '_' + UID, stamp); } catch (e) {} }
-    }).catch(function () {});
-  }
 
   /* ---------- ui ---------- */
   var logEl = null, inEl = null, typingEl = null;
@@ -263,13 +205,6 @@
   function afterAuth(t) {
     try { threadId = localStorage.getItem(KEY_THREAD + '_' + UID) || ''; } catch (e) {}
     mount();
-    if (t && cfg()) syncProfile(t);
-    // the member may log a new weight or change the goal while the app is open:
-    // re-send the snapshot when it actually changed (syncProfile compares a stamp)
-    setInterval(function () {
-      if (!cfg()) return;
-      Promise.resolve(tok()).then(function (v) { if (v) syncProfile(v); });
-    }, 90000);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

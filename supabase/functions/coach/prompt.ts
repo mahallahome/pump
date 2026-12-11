@@ -62,13 +62,39 @@ export const BASE_SYS = `انت "مدرب بمب" — مدرب جيم وتغذي
 
 التنسيق: نقاط قصيرة، أرقام واضحة، إيموجي واحد كتير كفاية. مفيش Markdown معقد.`;
 
-export function buildSystem(profile: Profile | null, summary: string | null, facts: Record<string, string> | null): string {
-  const parts = [BASE_SYS, profileBlock(profile)];
-  const f = facts && Object.keys(facts).length
-    ? Object.entries(facts).map(([k, v]) => `- ${k}: ${v}`).join('\n')
-    : '';
-  if (f) parts.push('حاجات مهمة قالها العضو قبل كده (افتكرها):\n' + f);
-  if (summary) parts.push('ملخص المحادثات اللي فاتت مع العضو:\n' + summary);
+export type PromptOpts = {
+  /** true = Gemini free tier: nothing about the member is sent, only what they type */
+  freeTier?: boolean;
+};
+
+export function buildSystem(
+  profile: Profile | null,
+  summary: string | null,
+  facts: Record<string, string> | null,
+  opts: PromptOpts = {},
+): string {
+  const freeTier = opts.freeTier !== false; // safe default
+  const parts = [BASE_SYS];
+
+  if (freeTier) {
+    // Google's free tier may use what we send to improve their products, so the stored
+    // profile, the saved facts and the old-chat summary stay on our server. The model
+    // sees the member's own words in this conversation and nothing else.
+    parts.push(
+      'مفيش عندك أي بيانات محفوظة عن العضو: لا وزن ولا طول ولا سن ولا نوع ولا إصابات ولا خطة. ' +
+      'اللي هو كاتبه في المحادثة بس هو اللي تعرفه، ولو محتاج رقم اسأله في الكلام عادي. ' +
+      'متطلبش منه اسمه ولا تليفونه ولا ايميله ولا أي بيانات حساب. ' +
+      'ومتكتبش تاج [حفظ: ...] في آخر الرد خالص.',
+    );
+  } else {
+    parts.push(profileBlock(profile));
+    const f = facts && Object.keys(facts).length
+      ? Object.entries(facts).map(([k, v]) => `- ${k}: ${v}`).join('\n')
+      : '';
+    if (f) parts.push('حاجات مهمة قالها العضو قبل كده (افتكرها):\n' + f);
+    if (summary) parts.push('ملخص المحادثات اللي فاتت مع العضو:\n' + summary);
+  }
+
   parts.push('اكتب بالحروف العربية فقط: استخدم ي وك العربيتين، ومتستخدمش الحرف الفارسي ی أو ک.');
   return parts.join('\n\n');
 }

@@ -28,6 +28,10 @@ const TRIAL_DAILY = Number(Deno.env.get('COACH_TRIAL_DAILY') || 10);
 const HOURLY = Number(Deno.env.get('COACH_HOURLY') || 20);
 const GLOBAL_DAILY = Number(Deno.env.get('COACH_GLOBAL_DAILY') || 800);
 const SUMMARY_MODEL = Deno.env.get('COACH_SUMMARY_MODEL') || MODEL;
+// Free tier only: Google may use what we send to improve their products, so no stored
+// personal data (profile, facts, old-chat summary) is sent to the model. Set
+// COACH_SEND_PROFILE=1 only on a paid tier with a data-processing agreement.
+const SEND_PROFILE = Deno.env.get('COACH_SEND_PROFILE') === '1';
 
 const MAX_Q = 800;
 const KEEP_TURNS = 12;        // messages kept verbatim per request
@@ -190,17 +194,11 @@ Deno.serve(async (req) => {
   } catch { /* treated as not pro */ }
   if (!isPro) return json(req, 402, { error: 'pro' }, { 'X-Coach-Remaining': '0' });
 
-  /* ---------- profile ---------- */
+  /* ---------- profile (paid tier only; off on the free tier) ---------- */
   let profile: Profile | null = null;
-  const { data: row } = await admin
-    .from('member_profile')
-    .select('sex,age,height_cm,weight_kg,goal,activity,level,days,injuries,targets,weights')
-    .eq('user_id', uid)
-    .maybeSingle();
-  if (row) profile = row as Profile;
 
-  // first open: accept one profile snapshot from the app, clamp it, store it, then never trust the phone again
   if (wantsSync) {
+    if (!SEND_PROFILE) return json(req, 200, { ok: true, stored: false });
     const clean1 = sanitizeProfile(payload.profile);
     if (!clean1) return json(req, 400, { error: 'profile' });
     // the member's own device is where the plan and the weight live, so a snapshot
@@ -213,9 +211,17 @@ Deno.serve(async (req) => {
     return json(req, 200, { ok: true, saved: true });
   }
 
-  if (!profile) {
-    const { data: bk } = await admin.from('pump_backups').select('data').eq('user_id', uid).maybeSingle();
-    if (bk?.data) profile = profileFromBackup(bk.data);
+  if (SEND_PROFILE) {
+    const { data: row } = await admin
+      .from('member_profile')
+      .select('sex,age,height_cm,weight_kg,goal,activity,level,days,injuries,targets,weights')
+      .eq('user_id', uid)
+      .maybeSingle();
+    if (row) profile = row as Profile;
+    if (!profile) {
+      const { data: bk } = await admin.from('pump_backups').select('data').eq('user_id', uid).maybeSingle();
+      if (bk?.data) profile = profileFromBackup(bk.data);
+    }
   }
 
   /* ---------- danger screen: no model call, no quota ---------- */
@@ -292,7 +298,12 @@ Deno.serve(async (req) => {
   }
   contents.push({ role: 'user', parts: [{ text: q }] });
 
-  const sys = buildSystem(profile, thread.summary || null, (thread.facts || null) as Record<string, string> | null);
+  const sys = buildSystem(
+    profile,
+    SEND_PROFILE ? (thread.summary || null) : null,
+    SEND_PROFILE ? ((thread.facts || null) as Record<string, string> | null) : null,
+    { freeTier: !SEND_PROFILE },
+  );
 
   /* ---------- stream ---------- */
   const out = new TransformStream<Uint8Array, Uint8Array>();
@@ -324,7 +335,7 @@ Deno.serve(async (req) => {
       r = await geminiStream(GKEY, FALLBACK_MODEL, sys, contents, async (t) => { await emit(hb.push(t)); });
     }
     await emit(hb.end());
-    for (const tag of hb.facts) remember(tag);
+    if (SEND_PROFILE) for (const tag of hb.facts) remember(tag);
 
     if (!r.ok) {
       // no answer: give the message back and tell the app the coach is busy

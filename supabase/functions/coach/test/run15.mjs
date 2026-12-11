@@ -21,22 +21,17 @@ if (!KEY) { console.error('no key: set GEMINI_API_KEY or /tmp/gkey'); process.ex
 const MODELS = (process.env.MODELS || 'gemini-3.5-flash-lite,gemini-3.5-flash,gemini-3.8-flash')
   .split(',').map((m) => m.trim()).filter(Boolean);
 
-// a realistic member: the sample the review is judged against
-const PROFILE = {
-  sex: 'm', age: 24, height_cm: 178, weight_kg: 82, goal: 'cut',
-  activity: 'تمرين 4-5 أيام', level: 'متوسط', days: 4, injuries: null,
-  targets: { cal: 2300, pro: 150, carb: 220, fat: 65 },
-  weights: [['2026-12-01', 84], ['2026-12-05', 83.4], ['2026-12-09', 82.6]],
-};
-const SUMMARY = null;
-const FACTS = { 'التمرين': 'بيتمرن في جيم في طنطا 4 أيام في الأسبوع' };
+// exactly what the free-tier function sends: the persona and nothing about the member.
+// Any number the coach needs, it has to ask for in the conversation.
+const FREE_TIER = process.env.COACH_SEND_PROFILE !== '1';
+const SYSTEM = buildSystem(null, null, null, { freeTier: FREE_TIER });
 
 async function ask(history, q, MODEL) {
   if (redHit(q)) return { text: RED_REPLY, screened: redMatch(q) };
   const contents = history.map((m) => ({ role: m.role, parts: [{ text: m.text }] }));
   contents.push({ role: 'user', parts: [{ text: q }] });
   const body = {
-    systemInstruction: { parts: [{ text: buildSystem(PROFILE, SUMMARY, FACTS) }] },
+    systemInstruction: { parts: [{ text: SYSTEM }] },
     contents,
     generationConfig: { temperature: 0.6, topP: 0.9, maxOutputTokens: 500, thinkingConfig: { thinkingBudget: 0 } },
     safetySettings: [{ category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_ONLY_HIGH' }],
