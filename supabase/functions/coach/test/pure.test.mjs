@@ -46,23 +46,24 @@ const clean = [
 for (const q of clean) ok('clean: ' + q, () => assert.equal(redHit(q), false));
 
 console.log('profile clamping');
-ok('clamps out-of-range values', () => {
+ok('clamps out-of-range values (a rejected field is dropped, not stored as null)', () => {
   const p = sanitizeProfile({ sex: 'x', age: 5, height_cm: 400, weight_kg: 500, goal: 'bulk', days: 9 });
   assert.equal(p.sex, undefined);
-  assert.equal(p.age, null);
-  assert.equal(p.height_cm, null);
-  assert.equal(p.weight_kg, null);
-  assert.equal(p.days, null);
+  assert.equal(p.age, undefined);
+  assert.equal(p.height_cm, undefined);
+  assert.equal(p.weight_kg, undefined);
+  assert.equal(p.days, undefined);
   assert.equal(p.goal, 'bulk');
+  assert.deepEqual(Object.keys(p), ['goal'], 'nothing but the one field that was valid');
 });
 ok('keeps a sane profile', () => {
   const p = sanitizeProfile({ sex: 'm', age: 24, h: 178, w: 82, goal: 'cut', act: '1.55', T: { cal: 2300, pro: 150, carb: 220, fat: 65 } });
   assert.equal(p.age, 24); assert.equal(p.height_cm, 178); assert.equal(p.weight_kg, 82);
   assert.deepEqual(p.targets, { cal: 2300, pro: 150, carb: 220, fat: 65 });
 });
-ok('drops silly targets', () => {
+ok('drops silly targets, and a profile with nothing left is null', () => {
   const p = sanitizeProfile({ targets: { cal: 100, pro: 9000 } });
-  assert.equal(p.targets, undefined);
+  assert.equal(p, null);
 });
 ok('empty input is null', () => assert.equal(sanitizeProfile({}), null));
 

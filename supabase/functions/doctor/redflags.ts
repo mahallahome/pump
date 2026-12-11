@@ -31,7 +31,10 @@ export const RED_REPLY = 'السؤال ده محتاج دكتور مختص يش�
 export const RED_REPLY_F = 'السؤال ده محتاج دكتور مختص يشوف حالتك، وأنا مساعدة تغذية بس. لو في أعراض شديدة أو مستمرة روحي أقرب مستشفى أو اتكلمي مع الإسعاف.';
 
 const AR = '\u0600-\u06FF';
-const SAFE = /حمل\s*(ال)?[أا]ثقال|حمل\s*ثقيل|أحمال|احمال/g;
+/* the same exceptions the coach uses: food and gym phrases that contain a danger
+   word. Needed more since the letters are normalised below, which made كبدة look
+   like كبد + ه. */
+const SAFE = /حمل\s*(ال)?[أا]ثقال|حمل\s*ثقيل|أحمال|احمال|حمل\s*(الدمبل|البار|الحديد)|كبد\s*(ال)?(فراخ|دجاج|بقر|غنم|جاموس|مشوي|مسلوق|بالفرن)|كبدة|كبده|كلاوي|كلى\s*(مشوي|مشوية|بالفرن|محشي)|فيها\s*كلى|صدر\s*(فراخ|دجاج)|صدور|تمرين\s*الصدر|الضغط\s*(في\s*الشغل|النفسي)|سكر\s*(أبيض|بني|في\s*الشاي|زيادة)/g;
 
 /** drop diacritics and unify alef/ya/ta-marbuta, so "ألم" and "الم" and "صدري"/"صدرى"
     are one word. Applied to the question and to the keywords alike. */

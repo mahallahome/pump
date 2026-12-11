@@ -20,13 +20,27 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '../../../..');
 
 let pass = 0;
+let fail = 0;
 const ok = (name, fn) => {
-  try { fn(); pass++; } catch (e) { console.error('FAIL', name, '\n ', e.message); process.exitCode = 1; }
+  try { fn(); pass++; } catch (e) { fail++; console.error('FAIL', name, '\n ', e.message); process.exitCode = 1; }
 };
 
 /* ---------- the lists must be one list ---------- */
 ok('coach and doctor English lists are identical', () => {
   assert.deepEqual(COACH_EN, DOCTOR_EN);
+});
+ok('the phone SAFE exceptions match the server ones', () => {
+  const grab = (path) => {
+    const src = readFileSync(path, 'utf8');
+    const m = src.match(/(?:const|var) SAFE =\s*\/(.+?)\/g;/s);
+    assert.ok(m, 'no SAFE in ' + path);
+    return m[1];
+  };
+  const coachSafe = grab(join(root, 'supabase/functions/coach/redflags.ts'));
+  const doctorSafe = grab(join(root, 'supabase/functions/doctor/redflags.ts'));
+  const phoneSafe = grab(join(root, 'v54-doctor.js'));
+  assert.equal(coachSafe.trim(), doctorSafe.trim());
+  assert.equal(coachSafe.trim(), phoneSafe.trim());
 });
 ok('the phone copy matches the server list', () => {
   const js = readFileSync(join(root, 'v54-doctor.js'), 'utf8');
@@ -74,7 +88,17 @@ for (const q of NORMAL) {
 
 /* ---------- Arabic must not regress ---------- */
 const AR_DANGER = ['ألم في صدري بيمتد لدراعي الشمال وبيضيق نفسي', 'دوخة وهأغمى', 'حامل في الشهر التاني'];
-const AR_NORMAL = ['عايز أزود وزني', 'كبدة فراخ فيها حديد؟', 'حمل الأثقال كام مرة في الأسبوع؟', 'تمرين الصدر بكام مجموعة؟'];
+const AR_NORMAL = [
+  'عايز أزود وزني',
+  'كبدة فراخ فيها حديد؟',
+  'حمل الأثقال كام مرة في الأسبوع؟',
+  'تمرين الصدر بكام مجموعة؟',
+  'الكلاوي فيها بروتين قد إيه؟',
+  'صدر فراخ ولا لحمة أحسن للبروتين؟',
+  'الضغط في الشغل بيمنعني أتمرن، أعمل إيه؟',
+  'سكر أبيض في الشاي بيفرق؟',
+  'كبد الفراخ مسموح في الدايت؟',
+];
 for (const q of AR_DANGER) {
   ok('coach Arabic still refers: ' + q, () => {
     assert.equal(coach.redLang(q), 'ar');
@@ -124,4 +148,4 @@ for (const q of NORMAL) {
 console.log('\n=== replies ===');
 console.log('EN:', coach.RED_REPLY_EN);
 console.log('AR:', coach.RED_REPLY);
-console.log('\n' + pass + ' checks passed');
+console.log('\n' + pass + ' checks passed, ' + fail + ' failed');
