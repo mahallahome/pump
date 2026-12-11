@@ -99,7 +99,9 @@ node --experimental-strip-types supabase/functions/coach/test/redflags-en.test.m
 
 ## النشر (لما يتوافق) — بالترتيب
 
-محتاج Supabase CLI + صلاحية على مشروع `gipkthnbydelqnfwpjao`.
+الفرع جاهز للنشر: build 77 في `version.json` و`sw.js` و`index.html`، والفنكشنين متعدلين. مفيش حاجة اتنشرت.
+
+محتاج Supabase CLI + صلاحية على مشروع `gipkthnbydelqnfwpjao`، وWrangler لحساب Cloudflare.
 
 ```bash
 # 1) ربط المشروع (مرة واحدة)
@@ -110,37 +112,35 @@ npx supabase link --project-ref gipkthnbydelqnfwpjao
 #    coach_consume, coach_refund, coach_usage_prune)
 npx supabase db push                                # أو نفّذ supabase/migrations/20261211_coach_chat.sql
 
-# 3) المتغيرات — كلها اختيارية ما عدا المفتاح اللي موجود أصلاً
-npx supabase secrets set COACH_MODEL=gemini-3.5-flash-lite
-npx supabase secrets set COACH_FALLBACK_MODEL=gemini-2.5-flash-lite
+# 3) المتغيرات — كلها اختيارية ما عدا GEMINI_API_KEY اللي موجود أصلاً
+npx supabase secrets set COACH_MODEL=gemini-3.5-flash-lite COACH_FALLBACK_MODEL=gemini-2.5-flash-lite
 npx supabase secrets set COACH_PRO_DAILY=60 COACH_TRIAL_DAILY=10 COACH_HOURLY=20 COACH_GLOBAL_DAILY=800
+npx supabase secrets set COACH_SEND_PROFILE=0        # 0 = مفيش بيانات عضو بتطلع للموديل
 
-# 4) الفنكشن
+# 4) الفنكشنين. الدكتور لازم يتنشر كمان: فلتر الإنجليزي + قاعدة "رد بلغة السؤال" في برومبته
 npx supabase functions deploy coach
+npx supabase functions deploy doctor
 
-# 5) تأكد إن الدكتور لسه شغال (المفتاح مشترك)
-curl -sS -D- -X POST "https://gipkthnbydelqnfwpjao.supabase.co/functions/v1/doctor" \
-  -H "Authorization: Bearer <USER_JWT>" -H "apikey: <ANON_KEY>" \
-  -H "Content-Type: application/json" -d '{"q":"أكل إيه بعد التمرين؟"}'
+# 5) الصفحات (build 77 — فيه v54-doctor.js?v=77 و v104-coach.js?v=77)
+WRANGLER="npx wrangler" ./deploy-pages.sh release/prod
 ```
 
-بعد كده: افتح التطبيق من نسخة بريفيو (مش production)، سجّل دخول، افتح تاب "مدربي"، وابعت رسالة.
-أول فتح بيبعت لقطة البروفايل مرة واحدة، والفنكشن بيقصّها ويخزنها في `member_profile`؛ بعد كده كل رسالة بتقرا من الداتابيز.
+بعد النشر:
+- تاب "مدربي": رسالة عربي → رد ستريمنج. رسالة إنجليزي → رد إنجليزي.
+- الدكتور في الوضع الإنجليزي: سؤال خطر إنجليزي → إحالة إنجليزي، مش "I'm not sure I understood".
+- `curl -X POST .../functions/v1/coach` من غير توكن لازم يرجع 401 `{"error":"auth"}`. لو رجع 404 يبقى الفنكشن مش منشور.
 
-**التراجع (rollback):** الواجهة القديمة لسه في الباندل ومخفية بس، فحذف سطر `<script src="v104-coach.js">` من index.html بيرجع الشات القديم فورًا. الفنكشن نفسه مش موصول بحاجة تانية.
-
-## الفلتر
-
-`redflags.ts` فيه قائمة `pump-redflags-v2` حرفيًا (122 كلمة) + 12 كلمة إنجليزي.
-المطابقة بتحصل على نص مطبَّع: التشكيل والتطويل والتشكيل القرآني بيتشالوا، والألف/الياء/التاء المربوطة بيتوحدوا، وكلمات القايمة نفسها بتتطبع بنفس الطريقة. الاستثناءات (كبدة، صدر فراخ، حمل الأثقال، كلى مشوي…) بتتشال الأول.
-أي تعديل على القايمة لازم يتم في الملف المشترك وينسخ هنا، مش يتكتب هنا مباشرة.
+**التراجع (rollback):** الواجهة القديمة لسه في الباندل ومخفية، فحذف سطر `<script src="v104-coach.js">` من index.html بيرجع الشات القديم. الفنكشن نفسه مش موصول بحاجة تانية، و`supabase functions delete coach` بيشيله.
 
 ## الاختبار
 
-بدون مفتاح (34 فحص، ثانية واحدة):
+بدون مفتاح (ثانية واحدة):
 
 ```bash
+# 38 فحص: البروفايل، البرومبت، فلتر [حفظ: ...]، الفلتر العربي
 node --experimental-strip-types supabase/functions/coach/test/pure.test.mjs
+# 52 فحص: الإنجليزي في المدرب والدكتور والموبايل، وتطابق التلات نسخ من القايمتين
+node --experimental-strip-types supabase/functions/coach/test/redflags-en.test.mjs
 ```
 
 بيغطي: فلتر الخطر (11 سؤال خطر + 10 جمل أكل/جيم)، تحديد قيم البروفايل، قراءة نسخة الـbackup،
@@ -159,7 +159,7 @@ GEMINI_API_KEY=... node --experimental-strip-types supabase/functions/coach/test
 3. **جودة العربي.** `run15` هو الحكم. لو flash-lite ضعيف في العامية المصرية، البديل رفع `COACH_MODEL` لـ`gemini-3.5-flash` مع تنزيل السقوف.
 4. **عدد التوكنز الحقيقي.** التقدير في تقرير التكلفة كان ~3,190 إدخال و250 إخراج للرسالة. `run15` بيطبع `usageMetadata` لكل رد، فأول تشغيل هيجيب الرقم الفعلي.
 5. **شكل `gymawi_w`.** شكل `gymawi` مؤكد من الباندل (`sex, age, w, h, act, goal, n, T, plan`)، لكن سجل الوزن في مفتاح لوحده وشكله الداخلي مش مؤكد. الكود بيقبل `[['2026-12-09', 82.6], ...]` وكمان `[{d, w}]`.
-6. **التشغيل الحقيقي:** `supabase db push` + `supabase functions deploy coach`، وبعدها فتح الشات من نسخة بريفيو والتأكد إن الستريمنج شغال من المتصفح (CORS مسموح لنطاقات `*.pump-app.pages.dev`).
+6. **التشغيل الحقيقي:** `supabase db push` + `functions deploy coach` + `functions deploy doctor` + نشر build 77، وبعدها فتح الشات من نسخة بريفيو والتأكد إن الستريمنج شغال من المتصفح (CORS مسموح لنطاقات `*.pump-app.pages.dev`).
 7. **الفلتر على 61 جملة.** ملف الفلتر بيقول 57/61 بصفر إنذار غلط. اللي اتأكدت منه هنا 21 حالة بس (11 خطر + 10 نظيفة).
 8. **الشات القديم.** `ask()` القديم في v29-1.js لسه موجود في الباندل؛ الواجهة بتخفي عناصره بس. محتاج تأكيد إن مفيش مكان تاني بينادي عليه.
 9. **شروط الفري تير والنص اللي العضو بيكتبه.** اتأكدت إننا مش بنبعت بروفايل ولا ملاحظات، لكن نص العضو نفسه بيروح لجوجل على الفري تير. ده محتاج قراءة قانونية لشروط Gemini API free tier قبل ما الشات يتفتح لناس حقيقية — أو tier مدفوع.

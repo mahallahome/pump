@@ -13,6 +13,7 @@ import { dirname, join } from 'node:path';
 
 import * as coach from '../redflags.ts';
 import * as doctor from '../../doctor/redflags.ts';
+import { RED as SHARED_AR } from '../redflags-ar.ts';
 import { RED_EN_SRC as COACH_EN } from '../redflags-en.ts';
 import { RED_EN_SRC as DOCTOR_EN } from '../../doctor/redflags-en.ts';
 
@@ -36,11 +37,23 @@ ok('the phone SAFE exceptions match the server ones', () => {
     assert.ok(m, 'no SAFE in ' + path);
     return m[1];
   };
-  const coachSafe = grab(join(root, 'supabase/functions/coach/redflags.ts'));
-  const doctorSafe = grab(join(root, 'supabase/functions/doctor/redflags.ts'));
+  const coachSafe = grab(join(root, 'supabase/functions/coach/redflags-ar.ts'));
+  const doctorSafe = grab(join(root, 'supabase/functions/doctor/redflags-ar.ts'));
   const phoneSafe = grab(join(root, 'v54-doctor.js'));
   assert.equal(coachSafe.trim(), doctorSafe.trim());
   assert.equal(coachSafe.trim(), phoneSafe.trim());
+});
+ok('coach and doctor Arabic modules are the same file', () => {
+  const a = readFileSync(join(root, 'supabase/functions/coach/redflags-ar.ts'), 'utf8');
+  const b = readFileSync(join(root, 'supabase/functions/doctor/redflags-ar.ts'), 'utf8');
+  assert.equal(a, b);
+});
+ok('the phone Arabic list is the shared list', () => {
+  const js = readFileSync(join(root, 'v54-doctor.js'), 'utf8');
+  const i = js.indexOf('var RED = [');
+  const arr = js.slice(js.indexOf('[', i), js.indexOf('];', i) + 1);
+  const phone = new Function('return ' + arr)();
+  assert.deepEqual(phone, SHARED_AR);
 });
 ok('the phone copy matches the server list', () => {
   const js = readFileSync(join(root, 'v54-doctor.js'), 'utf8');
@@ -115,6 +128,14 @@ for (const q of AR_NORMAL) {
     assert.equal(doctor.redLang(q), null);
   });
 }
+
+ok('the phone catches the same English danger sentences', () => {
+  const js = readFileSync(join(root, 'v54-doctor.js'), 'utf8');
+  const block = js.slice(js.indexOf('/* RED-EN-START'), js.indexOf('/* RED-EN-END */') + 16);
+  const fn = new Function(block + '; return redHitEn;')();
+  for (const q of DANGER) assert.ok(fn(q), 'missed on the phone: ' + q);
+  for (const q of NORMAL) assert.equal(fn(q), null, 'false positive on the phone: ' + q);
+});
 
 /* ---------- the reply is in the language of the question ---------- */
 ok('the English reply says doctor and hospital', () => {

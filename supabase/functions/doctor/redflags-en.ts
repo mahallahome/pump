@@ -72,7 +72,7 @@ export const SAFE_EN =
 
 /** English referral, used when the flag that fired was an English one */
 export const RED_REPLY_EN =
-  'This needs a doctor to look at it, and I only give training and nutrition advice. ' +
+  'This needs a doctor to look at it. I only give general nutrition and training advice. ' +
   'If the symptoms are severe or getting worse, go to the nearest hospital or call your local emergency number.';
 
 /** lowercase, straighten apostrophes and dashes, collapse spaces */

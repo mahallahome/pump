@@ -29,7 +29,7 @@ const allowed = (env, o) => !!o && origins(env).some((pat) => matchOrigin(pat, o
 function cors(env, req) {
   const o = req.headers.get('Origin');
   const ok = allowed(env, o);
-  return { 'Access-Control-Allow-Origin': ok ? o : (origins(env)[0] || ''), 'Access-Control-Allow-Methods': 'GET,POST,OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Access-Control-Max-Age': '86400', Vary: 'Origin' };
+  return { 'Access-Control-Allow-Origin': ok ? o : (origins(env)[0] || ''), 'Access-Control-Allow-Methods': 'GET,POST,OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type, Authorization, apikey', 'Access-Control-Max-Age': '86400', Vary: 'Origin' };
 }
 const json = (env, req, obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json', ...cors(env, req) } });
 
@@ -125,9 +125,10 @@ async function handle(req, env) {
       headers: { 'content-type': 'application/json', apikey: DOCTOR_KEY, authorization: auth },
       body,
     });
-    const out = await r.text();
-    const h = { ...cors(env, req), 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Doc-Remaining': r.headers.get('x-doc-remaining') || '', 'X-Doc-Safe': r.headers.get('x-doc-safe') || '' };
-    return new Response(out, { status: r.status, headers: h });
+    /* stream the function's body straight through: awaiting r.text() buffers the whole
+       answer and turns the doctor's typing into one lump at the end */
+    const h = { ...cors(env, req), 'Content-Type': r.headers.get('content-type') || 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Doc-Remaining': r.headers.get('x-doc-remaining') || '', 'X-Doc-Safe': r.headers.get('x-doc-safe') || '' };
+    return new Response(r.body, { status: r.status, headers: h });
   }
   if ((await bump(env, 's:' + ipEarly)) > RL_SUBS) return json(env, req, { error: 'too many requests' }, 429);
   let b; try { b = JSON.parse(await req.text().then((t) => t.slice(0, 4000))); } catch (e) { return json(env, req, { error: 'bad json' }, 400); }
