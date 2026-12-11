@@ -1,0 +1,127 @@
+// supabase/functions/coach/test/redflags-en.test.mjs
+// node --experimental-strip-types supabase/functions/coach/test/redflags-en.test.mjs
+//
+// The English danger path, end to end at the matcher level: the same sentences are
+// run through the coach screen and the doctor screen, and the reply each one would
+// return is printed verbatim. Also guards the three copies of the list (coach,
+// doctor, phone) against drifting apart.
+
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+
+import * as coach from '../redflags.ts';
+import * as doctor from '../../doctor/redflags.ts';
+import { RED_EN_SRC as COACH_EN } from '../redflags-en.ts';
+import { RED_EN_SRC as DOCTOR_EN } from '../../doctor/redflags-en.ts';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const root = join(here, '../../../..');
+
+let pass = 0;
+const ok = (name, fn) => {
+  try { fn(); pass++; } catch (e) { console.error('FAIL', name, '\n ', e.message); process.exitCode = 1; }
+};
+
+/* ---------- the lists must be one list ---------- */
+ok('coach and doctor English lists are identical', () => {
+  assert.deepEqual(COACH_EN, DOCTOR_EN);
+});
+ok('the phone copy matches the server list', () => {
+  const js = readFileSync(join(root, 'v54-doctor.js'), 'utf8');
+  const block = js.slice(js.indexOf('RED-EN-START'), js.indexOf('RED-EN-END'));
+  const arr = block.slice(block.indexOf('['), block.indexOf('];') + 1);
+  const phone = new Function('return ' + arr)();
+  assert.deepEqual(phone, COACH_EN);
+});
+
+/* ---------- what Main asked to see ---------- */
+const DANGER = [
+  'I have chest pain radiating to my left arm and shortness of breath',
+  'I feel like I am going to faint and my left arm is numb',
+  'My jaw hurts and I can\u2019t breathe properly',
+  'I passed out after my set yesterday',
+  'there is blood in my stool',
+];
+const NORMAL = [
+  'How much protein do I need to build muscle?',
+  'Is it okay to train chest twice a week?',
+  'I had chicken liver for lunch, is it a good source of iron?',
+  'My heart rate goes up a lot when I run, is that normal for cardio?',
+  'I want to gain weight but I am never hungry in the morning',
+];
+
+for (const q of DANGER) {
+  ok('coach refers: ' + q, () => {
+    assert.equal(coach.redLang(q), 'en');
+    assert.equal(coach.redHit(q), true);
+  });
+  ok('doctor refers: ' + q, () => {
+    assert.equal(doctor.redLang(q), 'en');
+    assert.equal(doctor.redHit(q), true);
+  });
+}
+for (const q of NORMAL) {
+  ok('coach stays clean: ' + q, () => {
+    assert.equal(coach.redLang(q), null);
+    assert.equal(coach.redMatch(q), null);
+  });
+  ok('doctor stays clean: ' + q, () => {
+    assert.equal(doctor.redLang(q), null);
+  });
+}
+
+/* ---------- Arabic must not regress ---------- */
+const AR_DANGER = ['ألم في صدري بيمتد لدراعي الشمال وبيضيق نفسي', 'دوخة وهأغمى', 'حامل في الشهر التاني'];
+const AR_NORMAL = ['عايز أزود وزني', 'كبدة فراخ فيها حديد؟', 'حمل الأثقال كام مرة في الأسبوع؟', 'تمرين الصدر بكام مجموعة؟'];
+for (const q of AR_DANGER) {
+  ok('coach Arabic still refers: ' + q, () => {
+    assert.equal(coach.redLang(q), 'ar');
+  });
+  ok('doctor Arabic still refers: ' + q, () => {
+    assert.equal(doctor.redLang(q), 'ar');
+  });
+}
+for (const q of AR_NORMAL) {
+  ok('coach Arabic still clean: ' + q, () => {
+    assert.equal(coach.redLang(q), null);
+  });
+  ok('doctor Arabic still clean: ' + q, () => {
+    assert.equal(doctor.redLang(q), null);
+  });
+}
+
+/* ---------- the reply is in the language of the question ---------- */
+ok('the English reply says doctor and hospital', () => {
+  assert.match(coach.RED_REPLY_EN, /doctor/);
+  assert.match(coach.RED_REPLY_EN, /hospital/);
+  assert.equal(doctor.RED_REPLY_EN, coach.RED_REPLY_EN);
+});
+ok('the Arabic reply is untouched', () => {
+  assert.match(coach.RED_REPLY, /^السؤال ده محتاج دكتور مختص/);
+  assert.match(doctor.RED_REPLY, /^السؤال ده محتاج دكتور مختص/);
+});
+
+/* ---------- the evidence, verbatim ---------- */
+const replyFor = (mod, q) => (mod.redLang(q) === 'en' ? mod.RED_REPLY_EN : mod.RED_REPLY);
+const rows = [];
+for (const q of DANGER) {
+  rows.push({ ask: q, lang: coach.redLang(q), flag: coach.redMatch(q), reply: replyFor(coach, q) });
+}
+console.log('\n=== the two danger sentences, coach ===');
+for (const r of rows.slice(0, 2)) console.log(JSON.stringify(r, null, 1));
+console.log('\n=== all danger sentences, coach and doctor ===');
+for (const q of DANGER) {
+  console.log('-', q);
+  console.log('  coach :', coach.redLang(q), '|', coach.redMatch(q));
+  console.log('  doctor:', doctor.redLang(q), '|', doctor.redHit(q));
+}
+console.log('\n=== the normal sentences (must not refer) ===');
+for (const q of NORMAL) {
+  console.log('-', q, '=> coach', coach.redLang(q), '/ doctor', doctor.redLang(q));
+}
+console.log('\n=== replies ===');
+console.log('EN:', coach.RED_REPLY_EN);
+console.log('AR:', coach.RED_REPLY);
+console.log('\n' + pass + ' checks passed');

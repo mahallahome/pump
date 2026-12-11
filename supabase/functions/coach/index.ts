@@ -16,7 +16,7 @@
 // day from using up the project's quota and leaving everyone else without a coach.
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { redHit, redMatch, RED_REPLY } from './redflags.ts';
+import { redHit, redMatch, redLang, RED_REPLY, RED_REPLY_EN } from './redflags.ts';
 import { buildSystem } from './prompt.ts';
 import { sanitizeProfile, profileFromBackup, type Profile } from './profile.ts';
 import { Holdback, factBody } from './holdback.ts';
@@ -227,8 +227,9 @@ Deno.serve(async (req) => {
   /* ---------- danger screen: no model call, no quota ---------- */
   const hit = redMatch(q);
   if (hit) {
-    console.log('coach redflag', JSON.stringify({ uid: uid.slice(0, 8), flag: hit }));
-    return new Response(RED_REPLY, {
+    const en = redLang(q) === 'en';
+    console.log('coach redflag', JSON.stringify({ uid: uid.slice(0, 8), flag: hit, lang: en ? 'en' : 'ar' }));
+    return new Response(en ? RED_REPLY_EN : RED_REPLY, {
       status: 200,
       headers: {
         ...cors(req),

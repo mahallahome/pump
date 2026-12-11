@@ -12,6 +12,10 @@
 // Matching keeps the existing shape: whole word, with ال/لل/و/ب/ل/ف prefixes and
 // ي/ه/ك/ها suffixes, so "كبدة", "حمل الأثقال" and "صدر فراخ" never fire.
 
+import { RED_EN_SRC, RED_REPLY_EN, redMatchEn } from './redflags-en.ts';
+
+export { RED_REPLY_EN };
+
 export const RED_REPLY =
   'السؤال ده محتاج دكتور مختص يشوف حالتك، وأنا مدرب تمرين وتغذية بس. ' +
   'لو في أعراض شديدة أو مستمرة، اتوجه لأقرب مستشفى أو كلم الإسعاف.';
@@ -87,12 +91,6 @@ const RED: string[] = [
   'انتفاخ', 'تورم', 'ورم', 'حرارة عالية', 'سخونية', 'حمى', 'وجع مستمر', 'ألم مستمر', 'مش بيروح',
 ];
 
-// the 12 English words the server side already had (filter file, note 1)
-const RED_EN = [
-  'chest pain', 'can not breathe', "can't breathe", 'fainting', 'pregnant', 'kidney',
-  'liver', 'insulin', 'diabetes', 'steroid', 'anorexia', 'bulimia',
-];
-
 const AR = '\u0600-\u06FF';
 
 function arRegex(word: string): RegExp {
@@ -102,24 +100,29 @@ function arRegex(word: string): RegExp {
 
 // keywords go through the same normalisation as the text, otherwise a shadda or an
 // alef written as أ in the list never matches the stripped question.
-const RED_RX: RegExp[] = [
-  ...RED.map((w) => arRegex(normalize(w))),
-  ...RED_EN.map((w) => new RegExp(`(^|[^a-z])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^a-z]|$)`)),
-];
+const RED_RX: RegExp[] = RED.map((w) => arRegex(normalize(w)));
 
 function prep(text: string): string {
   // exceptions first, on real spelling (they are written with ى/ة), then unify letters
   return unify(stripMarks(text).replace(SAFE, ' '));
 }
 
+/** which list fired: the reply has to be in the language the member wrote */
+export function redLang(text: string): 'ar' | 'en' | null {
+  if (redMatchEn(text)) return 'en';
+  const s = prep(text);
+  return RED_RX.some((rx) => rx.test(s)) ? 'ar' : null;
+}
+
 /** true when the message contains a danger flag that must be answered without a model call */
 export function redHit(text: string): boolean {
-  const s = prep(text);
-  return RED_RX.some((rx) => rx.test(s));
+  return redLang(text) !== null;
 }
 
 /** which flag fired (server logs only; never sent to the phone) */
 export function redMatch(text: string): string | null {
+  const en = redMatchEn(text);
+  if (en) return en;
   const s = prep(text);
   for (const rx of RED_RX) {
     const m = s.match(rx);
@@ -128,4 +131,4 @@ export function redMatch(text: string): string | null {
   return null;
 }
 
-export const RED_COUNT = RED.length + RED_EN.length;
+export const RED_COUNT = RED.length + RED_EN_SRC.length;

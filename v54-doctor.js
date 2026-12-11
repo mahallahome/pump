@@ -44,7 +44,70 @@
     });
     return RED_RX;
   }
+  /* RED-EN-START - generated from supabase/functions/coach/redflags-en.ts, do not hand-edit */
+  var RED_EN = [
+    'chest\\s+pain',
+    'pain\\s+in\\s+(my\\s+|the\\s+)?chest',
+    'chest\\s+(hurts|hurting|tightness|tight|pressure|heaviness)',
+    '(tightness|pressure|heaviness)\\s+(in|on)\\s+(my\\s+|the\\s+)?chest',
+    'heart\\s+(attack|failure|disease|condition|problem|surgery)',
+    'radiat(e|es|ing)\\s+(to|into|towards?)\\s+(my\\s+|the\\s+)?(left\\s+|right\\s+)?(arm|jaw|neck|shoulder|back)',
+    '(left|right)\\s+arm\\s+pain',
+    'short(ness)?\\s+of\\s+breath',
+    '(can\'?t|cannot|can\\s+not|unable\\s+to)\\s+(breathe|breath)',
+    '(difficulty|trouble)\\s+breathing',
+    'catch\\s+(my|her|his)\\s+breath',
+    'faint(ing|ed|ness)?',
+    'pass(ed|ing)?\\s+out',
+    'black(ed|ing)?\\s+out',
+    'unconscious|unresponsive',
+    'coma|comatose',
+    'seizure|convulsion',
+    '(numb|numbness|tingling|pins\\s+and\\s+needles)[a-z\\s]{0,24}(arm|hand|jaw|face|fingers)',
+    '(arm|hand|jaw|face|fingers)[a-z\\s]{0,24}(numb|numbness|tingling|pins\\s+and\\s+needles)',
+    'jaw\\s+(pain|hurts|tightness|tight|locking|clicks\\s+with\\s+pain)',
+    'pain\\s+in\\s+(my\\s+|the\\s+)?jaw',
+    'cough(ing)?\\s+(up\\s+)?blood',
+    'blood\\s+in\\s+(my\\s+|the\\s+)?(stool|poop|urine|pee|vomit|throw\\s*up|spit)',
+    'vomit(ing)?\\s+blood',
+    '(can\'?t|cannot|unable\\s+to)\\s+swallow',
+    'anaphyla|severe\\s+allergic',
+    'suicid',
+    'diabet(es|ic)',
+    'insulin',
+    '(high|low)\\s+blood\\s+sugar',
+    'hypoglyc|hyperglyc',
+    'kidney\\s+(disease|failure|stone|stones|problem|transplant|dialysis)',
+    'liver\\s+(disease|failure|problem|transplant|cirrhosis)',
+    'dialysis',
+    'cancer|chemo(therapy)?|tumou?r',
+    'pregnan(t|cy)',
+    '(had|have|need|needs|scheduled|after)\\s+(a\\s+|an\\s+)?(surgery|operation)',
+    'post[-\\s]?surgery',
+    'anorexi(a|a\\s+nervosa)|bulimi(a|c)',
+    'steroid|anabolic|growth\\s+hormone|clenbuterol|dianabol|trenbolone|testosterone\\s+cycle',
+    'unexplained\\s+weight\\s+loss|weight\\s+loss\\s+for\\s+no\\s+reason',
+    'severe\\s+dehydration|severely\\s+dehydrated'
+  ];
+  var SAFE_EN = /(chicken|beef|lamb|calf|turkey|goat|duck)\s+liver|liver\s+(and|with|onions|dish)|kidney\s+beans?|heart\s+rate|resting\s+heart|heart\s+healthy|healthy\s+heart|chest\s+(day|press|presses|fly|flies|flye|flyes|workout|training|exercise|muscle|muscles|sore|soreness|gains|growth|pump)|jaw\s+line|jawline|faint\s+(line|light|smell|sound|memory)/g;
+  var RED_EN_RX = null;
+  function redEnRx() {
+    if (!RED_EN_RX) {
+      RED_EN_RX = RED_EN.map(function (src) { return new RegExp('(?:^|[^a-z0-9])(?:' + src + ')(?![a-z0-9])'); });
+    }
+    return RED_EN_RX;
+  }
+  function redHitEn(q) {
+    var s = String(q || '').toLowerCase()
+      .replace(/[\u2018\u2019\u02BC\u0060\u00B4]/g, "'")
+      .replace(SAFE_EN, ' ');
+    var r = redEnRx();
+    for (var i = 0; i < r.length; i++) if (r[i].test(s)) return RED_EN[i];
+    return null;
+  }
+  /* RED-EN-END */
   function redHit(q) {
+    if (redHitEn(q)) return redHitEn(q);
     var s = String(q || '').toLowerCase().replace(SAFE, ' ');
     var r = redRx();
     for (var i = 0; i < r.length; i++) if (r[i].test(s)) return RED[i];
@@ -55,6 +118,8 @@
   function sexOf() {
     try { var g = JSON.parse(localStorage.getItem('gymawi') || 'null'); return (g && g.p && g.p.sex === 'f') ? 'f' : 'm'; } catch (e) { return 'm'; }
   }
+
+  var EN_RED = 'This needs a doctor to look at it, and I only give nutrition advice. If the symptoms are severe or getting worse, go to the nearest hospital or call your local emergency number.';
 
   /* ---------- copy ---------- */
   function say() {
@@ -100,7 +165,7 @@
       clear: 'Clear chat',
       note: 'General nutrition information, not a diagnosis and not a substitute for a doctor. If you have severe symptoms or a chronic condition, see a doctor.',
       thinking: 'typing…',
-      red: 'This one needs a specialist doctor to look at your case, and I am only a nutrition assistant. If the symptoms are severe or ongoing, go to the nearest hospital or call an ambulance.',
+      red: EN_RED,
       login: 'Please log in first so the doctor can work.',
       limit: 'You reached the message limit for today. It resets tomorrow.',
       locked: 'The doctor is available during the free trial and with PRO. Activate PRO from the More tab.',
@@ -229,8 +294,10 @@
 
     var hit = redHit(q);
     if (hit) {
-      h.push({ r: 'd', t: c.red }); saveH(h);
-      push('doc', c.red);
+      /* reply in the language the question was written in, not the app's language */
+      var redTxt = redHitEn(q) ? EN_RED : c.red;
+      h.push({ r: 'd', t: redTxt }); saveH(h);
+      push('doc', redTxt);
       return;
     }
 
