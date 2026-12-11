@@ -395,6 +395,9 @@ async function summarize(
   threadId: string,
   uid: string,
 ): Promise<void> {
+  // no summary is ever sent on the free tier, so do not spend a model call
+  // (or keep a derived note of weight/injuries) producing one
+  if (!SEND_PROFILE) return;
   try {
     const { data: t } = await admin
       .from('coach_threads')
