@@ -12,9 +12,27 @@
     } catch (e) { return false; }
   }
   function signed() { try { return !!localStorage.getItem('gymawi_sb'); } catch (e) { return false; } }
-  function openWizard() {
+  /* v380: عضو عنده سجل قديم مش «جديد»، ومابنفتحش الأونبوردينج قبل ما الاسترجاع يخلص
+     (plan_get/log_get غير متزامنين، فكان بيلاقي الجهاز فاضي ويفتح «وزنك كام؟»). */
+  function hasHistory() {
+    try { if (sessionStorage.getItem('pump_old_member') === '1') return true; } catch (e) {}
     try {
-      if (!signed() || hasPlan()) return;
+      var L2 = window.__pump352;
+      var full = (L2 && L2.fullLog) ? (L2.fullLog() || '') : '';
+      return full.length > 200 || (localStorage.getItem('gymawi_log') || '').length > 200;
+    } catch (e) { return false; }
+  }
+  function restoreDone() {
+    try {
+      var s = JSON.parse(localStorage.getItem('gymawi_sb') || 'null');
+      if (!s || !s.t) return false;
+      return !!sessionStorage.getItem('pump_plan_rst_' + String(s.t).slice(-14));
+    } catch (e) { return false; }
+  }
+  function openWizard(force) {
+    try {
+      if (!signed() || hasPlan() || hasHistory()) return;
+      if (!force && !restoreDone()) return;
       var el = document.getElementById('onb');
       if (el && el.classList.contains('on')) return;      /* مفتوح بالفعل */
       if (typeof window.pumpOnbStart !== 'function') return;
@@ -22,8 +40,11 @@
     } catch (e) {}
   }
   function schedule() {
-    setTimeout(openWizard, 1500);
-    setTimeout(openWizard, 4000);
+    /* v381: أول محاولة بعد ٦ ثواني — قبل كده السجل لسه بيتحمّل من IDB فالتشيك بيلاقي الجهاز فاضي */
+    setTimeout(function () { openWizard(false); }, 6000);
+    setTimeout(function () { openWizard(false); }, 12000);
+    setTimeout(function () { openWizard(false); }, 20000);
+    setTimeout(function () { openWizard(true); }, 30000);
   }
   var of = window.fetch;
   if (typeof of !== 'function') return;

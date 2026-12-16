@@ -589,6 +589,7 @@
     } catch (e) {}
     if (!hasPlan && !hasLog) return false;
     arrived = 1;
+    try { sessionStorage.setItem('pump_old_member', '1'); } catch (e) {}   /* v381: علامة بتفضل بعد الريلود */
     try { var I = document.getElementById('intro'); if (I) { I.classList.add('gone'); I.style.display = 'none'; } document.body.classList.remove('intro-lock'); } catch (e) {}
     try { var o = document.getElementById('onb'); if (o) { o.classList.remove('on'); o.style.display = 'none'; } } catch (e) {}
     try { if (typeof window.tab === 'function') window.tab(1); } catch (e) {}
