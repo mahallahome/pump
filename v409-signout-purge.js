@@ -27,6 +27,11 @@
 
   function purge(uid, why) {
     var gone = [];
+    /* v418: مفتاح الضيف (من غير uid) — رسالة الترحيب الافتراضية بتفضل بعد الخروج */
+    ['pump_coach_log_', 'pump_coach_thread_', 'pump_coach_log', 'pump_coach_thread'].forEach(function (k) {
+      try { if (localStorage.getItem(k) !== null) { localStorage.removeItem(k); gone.push(k); } } catch (e) {}
+      try { if (sessionStorage.getItem(k) !== null) { sessionStorage.removeItem(k); gone.push('s:' + k); } } catch (e) {}
+    });
     try {
       for (var i = localStorage.length - 1; i >= 0; i--) {
         var k = localStorage.key(i);
