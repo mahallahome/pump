@@ -1,0 +1,359 @@
+/* v352-idb-log.js — بيانات العضو بقت متخزّنة تحت اسم صاحبها، والسجل في IndexedDB.
+   ليه: (١) سقف localStorage ~٥ ميجا وعضو بعد سنتين ممكن يوصله فيفقد الحفظ؛
+   (٢) جهاز واحد ممكن يبقى فيه أكتر من حساب — أي حد يسجّل خروج لازم التاني مايشوفش
+   ولا يرفع أي حاجة من بياناته.
+   الطريقة: طبقة واحدة فوق localStorage (الكود القديم كله بيفضل يقرا ويكتب بنفس الطريقة):
+   • مفاتيح السجل (تمرين/وزن/قياسات/مياه/تشيك-إن) بتتخزن في IndexedDB تحت المفتاح
+     u:<user-id>:<key>، والقراءة من كاش في الذاكرة بيتغذّى من IDB.
+   • باقي مفاتيح بيانات العضو بتتخزن في localStorage تحت الاسم <key>@u:<user-id>.
+   • مفيش حساب مسجّل = مساحة اسمها guest، وبتتنقل لحساب العضو أول ما يعمل حساب.
+   • أي بيانات قديمة من غير مالك (نسخة ٣٥١ وأقدم) بتتنقل لحساب اللي مسجّل دخول وقت الفتح.
+   • الصور لسه ممنوعة من المزامنة (v344) — ده تخزين محلي بس. */
+(function () {
+  'use strict';
+  if (window.__pump352) return; window.__pump352 = 1;
+
+  var LOG_KEYS = ['gymawi_log', 'gymawi_prog', 'gymawi_h', 'gymawi_checkin', 'gymawi_water'];
+  var SESS = 'gymawi_sb';
+  var GUEST = 'guest';
+  var PARK = '?legacy';
+  /* مفاتيح مش بيانات عضو: الجلسة، اللغة، معرّف الجهاز، كود الإحالة اللي دخل بيه،
+     إشعارات اتقررت على الجهاز. دول بيفضلوا على الجهاز كله. */
+  var DEVICE = {
+    'gymawi_sb': 1, 'gymawi_lang': 1, 'gymawi_did': 1, 'gymawi_seen': 1,
+    'gymawi_ref': 1, 'gymawi_noc': 1, 'gymawi_remind_fired': 1,
+    /* إعدادات الجهاز نفسه (مش بيانات عضو) */
+    'pump_install_hide': 1, 'pump_v92_reloaded': 1, 'pump_moved_seen': 1, 'pump_build': 1,
+    'pump_nav_v260': 1, 'pump_rt': 1, 'pump_rt_last': 1, 'pump_rem_off': 1, 'pump_rem_hide': 1,
+    'pump_intro_entered': 1, 'pump_proof_tmp': 1, 'pump_bc_map': 1
+  };
+
+  var LS = null;
+  try { LS = window.localStorage; } catch (e) { return; }
+  var proto = Object.getPrototypeOf(LS) || window.Storage.prototype;
+  var _get = proto.getItem, _set = proto.setItem, _rem = proto.removeItem, _clr = proto.clear;
+
+  function isLog(k) { return typeof k === 'string' && LOG_KEYS.indexOf(k) > -1; }
+  function isData(k) {
+    if (typeof k !== 'string' || !k) return false;
+    if (k.indexOf('@u:') > -1) return false;          /* مفتاح متخزّن بالفعل */
+    if (DEVICE[k] || isLog(k)) return false;
+    if (k.indexOf('pump_reload_target_') === 0) return false;
+    /* v353: شات مساعد بمب (pump_assist_chat) وأي بيانات pump_ تانية تحت اسم العضو */
+    return k === 'cust' || k.indexOf('gymawi') === 0 || k.indexOf('pump_') === 0;
+  }
+
+  /* ---------- ١) صاحب البيانات ---------- */
+  function uidOf(tok) {
+    try {
+      var p = String(tok).split('.')[1];
+      if (!p) return '';
+      p = p.replace(/-/g, '+').replace(/_/g, '/');
+      while (p.length % 4) p += '=';
+      var o = JSON.parse(atob(p));
+      return (o && o.sub) ? String(o.sub) : '';
+    } catch (e) { return ''; }
+  }
+  function readUid() {
+    var raw = '';
+    try { raw = _get.call(LS, SESS) || ''; } catch (e) {}
+    if (!raw) return GUEST;
+    var s = null;
+    try { s = JSON.parse(raw); } catch (e) { s = null; }
+    var tok = s && (s.t || s.access_token);
+    if (!tok) return GUEST;
+    return uidOf(tok) || GUEST;
+  }
+
+  var uid = readUid();
+  var bootUid = uid;
+  var sawAccount = uid !== GUEST;
+  var guestDirty = false;
+  var noReload = 0, reloading = 0;
+
+  /* ---------- ٢) IndexedDB للسجل ---------- */
+  var db = null, mode = 'idb', ready = false;
+  var cache = Object.create(null);
+  var pending = Object.create(null);
+  var dropPrefix = '';
+
+  function rowFor(u, k) { return 'u:' + u + ':' + k; }
+  function putRow(row, val) {
+    if (!db) return;
+    try { db.transaction('kv', 'readwrite').objectStore('kv').put(val, row); } catch (e) {}
+  }
+  function delRow(row) {
+    if (!db) return;
+    try { db.transaction('kv', 'readwrite').objectStore('kv').delete(row); } catch (e) {}
+  }
+  function queue(row, val) {
+    var p = pending[row];
+    if (p) clearTimeout(p.t);
+    pending[row] = { val: val, t: setTimeout(function () { flushRow(row); }, 400) };
+  }
+  function flushRow(row) {
+    var p = pending[row];
+    if (!p) return;
+    clearTimeout(p.t);
+    delete pending[row];
+    putRow(row, p.val);
+  }
+  function flush() { for (var r in pending) flushRow(r); }
+
+  function fire(name, detail) {
+    try { window.dispatchEvent(new CustomEvent(name, { detail: detail || null })); }
+    catch (e) { try { window.dispatchEvent(new Event(name)); } catch (e2) {} }
+  }
+
+  /* localStorage: نسخة السجل القديمة (من غير مالك) ممنوعة تفضل مقروءة */
+  function purgePlain() {
+    for (var i = 0; i < LOG_KEYS.length; i++) { try { _rem.call(LS, LOG_KEYS[i]); } catch (e) {} }
+  }
+
+  function hydrate() {
+    if (!db) { ready = true; fire('pump-log-ready'); return; }
+    var pre = rowFor(uid, '');
+    try {
+      var tx = db.transaction('kv', 'readwrite'), st = tx.objectStore('kv');
+      var rq = st.openCursor();
+      rq.onsuccess = function () {
+        var cur = rq.result;
+        if (cur) {
+          var k = String(cur.key), v = cur.value;
+          try {
+            if (typeof v === 'string' && v && k.indexOf('u:') !== 0) {
+              /* صف قديم من غير مالك: بيتنقل لصاحب الحساب، ولو مفيش حساب بيتأرشف بعيد */
+              if (uid !== GUEST) {
+                st.put(v, rowFor(uid, k));
+                if (isLog(k) && !cache[k]) cache[k] = v;
+              } else {
+                st.put(v, rowFor(PARK, k));
+              }
+              st.delete(cur.key);
+            } else if (dropPrefix && k.indexOf(dropPrefix) === 0) {
+              st.delete(cur.key);
+            } else if (k.indexOf(pre) === 0 && typeof v === 'string' && v) {
+              var base = k.slice(pre.length);
+              if (isLog(base) && !cache[base]) cache[base] = v;
+            }
+          } catch (e) {}
+          cur.continue();
+          return;
+        }
+        /* كل اللي في الكاش يتكتب في مساحة الحساب، وأي نسخة في localStorage تتمسح */
+        for (var j = 0; j < LOG_KEYS.length; j++) {
+          var key = LOG_KEYS[j];
+          if (Object.prototype.hasOwnProperty.call(cache, key)) putRow(rowFor(uid, key), cache[key]);
+        }
+        purgePlain();
+        ready = true;
+        fire('pump-log-ready');
+      };
+    } catch (e) { ready = true; fire('pump-log-ready'); }
+  }
+
+  function open() {
+    try {
+      if (!window.indexedDB) { mode = 'ls'; ready = true; return; }
+      var rq = indexedDB.open('pump_log', 1);
+      rq.onupgradeneeded = function () { try { rq.result.createObjectStore('kv'); } catch (e) {} };
+      rq.onsuccess = function () { db = rq.result; hydrate(); };
+      rq.onerror = function () { mode = 'ls'; ready = true; };
+    } catch (e) { mode = 'ls'; ready = true; }
+  }
+
+  /* ---------- ٣) نقل البيانات القديمة (من غير مالك) لحساب اللي مسجّل دخول ---------- */
+  function claimLegacyLS() {
+    if (uid === GUEST) return;
+    var names = [];
+    try { for (var i = 0; i < LS.length; i++) { var k = LS.key(i); if (k && isData(k)) names.push(k); } } catch (e) { return; }
+    for (var j = 0; j < names.length; j++) {
+      var b = names[j];
+      try {
+        var v = _get.call(LS, b);
+        if (typeof v !== 'string') continue;
+        var dest = b + '@u:' + uid;
+        if (_get.call(LS, dest) === null) _set.call(LS, dest, v);   /* لو الكوتا رفضت منمسحش الأصل */
+        _rem.call(LS, b);
+      } catch (e) {}
+    }
+  }
+
+  function claimGuestLS(next) {
+    var names = [];
+    try { for (var i = 0; i < LS.length; i++) { var k = LS.key(i); if (k && k.indexOf('@u:' + GUEST) === k.length - ('@u:' + GUEST).length) names.push(k); } } catch (e) { return; }
+    for (var j = 0; j < names.length; j++) {
+      var b = names[j];
+      try {
+        var v = _get.call(LS, b);
+        if (typeof v !== 'string') continue;
+        var dest = b.slice(0, b.length - ('@u:' + GUEST).length) + '@u:' + next;
+        if (_get.call(LS, dest) === null) _set.call(LS, dest, v);
+        _rem.call(LS, b);
+      } catch (e) {}
+    }
+  }
+
+  /* ---------- ٤) تبديل الحساب ---------- */
+  function applyUid(next) {
+    if (next === uid) return;
+    var prev = uid;
+    var claim = (prev === GUEST && next !== GUEST && !sawAccount);
+    flush();
+    var keep = null;
+    if (claim) {
+      keep = {};
+      for (var i = 0; i < LOG_KEYS.length; i++) {
+        var k = LOG_KEYS[i];
+        if (Object.prototype.hasOwnProperty.call(cache, k)) keep[k] = cache[k];
+      }
+    }
+    uid = next;
+    guestDirty = false;
+    cache = Object.create(null);
+    pending = Object.create(null);
+    if (keep) for (var j in keep) cache[j] = keep[j];
+    if (claim) claimGuestLS(next);
+    if (next !== GUEST) sawAccount = true;
+    purgePlain();
+    /* v356: بعد أي تبديل حساب لازم الاسترجاع من السيرفر يشتغل من جديد،
+       فبنمسح علامة «اتعمل استرجاع» بتاعة الجلسة القديمة. */
+    try {
+      var kill = [];
+      for (var si = 0; si < sessionStorage.length; si++) {
+        var sk = sessionStorage.key(si);
+        if (sk && sk.indexOf('pump_plan_rst_') === 0) kill.push(sk);
+      }
+      for (var sj = 0; sj < kill.length; sj++) sessionStorage.removeItem(kill[sj]);
+    } catch (e) {}
+    if (mode === 'idb') { dropPrefix = claim ? rowFor(prev, '') : ''; ready = false; hydrate(); }
+    else { dropPrefix = ''; ready = true; }
+    fire('pump-user-switch', { from: prev, to: next });
+    /* خروج أو تبديل حساب: الصفحة بتترجع من الأول عشان مفيش أي بيانات بتاعة حد تفضل معروضة */
+    var needReload = (next === GUEST && prev !== GUEST) || (prev !== GUEST && prev !== next) || (sawAccount && next !== bootUid);
+    if (needReload && !noReload && !reloading) {
+      reloading = 1;
+      setTimeout(function () { try { location.reload(); } catch (e) {} }, 80);
+    }
+  }
+
+  function syncUid() {
+    var cur = readUid();
+    if (cur !== uid) applyUid(cur);
+    return uid;
+  }
+
+  /* ---------- ٥) الطبقة اللي الكود القديم بيشوفها ---------- */
+  proto.getItem = function (k) {
+    if (this === LS) {
+      if (isLog(k)) {
+        syncUid();
+        if (mode === 'ls') { try { return _get.call(LS, k + '@u:' + uid); } catch (e) { return null; } }
+        return Object.prototype.hasOwnProperty.call(cache, k) ? cache[k] : null;
+      }
+      if (isData(k)) { syncUid(); try { return _get.call(LS, k + '@u:' + uid); } catch (e) { return null; } }
+    }
+    return _get.call(this, k);
+  };
+
+  proto.setItem = function (k, val) {
+    if (this === LS) {
+      if (isLog(k)) {
+        syncUid();
+        var s = String(val);
+        cache[k] = s;
+        if (uid === GUEST) guestDirty = 1;
+        if (mode === 'ls') { try { _set.call(LS, k + '@u:' + uid, s); } catch (e) {} }
+        else { queue(rowFor(uid, k), s); try { _rem.call(LS, k); } catch (e) {} }
+        return;
+      }
+      if (isData(k)) {
+        syncUid();
+        if (uid === GUEST) guestDirty = 1;
+        try { return _set.call(LS, k + '@u:' + uid, String(val)); } catch (e) {}
+        return;
+      }
+      var out = _set.call(this, k, val);
+      if (k === SESS) syncUid();
+      return out;
+    }
+    return _set.call(this, k, val);
+  };
+
+  proto.removeItem = function (k) {
+    if (this === LS) {
+      if (isLog(k)) {
+        syncUid();
+        delete cache[k];
+        if (mode === 'ls') { try { _rem.call(LS, k + '@u:' + uid); } catch (e) {} }
+        else { delete pending[rowFor(uid, k)]; delRow(rowFor(uid, k)); try { _rem.call(LS, k); } catch (e) {} }
+        return;
+      }
+      if (isData(k)) { syncUid(); try { _rem.call(LS, k + '@u:' + uid); } catch (e) {} return; }
+      var out = _rem.call(this, k);
+      if (k === SESS) syncUid();
+      return out;
+    }
+    return _rem.call(this, k);
+  };
+
+  proto.clear = function () {
+    if (this === LS) {
+      var out = _clr.call(LS);
+      cache = Object.create(null);
+      pending = Object.create(null);
+      try { for (var i = 0; i < LOG_KEYS.length; i++) delRow(rowFor(uid, LOG_KEYS[i])); } catch (e) {}
+      syncUid();
+      return out;
+    }
+    return _clr.call(this);
+  };
+
+  /* ---------- ٦) حذف الحساب: بيانات السجل بتتمسح من IDB ---------- */
+  function wipe() {
+    var u = uid;
+    cache = Object.create(null);
+    pending = Object.create(null);
+    var pre = rowFor(u, '');
+    try {
+      var tx = db ? db.transaction('kv', 'readwrite') : null;
+      if (tx) {
+        var st = tx.objectStore('kv'), rq = st.openCursor();
+        rq.onsuccess = function () {
+          var cur = rq.result;
+          if (!cur) return;
+          try { if (String(cur.key).indexOf(pre) === 0) st.delete(cur.key); } catch (e) {}
+          cur.continue();
+        };
+      }
+    } catch (e) {}
+    for (var i = 0; i < LOG_KEYS.length; i++) { try { _rem.call(LS, LOG_KEYS[i]); } catch (e) {} }
+    try {
+      var names = [];
+      for (var j = 0; j < LS.length; j++) { var k = LS.key(j); if (k && k.indexOf('@u:' + u) > -1) names.push(k); }
+      for (var m = 0; m < names.length; m++) _rem.call(LS, names[m]);
+    } catch (e) {}
+  }
+
+  try { window.__pumpLogKeys = LOG_KEYS.slice(); } catch (e) {}
+  window.__pump352 = {
+    keys: LOG_KEYS.slice(),
+    wipe: wipe,
+    hold: function () { noReload = 1; },
+    resume: function () { noReload = 0; },
+    flush: flush,
+    row: function (k) { return rowFor(uid, k); }
+  };
+  try { Object.defineProperty(window.__pump352, 'uid', { get: function () { return uid; } }); } catch (e) {}
+  try { Object.defineProperty(window.__pump352, 'ready', { get: function () { return ready; } }); } catch (e) {}
+
+  /* ---------- ٧) التشغيل ---------- */
+  claimLegacyLS();
+  purgePlain();
+  open();
+  /* الكتابات المعلّقة تتكتب قبل ما الصفحة تتقفل */
+  window.addEventListener('pagehide', flush);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flush(); });
+  window.addEventListener('storage', function (e) { if (!e || e.key === SESS || e.key === null) syncUid(); });
+  document.addEventListener('visibilitychange', function () { syncUid(); });
+})();
