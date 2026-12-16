@@ -1,14 +1,1 @@
-(function(){
-  var of = window.fetch; if (!of) return;
-  var base = location.origin + location.pathname.replace(/[^\/]*$/, '');
-  window.fetch = function(u, o){
-    try {
-      var s = String((u && u.url) || u);
-      if (/\/auth\/v1\/(signup|recover|resend|magiclink|otp)/.test(s) && !/[?&]redirect_to=/.test(s)) {
-        s += (s.indexOf('?') < 0 ? '?' : '&') + 'redirect_to=' + encodeURIComponent(base);
-        if (u && u.url) { u = new Request(s, u); } else { u = s; }
-      }
-    } catch (e) {}
-    return of.call(this, u, o);
-  };
-})();
+!function(){var t=window.fetch;if(t){var e=location.origin+location.pathname.replace(/[^\/]*$/,"");window.fetch=function(n,r){try{var i=String(n&&n.url||n);/\/auth\/v1\/(signup|recover|resend|magiclink|otp)/.test(i)&&!/[?&]redirect_to=/.test(i)&&(i+=(i.indexOf("?")<0?"?":"&")+"redirect_to="+encodeURIComponent(e),n=n&&n.url?new Request(i,n):i)}catch(t){}return t.call(this,n,r)}}}();
