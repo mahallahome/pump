@@ -211,7 +211,11 @@
       '<p class="zp">' + T('٦ أسئلة سريعة عن جسمك وهدفك، وبعدها سعراتك وخطتك وأكل النهارده جاهزين.', 'Six quick questions about your body and goal, then your calories, plan and today\'s food are ready.') + '</p>' +
       '<div class="zdots"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>' +
       (msg ? '<div class="ob-err" style="margin:0 0 12px">' + msg + '</div>' : '') +
-      '<button class="btn" onclick="pumpOnbStart()">' + T('ابدأ الأسئلة', 'Start the questions') + '</button>' +
+      '<button class="btn" onclick="' + (readDraft() ? 'pumpOnbResume()' : 'pumpOnbStart()') + '">'
+        + (readDraft()
+            ? T('كمّل من حيث ما وقفت — خطوة ' + (Math.min(5, Math.max(0, (readDraft().i || 0))) + 1) + ' من ٦', 'Continue where you left off — step ' + (Math.min(5, Math.max(0, (readDraft().i || 0))) + 1) + ' of 6')
+            : T('ابدأ الأسئلة', 'Start the questions'))
+        + '</button>' +
       '<div class="note" style="margin-top:12px">' + T('أقل من دقيقة · مفيش أي حساب من غير بياناتك.', 'Under a minute · nothing is calculated without your data.') + '</div>' +
       '</div>';
   }
@@ -587,6 +591,22 @@
       if (tries < 100) setTimeout(confirmBuiltPlan, 50);
     })();
   };
+  /* v359: لو العضو عمل حساب وهو في نص الأسئلة، الويزارد بيكمّل من نفس الخطوة،
+     ولو إجاباته كاملة الخطة بتتولد وتتحفظ من غير أي دوسة زيادة. */
+  window.pumpOnbResume = function () {
+    var d = readDraft();
+    if (!d) return false;
+    if (hasPlan()) return false;
+    if (el && el.classList.contains('on')) return false;
+    var done = d.w && d.h && d.age && d.goal && d.place;
+    st.i = done ? 5 : Math.max(0, Math.min(5, typeof d.i === 'number' ? d.i : 0));
+    st.sex = d.sex || null; st.w = d.w || ''; st.h = d.h || ''; st.age = d.age || '';
+    st.goal = d.goal || ''; st.place = d.place || '';
+    st.like = Array.isArray(d.like) ? d.like : []; st.dislike = Array.isArray(d.dislike) ? d.dislike : [];
+    if (done) { finish(); return true; }
+    open();
+    return true;
+  };
   window.pumpOnbStart = function () { st.i = 0; open(); };
   window.pumpOnbOpen = open;
 
@@ -656,9 +676,24 @@
     }
   }
 
+  function hookAuth() {
+    if (typeof window.applyPro !== 'function' || window.applyPro.__onbResume) return;
+    var ap = window.applyPro;
+    var w = function () {
+      var r = ap.apply(this, arguments);
+      setTimeout(function () { try { if (!hasPlan()) window.pumpOnbResume(); } catch (e) {} }, 600);
+      return r;
+    };
+    w.__onbResume = 1;
+    window.applyPro = w;
+  }
   function boot() {
     injectCss();
     hook();
+    hookAuth();
+    setTimeout(function () {
+      try { if (!hasPlan() && readDraft()) window.pumpOnbResume(); } catch (e) {}
+    }, 1800);
     var need = window.__pumpNeedOnboard;
     if (localStorage.getItem('pump_plan_submitted') !== '1') {
       try { if (window.__pumpPlanUI) window.__pumpPlanUI(); } catch (e) {}

@@ -188,13 +188,13 @@
     if (lg.n) logOk = saveLog(lg.data);
     return Promise.all([planOk, logOk]).then(function (r) {
       /* v350: لو السجل فشل منعدّوش محفوظ — عشان المحاولات تتحسب والتنبيه يظهر */
-      if (r[0] && r[1]) { last = JSON.stringify(collect().data); }
+      if (r[0] && r[1]) { last = ''; }
       return !!(r[0] && r[1]);
     });
   }
 
   /* ---------- v348: حفظ السجل على دفعات + تنبيه واضح لو فشل ---------- */
-  var logTries = 0, logBlockedSnap = '';
+  var logTries = 0, logBlockedSnap = 0, lastSavedRev = -1;
   function notice(msg) {
     try {
       var id = 'pumpLogWarn';
@@ -264,6 +264,64 @@
       });
       flushSlice();
     });
+    push();
+    return parts.length ? parts : [{}];
+  }
+
+  function idle() { return new Promise(function (ok) { setTimeout(ok, 0); }); }
+  /* v359: التقسيم بيتعمل على دفعات ويسيب المين ثريد يتنفس — مش ٩ ميجا مرة واحدة */
+  async function buildPartsAsync(data) {
+    var parts = [], cur = {}, curLog = null, curLen = 2, n = 0;
+    function push() {
+      if (curLog) { cur.gymawi_log = JSON.stringify(curLog); curLog = null; }
+      if (Object.keys(cur).length) { parts.push(cur); cur = {}; curLen = 2; }
+    }
+    var keys = Object.keys(data);
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      if (k === 'gymawi_log') continue;
+      var v = data[k];
+      if (typeof v !== 'string') continue;
+      var add = k.length + JSON.stringify(v).length + 4;
+      if (curLen + add > PART_MAX) push();
+      cur[k] = v; curLen += add;
+      if (++n % 20 === 0) await idle();
+    }
+    var log = null;
+    try { log = JSON.parse(data.gymawi_log || '{}'); } catch (e) { log = null; }
+    if (!log || typeof log !== 'object') {
+      if (typeof data.gymawi_log === 'string' && data.gymawi_log) { push(); parts.push({ gymawi_log: data.gymawi_log }); }
+      push();
+      return parts.length ? parts : [{}];
+    }
+    var days = Object.keys(log).sort();
+    for (var j = 0; j < days.length; j++) {
+      var d = days[j], entry = log[d];
+      var txt = JSON.stringify(entry === undefined ? null : entry) || '';
+      var add2 = JSON.stringify(d).length + JSON.stringify(txt).length + 2;
+      if (curLen + add2 <= PART_MAX) {
+        if (!curLog) curLog = {};
+        curLog[d] = entry; curLen += add2;
+      } else {
+        push();
+        var items = Array.isArray(entry) ? entry : [entry];
+        var chunk = [], chunkLen = 0, slice = 0;
+        var flushSlice = function () {
+          if (!chunk.length) return;
+          var o = {}; o[d] = chunk;
+          parts.push({ gymawi_log: JSON.stringify(o), __day: d, __slice: slice });
+          slice++; chunk = []; chunkLen = 0;
+        };
+        for (var m = 0; m < items.length; m++) {
+          var one = JSON.stringify(items[m]) || '';
+          if (chunkLen + one.length > PART_MAX - 400) flushSlice();
+          chunk.push(items[m]); chunkLen += JSON.stringify(one).length + 1;
+          if (m % 500 === 0) await idle();
+        }
+        flushSlice();
+      }
+      if (j % 120 === 0) await idle();
+    }
     push();
     return parts.length ? parts : [{}];
   }
@@ -373,52 +431,98 @@
     });
   }
 
-  function saveLog(data) {
-    var snap = JSON.stringify(data);
-    if (logBlockedSnap && logBlockedSnap === snap) return Promise.resolve(false);   /* مفيش retry لا نهائي */
-    var parts = buildParts(data);
+  var savingEl = null, savingT = 0;
+  function saving(on) {
+    try {
+      if (on) {
+        savingT = Date.now();
+        if (!savingEl) {
+          savingEl = document.createElement('div');
+          savingEl.id = 'pumpSaving';
+          savingEl.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:340;'
+            + 'padding:8px 16px;border-radius:999px;background:rgba(20,18,12,.92);border:1px solid rgba(233,197,101,.45);'
+            + 'color:#e9c565;font-size:12.5px;font-weight:800;font-family:inherit';
+          savingEl.textContent = 'بيتحفظ…';
+          document.body.appendChild(savingEl);
+        }
+        savingEl.style.display = '';
+        setTimeout(function () { if (Date.now() - savingT >= 8000) saving(false); }, 9000);
+        return;
+      }
+      if (savingEl) savingEl.style.display = 'none';
+    } catch (e) {}
+  }
+
+  async function saveLog(data) {
+    var snap = (window.__pump352 && window.__pump352.rev) || 0;
+    if (logBlockedSnap && logBlockedSnap === snap) return false;   /* مفيش retry لا نهائي */
+    var big = (data.gymawi_log || '').length > 2000000;
+    if (big) saving(true);
+    var parts;
+    try { parts = await buildPartsAsync(data); } catch (e) { parts = buildParts(data); }
     var local = logStats(data.gymawi_log);
     var send = function () { return apiPost('log_save_all', { p_parts: parts }); };
-    var verify = function () {
-      return apiPost('log_get', {}).then(function (r) {
-        if (!r.ok || !r.json || !r.json.ok) return { ok: false, why: why(r) };
-        var srv = logStats(mergeParts(r.json.parts).gymawi_log);
-        if (srv.days === local.days && srv.items === local.items && srv.len === local.len) return { ok: true };
-        return { ok: false, mismatch: true,
-          why: 'المراجعة بعد الحفظ لقت ' + srv.days + ' يوم / ' + srv.items + ' عنصر بدل ' + local.days + ' / ' + local.items };
-      });
-    };
-    return send().then(function (r) {
+    try {
+      var r = await send();
       if (!r.ok || !(r.json && r.json.ok)) {
-        if (!r.ok && /could not find the function|schema cache/i.test(String(r.error))) return legacySave(data);
+        if (!r.ok && /could not find the function|schema cache/i.test(String(r.error))) { await legacySave(data); return finishSave(snap, true); }
         throw new Error(why(r));
       }
-      return verify().then(function (v) {
-        if (v.ok) return true;
-        if (!v.mismatch) throw new Error(v.why);
-        return send().then(verify).then(function (v2) {
-          if (v2.ok) return true;
-          throw new Error(v2.why);
-        });
-      });
-    }).then(function () { logTries = 0; logBlockedSnap = ''; return true; })
-      .catch(function (e) {
-        logTries++;
-        if (logTries >= 3) {
-          logBlockedSnap = snap;
-          notice('سجلك مش بيتحفظ على السيرفر دلوقتي: ' + (e && e.message ? e.message : 'سبب غير معروف') + '. بياناتك على الموبايل زي ما هي ومش هتتمسح، وهنحاول تاني أول ما البيانات تتغير.');
+      /* v359: السجل الكبير مش بننزّله تاني للمراجعة — بنقارن عدد/حجم الأجزاء اللي السيرفر رجّعها */
+      if (big) {
+        var got = r.json || {};
+        if (got.parts !== parts.length) throw new Error('السيرفر حفظ ' + got.parts + ' جزء بدل ' + parts.length);
+      } else {
+        var v = await verifyLog(local);
+        if (!v.ok && v.mismatch) {
+          await send();
+          v = await verifyLog(local);
         }
-        return false;
-      });
+        if (!v.ok) throw new Error(v.why);
+      }
+      return finishSave(snap, true);
+    } catch (e) {
+      return finishSave(snap, false, e);
+    }
+  }
+
+  function verifyLog(local) {
+    return apiPost('log_get', {}).then(function (r) {
+      if (!r.ok || !r.json || !r.json.ok) return { ok: false, why: why(r) };
+      var srv = logStats(mergeParts(r.json.parts).gymawi_log);
+      if (srv.days === local.days && srv.items === local.items && srv.len === local.len) return { ok: true };
+      return { ok: false, mismatch: true,
+        why: 'المراجعة بعد الحفظ لقت ' + srv.days + ' يوم / ' + srv.items + ' عنصر بدل ' + local.days + ' / ' + local.items };
+    });
+  }
+
+  function finishSave(snap, okv, err) {
+    saving(false);
+    if (okv) { logTries = 0; logBlockedSnap = 0; lastSavedRev = snap; return true; }
+    logTries++;
+    if (logTries >= 3) {
+      logBlockedSnap = snap;
+      notice('سجلك مش بيتحفظ على السيرفر دلوقتي: ' + (err && err.message ? err.message : 'سبب غير معروف') + '. بياناتك على الموبايل زي ما هي ومش هتتمسح، وهنحاول تاني أول ما البيانات تتغير.');
+    }
+    return false;
   }
 
   function hasLocalPlan() {
     try { var g = JSON.parse(localStorage.getItem('gymawi') || 'null'); return !!(g && g.p && g.T && +g.T.cal > 0); } catch (e) { return false; }
   }
   /* ١) حفظ تلقائي لأي تغيير — v335: كل ثانيتين + فورًا بعد أي كتابة في التطبيق */
-  var pending = null;
+  var pending = null, lastRev = -1, idleAt = 0;
   function tick() {
     if (!sess()) return;
+    var rv = (window.__pump352 && typeof window.__pump352.rev === 'number') ? window.__pump352.rev : null;
+    if (rv !== null) {
+      if (rv !== lastRev) { lastRev = rv; idleAt = Date.now(); return; }      /* لسه بيتكتب: استنى */
+      if (!idleAt || Date.now() - idleAt < 5000) return;                       /* debounce ٥ ثواني */
+      idleAt = 0;
+      saveNow('change');
+      return;
+    }
+    /* من غير الطبقة: نسخة احتياطية بمقارنة خفيفة */
     var s = JSON.stringify(collect().data);
     if (s === last) return;
     if (!hasLocalPlan() && !collect().n) return;
@@ -426,10 +530,9 @@
     saveNow('change');
   }
   function watch() {
-    setInterval(tick, 2000);
-    document.addEventListener('change', function () { clearTimeout(pending); pending = setTimeout(tick, 800); }, true);
-    document.addEventListener('click', function () { clearTimeout(pending); pending = setTimeout(tick, 1500); }, true);
-    /* آخر فرصة قبل ما الصفحة تتقفل: بنبعت النسخة بـkeepalive */
+    setInterval(tick, 1500);
+    document.addEventListener('change', function () { clearTimeout(pending); pending = setTimeout(tick, 1200); }, true);
+    document.addEventListener('click', function () { clearTimeout(pending); pending = setTimeout(tick, 1800); }, true);
     window.addEventListener('pagehide', function () {
       try {
         var s = JSON.stringify(collect().data);

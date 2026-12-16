@@ -65,6 +65,7 @@
     return uidOf(tok) || GUEST;
   }
 
+  var rev = 0;                 /* v359: عدّاد تغييرات السجل — يمنع سيريالايز ٩ ميجا كل ثانيتين */
   var uid = readUid();
   var bootUid = uid;
   var sawAccount = uid !== GUEST;
@@ -262,6 +263,7 @@
         syncUid();
         var s = String(val);
         cache[k] = s;
+        rev++;
         if (uid === GUEST) guestDirty = 1;
         if (mode === 'ls') { try { _set.call(LS, k + '@u:' + uid, s); } catch (e) {} }
         else { queue(rowFor(uid, k), s); try { _rem.call(LS, k); } catch (e) {} }
@@ -285,6 +287,7 @@
       if (isLog(k)) {
         syncUid();
         delete cache[k];
+        rev++;
         if (mode === 'ls') { try { _rem.call(LS, k + '@u:' + uid); } catch (e) {} }
         else { delete pending[rowFor(uid, k)]; delRow(rowFor(uid, k)); try { _rem.call(LS, k); } catch (e) {} }
         return;
@@ -346,6 +349,7 @@
   };
   try { Object.defineProperty(window.__pump352, 'uid', { get: function () { return uid; } }); } catch (e) {}
   try { Object.defineProperty(window.__pump352, 'ready', { get: function () { return ready; } }); } catch (e) {}
+  try { Object.defineProperty(window.__pump352, 'rev', { get: function () { return rev; } }); } catch (e) {}
 
   /* ---------- ٧) التشغيل ---------- */
   claimLegacyLS();
