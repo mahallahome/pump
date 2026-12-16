@@ -16103,17 +16103,6 @@ window.PUMP_BC_BANK = Object.keys(window.PUMP_EG_BC).length + Object.keys(window
   var restoring = false;
   var restored = false;
 
-  /* v374: التاب المحفوظ بيتسجّل مع صاحب الحساب — أول دخول أو حساب تاني يبدأ من «خطتي» */
-  function uid() {
-    try {
-      var s = JSON.parse(localStorage.getItem('gymawi_sb') || 'null');
-      if (!s || !s.t) return '';
-      var p = String(s.t).split('.')[1];
-      if (!p) return '';
-      var j = JSON.parse(atob(p.replace(/-/g, '+').replace(/_/g, '/')));
-      return j.sub || '';
-    } catch (e) { return ''; }
-  }
   function read() {
     try {
       var d = JSON.parse(localStorage.getItem(KEY) || 'null');
@@ -16122,7 +16111,7 @@ window.PUMP_BC_BANK = Object.keys(window.PUMP_EG_BC).length + Object.keys(window
     return null;
   }
   function write(o) {
-    try { o.u = uid(); localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {}
+    try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {}
   }
   function el(n) { return document.getElementById('v' + n); }
   function activeTab() {
@@ -16172,8 +16161,6 @@ window.PUMP_BC_BANK = Object.keys(window.PUMP_EG_BC).length + Object.keys(window
 
   function canRestore() {
     if (!saved) return false;
-    var cu = uid();
-    if (cu && saved.u !== cu) return false;      /* v374: تاب حساب تاني أو أول دخول */
     if (!(Date.now() - (+saved.at || 0) < MAXAGE)) return false;
     var n = +saved.t;
     if (!n || n < 1 || n > 19 || FLOW[n]) return false;
@@ -16183,11 +16170,7 @@ window.PUMP_BC_BANK = Object.keys(window.PUMP_EG_BC).length + Object.keys(window
 
   function restore() {
     if (restored) return;
-    if (!canRestore()) {
-      restored = true;
-      try { if (uid() && (!saved || saved.u !== uid()) && typeof window.tab === 'function') window.tab(1); } catch (e) {}
-      return;
-    }
+    if (!canRestore()) { restored = true; return; }
     restored = true;
     restoring = true;
 

@@ -63,11 +63,10 @@
           var L2 = window.__pump352;
           var full = (L2 && L2.fullLog) ? L2.fullLog() : null;
           var win = !!(L2 && L2.windowed);
-          /* v369: المقارنة لازم تكون مع النسخة المعروضة قبل ما نستبدلها بالكامل، وإلا كنا
-             بنلغي الرفع دايمًا لما الطبقة بتعرض آخر ٣٠ يوم (v365 كان بيصفّر v بعد ما يحط فيه الكامل). */
-          var servedLen = (typeof v === 'string') ? v.length : 0;
-          if (typeof full === 'string' && full.length > servedLen + 200) v = full;
-          else if (win && (!full || (typeof full === 'string' && full.length <= servedLen + 200))) v = null;
+          if (typeof full === 'string' && full.length > (typeof v === 'string' ? v.length : 0)) v = full;
+          /* v365: لو الطبقة بتعرض آخر ٣٠ يوم والكامل مش في الذاكرة، منرفعش النسخة المقصوصة
+             (كانت بتمسح السجل الكامل على السيرفر) */
+          if (win && typeof full === 'string' && typeof v === 'string' && full.length <= v.length + 200) v = null;
         } catch (e) {}
       }
       if (typeof v !== 'string') continue;
@@ -457,7 +456,7 @@
         if (!savingEl) {
           savingEl = document.createElement('div');
           savingEl.id = 'pumpSaving';
-          savingEl.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:12px;bottom:auto;z-index:341;'   /* v370: كان تحت وبيتغطى بكارت السجل الكبير */
+          savingEl.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:340;'
             + 'padding:8px 16px;border-radius:999px;background:rgba(20,18,12,.92);border:1px solid rgba(233,197,101,.45);'
             + 'color:#e9c565;font-size:12.5px;font-weight:800;font-family:inherit';
           savingEl.textContent = 'بيتحفظ…';
@@ -576,6 +575,25 @@
   /* v365: الاسترجاع بقى مشروط بمحاولة واحدة لكل نوع، ومفيش فشل صامت:
      بنسترجع الخطة والسجل كل واحد لوحده، وبنعرض «بنسترجع بياناتك…» وأي فشل بيطلع برسالة وزر إعادة. */
   var restoreStop = 0, restoreCardEl = null, serverLogLen = 0, shrinkNoted = 0;
+  /* v378: العضو اللي عنده خطة أو سجل على السيرفر مش «جديد». أول ما الاسترجاع يرجّع أي
+     حاجة منهم، بنقفل الـintro والأونبوردينج وبنروح «خطتي» — مرة واحدة بس (flag)،
+     وبعد ما البيانات تتحقق فعلًا، مش على مجرد وجود جلسة. */
+  var arrived = 0;
+  function oldMemberArrived() {
+    if (arrived) return false;
+    var hasPlan = false, hasLog = false;
+    try { var g = JSON.parse(localStorage.getItem('gymawi') || 'null'); hasPlan = !!(g && g.T && +g.T.cal > 0); } catch (e) {}
+    try {
+      var full = (window.__pump352 && window.__pump352.fullLog) ? (window.__pump352.fullLog() || '') : '';
+      hasLog = full.length > 200 || (localStorage.getItem('gymawi_log') || '').length > 200;
+    } catch (e) {}
+    if (!hasPlan && !hasLog) return false;
+    arrived = 1;
+    try { var I = document.getElementById('intro'); if (I) { I.classList.add('gone'); I.style.display = 'none'; } document.body.classList.remove('intro-lock'); } catch (e) {}
+    try { var o = document.getElementById('onb'); if (o) { o.classList.remove('on'); o.style.display = 'none'; } } catch (e) {}
+    try { if (typeof window.tab === 'function') window.tab(1); } catch (e) {}
+    return true;
+  }
   function restoreMsg(on, msg, retry) {
     try {
       if (!document.body) return;
@@ -638,6 +656,9 @@
             if (tot > serverLogLen) serverLogLen = tot;
           } catch (e) {}
           try { st.logWrote = !!applyLogParts(r); } catch (e) {}
+          try {
+            window.__pumpRestoreDiag = { parts: (r.json.parts || []).length, chars: (function () { var t = 0; (r.json.parts || []).forEach(function (pt) { t += ((pt && pt.data && pt.data.gymawi_log) || '').length; }); return t; })(), imported: st.logWrote, at: Date.now() };
+          } catch (e) {}
         }
       }, function () {});
     }).then(function () {
@@ -650,14 +671,34 @@
       }
       try { sessionStorage.setItem(key, '1'); } catch (e) {}
       restoreMsg(false);
-      if (st.logWrote || wrote) setTimeout(function () { try { location.reload(); } catch (e) {} }, 500);
-      else if (!st.planData && local) saveNow('login-empty');
+      if (st.logWrote || wrote) {
+        /* v379: الريلود بعد ٥٠٠ مللي كان بيلغي كتابة السجل الكبير في IndexedDB قبل ما تخلص.
+           بنستنى الطول يستقر (لحد ٥ ثواني) وبعدين نعمل reload، وبعد كده نظبط الشاشة. */
+        var waited = 0, lastLen = -1, stableAt = 0;
+        var iv = setInterval(function () {
+          waited += 400;
+          var len = -1;
+          try { len = (window.__pump352 && window.__pump352.fullLog) ? (window.__pump352.fullLog() || '').length : -1; } catch (e) {}
+          var stable = (len > 0 && len === lastLen);
+          lastLen = len;
+          if (stable) stableAt += 400;
+          if ((stable && stableAt >= 400) || waited >= 5000) {
+            clearInterval(iv);
+            try { window.__pumpRestoreDiag = window.__pumpRestoreDiag || {}; window.__pumpRestoreDiag.settled = len; window.__pumpRestoreDiag.waited = waited; } catch (e) {}
+            try { oldMemberArrived(); } catch (e) {}
+            setTimeout(function () { try { location.reload(); } catch (e) {} }, 300);
+          }
+        }, 400);
+      } else {
+        try { oldMemberArrived(); } catch (e) {}
+        if (!st.planData && local) saveNow('login-empty');
+      }
     }, function () {
       restoreStop = 1;
       restoreMsg(true, 'مقدرناش نسترجع بياناتك من السيرفر. بياناتك على الجهاز زي ما هي.', true);
     });
   }
-  function restoreOnce() { restoreAll(false); }
+  function restoreOnce() { try { oldMemberArrived(); } catch (e) {} restoreAll(false); }
 
   watch();   /* v347: watch() مكانتش بتتنادى أصلًا، فالحفظ التلقائي كان بيعتمد على مؤقت الـ20 ثانية بس */
   setTimeout(function () { try { offerPlan(); } catch (e) {} }, 2500);

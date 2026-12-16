@@ -156,7 +156,7 @@
     var d = document.createElement('div');
     d.id = 'pumpBigLog';
     d.setAttribute('role', 'status');
-    d.style.cssText = 'position:fixed;left:10px;right:10px;top:58px;bottom:auto;z-index:335;padding:12px 14px;border-radius:14px;'   /* v371: كان تحت وبيغطي أزرار */
+    d.style.cssText = 'position:fixed;left:10px;right:10px;bottom:88px;z-index:335;padding:12px 14px;border-radius:14px;'
       + 'background:#1b1a12;border:1px solid rgba(233,197,101,.5);color:#f2efe7;font-size:13px;line-height:1.8;'
       + 'box-shadow:0 12px 30px rgba(0,0,0,.5);font-family:inherit';
     d.innerHTML = '<b>سجلك على الجهاز ' + mb + ' ميجا (' + days + ' يوم).</b>'
