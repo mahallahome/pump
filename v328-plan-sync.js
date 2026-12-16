@@ -207,6 +207,13 @@
       } catch (e) {}
       try { location.reload(); } catch (e) {}
     };
+    /* v392: الكارت ميفضلش معلّق — لو المستخدم ماختارش، بيفضل ظاهر ٨ ثواني وبعدها بيتشال
+       وبنمسح العرض (خطة السيرفر هي اللي بتفضل، وده الافتراضي الآمن). */
+    try {
+      setTimeout(function () {
+        try { if (document.getElementById('planOffer')) { d.remove(); localStorage.removeItem('pump_plan_local_offer'); } } catch (e) {}
+      }, 8000);
+    } catch (e) {}
   }
   function saveNow(reason) {
     var b = collect();
@@ -672,6 +679,8 @@
       }
       try { localStorage.setItem('pump_plan_local_offer', JSON.stringify({ at: Date.now(), data: keepLocal })); } catch (e) {}
     } else if (local) {
+      /* v392: مفيش تعارض — نمسح أي عرض قديم عشان الكارت مايظهرش من غير داعي */
+      try { localStorage.removeItem('pump_plan_local_offer'); } catch (e) {}
       return false;                 /* عنده خطته بالفعل */
     }
     try { Object.keys(safe).forEach(function (k) { localStorage.setItem(k, safe[k]); }); return true; } catch (e) { return false; }
@@ -694,6 +703,8 @@
     var local = hasLocalPlan();
     var st = { planOk: false, logOk: false, planData: null, logWrote: false };
     restoreMsg(true, 'بنسترجع بياناتك…', false);
+    /* v392: لو الاسترجاع اتأخر أكتر من ١٥ ثانية البانر ميفضلش معلّق للأبد */
+    try { setTimeout(function () { if (!restoreStop) restoreMsg(false); }, 15000); } catch (e) {}
     api('plan_get', {}).then(function (j) {
       serverChecked = true;
       if (j && j.ok) { st.planOk = true; st.planData = j.data || null; }
