@@ -181,6 +181,56 @@
       } catch (e) {}
     };
   }
+  /* v364: عضو عنده سجل كضيف وعمل حساب — بنسأله قبل ما ننقل (مش تلقائي) */
+  function guestLogOffer() {
+    if (uid === GUEST || mode !== 'idb' || !db) return;
+    try { if (_get.call(LS, 'pump_guest_log_skip@u:' + uid)) return; } catch (e) {}
+    var mine = (Object.prototype.hasOwnProperty.call(cache, 'gymawi_log') ? (cache.gymawi_log || '').length : 0);
+    var tq = db.transaction('kv', 'readonly').objectStore('kv').get(rowFor(GUEST, 'gymawi_log'));
+    tq.onsuccess = function () {
+      var g = tq.result;
+      if (typeof g !== 'string' || g.length < 200) return;
+      if (mine > g.length) return;                 /* عنده سجله بالفعل */
+      var days = 0;
+      try { days = Object.keys(JSON.parse(g)).length; } catch (e) { return; }
+      if (days < 1) return;
+      if (document.getElementById('pumpGuestLog')) return;
+      var d = document.createElement('div');
+      d.id = 'pumpGuestLog';
+      d.setAttribute('role', 'dialog');
+      d.style.cssText = 'position:fixed;left:10px;right:10px;bottom:88px;z-index:336;padding:14px;border-radius:14px;'
+        + 'background:#14201b;border:1px solid rgba(67,217,138,.55);color:#e6fff2;font-size:13.5px;line-height:1.8;'
+        + 'box-shadow:0 14px 34px rgba(0,0,0,.55);font-family:inherit';
+      d.innerHTML = '<b>عندك سجل على الجهاز (' + days + ' يوم) من قبل ما تعمل الحساب.</b>'
+        + '<div style="margin-top:4px;color:#b9d9c9">تحبه ينتقل لحسابك؟</div>'
+        + '<div style="margin-top:10px;display:flex;gap:8px">'
+        + '<button type="button" id="pumpGuestYes" style="flex:1;padding:11px 12px;border-radius:10px;border:0;background:#43d98a;color:#08281a;font:inherit;font-weight:800">انقله لحسابي</button>'
+        + '<button type="button" id="pumpGuestNo" style="padding:11px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:transparent;color:#b9d9c9;font:inherit">لا</button>'
+        + '</div>';
+      document.body.appendChild(d);
+      document.getElementById('pumpGuestNo').onclick = function () {
+        try { _set.call(LS, 'pump_guest_log_skip@u:' + uid, '1'); } catch (e) {}
+        try { d.remove(); } catch (e) {}
+      };
+      document.getElementById('pumpGuestYes').onclick = function () {
+        try {
+          var dst = rowFor(uid, 'gymawi_log');
+          putRow(dst, g);
+          delRow(rowFor(GUEST, 'gymawi_log'));
+          var names = [];
+          for (var i = 0; i < LS.length; i++) { var k = LS.key(i); if (k && k.indexOf('@u:' + GUEST) > -1) names.push(k); }
+          for (var j = 0; j < names.length; j++) {
+            var b = names[j], v = _get.call(LS, names[j]);
+            var to = b.slice(0, b.length - ('@u:' + GUEST).length) + '@u:' + uid;
+            try { if (typeof v === 'string' && _get.call(LS, to) === null) _set.call(LS, to, v); _rem.call(LS, b); } catch (e) {}
+          }
+        } catch (e) {}
+        try { d.remove(); } catch (e) {}
+        setTimeout(function () { try { location.reload(); } catch (e) {} }, 200);
+      };
+    };
+  }
+
   function applyWindow(raw) {
     if (typeof raw !== 'string' || raw.length <= BIG) return raw;
     var w = sliceWindow(raw);
@@ -244,6 +294,20 @@
         }
         purgePlain();
         ready = true;
+        /* v364: الكامل بيتحمّل من النسخة الاحتياطية عند الإقلاع (من غير ما يتعرض) */
+        try {
+          var tb = db.transaction('kv', 'readonly'), ob = tb.objectStore('kv');
+          var gb = ob.get(rowFor(uid, 'gymawi_log_backup'));
+          gb.onsuccess = function () {
+            try {
+              var bk = gb.result;
+              if (typeof bk !== 'string' || !bk) return;
+              var served = Object.prototype.hasOwnProperty.call(cache, 'gymawi_log') ? (cache.gymawi_log || '').length : 0;
+              if (bk.length > served) { fullRaw = bk; fullObj = null; windowed = true; }
+            } catch (e) {}
+          };
+        } catch (e) {}
+        setTimeout(function () { try { guestLogOffer(); } catch (e) {} }, 900);
         try {
           var st = null;
           var rq2 = st2 => 0;
