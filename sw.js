@@ -1,11 +1,11 @@
 /* بمب (Pump) service worker — offline app shell */
-var CACHE = 'pump-v394a';
+var CACHE = 'pump-v395a';
 var SHELL = [
 './',
 'v293-navfix.js?v=293',
 'v289-errhook.js?v=289',
 'v64-hits.js?v=290',
-'app278-rest.js?v=325',
+'app278-rest.js?v=395',
 'v72-meals-more.js?v=152',
 'og-cover.jpg',
 'manifest.webmanifest',
