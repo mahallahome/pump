@@ -1,0 +1,151 @@
+1000|Blackberries
+1001|Dried apricots
+1002|Dried peach
+1003|Medjool dates
+1004|Siwi dates
+1005|Khalas dates
+1006|Fresh coconut
+1007|Dried pineapple
+1008|Barhoumi figs
+1009|Dried banana
+1010|Cinnamon apple slices
+1011|Caramel popcorn
+1012|Salty biscuits
+1013|Rice crackers
+1014|Hot cocoa
+1015|Jelly sweets
+1016|Apple sauce
+1017|Green melon
+1018|Pomegranate seeds
+1019|Papaya
+1020|Dried guava
+1021|Mango slices
+1022|Watermelon cubes
+1023|Golden kiwi
+1024|Fresh pear
+1025|Fresh apricots
+1026|Sweet cherries
+1027|Sweet mandarin
+1028|Honey granola bar
+1029|Light rice pudding
+1030|Popcorn in light oil
+1031|Square of dark chocolate
+1032|Piece of milk chocolate
+1033|Hummus with carrot sticks
+1034|Cucumber sticks
+1035|Cherry tomatoes
+1036|Green olives
+1037|Pickled cucumber
+1038|Mixed vegetable juice
+1039|Tomato juice
+1040|Coconut water
+1041|Herbal tea with honey
+1042|Dark chocolate with almonds
+1043|Tahini date balls
+1044|Seed mix
+1045|Oat bites
+1046|Roasted pumpkin seeds
+1047|Apple with peanut butter
+1048|Fruity yogurt flakes
+1049|Protein popcorn
+1050|Pad thai
+1051|Pad see ew
+1052|Thai green curry
+1053|Light fettuccine Alfredo
+1054|Beef lasagna
+1055|Vegetable risotto
+1056|Bolognese
+1057|Aleppo kebab
+1058|Beef shawarma plate
+1059|Beef biryani
+1060|Shrimp curry with rice
+1061|Chinese shrimp fried rice
+1062|Thai fried rice
+1063|Chinese lemon chicken
+1064|Spring rolls
+1065|Vegetable tempura
+1066|Nigiri sushi
+1067|Kimchi
+1068|Beef bulgogi
+1069|Chicken gyotchi
+1070|Vegetable ramen
+1071|Chicken taco
+1072|Chicken quesadilla
+1073|Chicken enchilada
+1074|Chicken chili
+1075|Jambalaya
+1076|Cajun chicken
+1077|Hummus with meat
+1078|Aleppo kibbeh
+1079|Calzone
+1080|Beef in brown sauce
+1081|Spiced potato wedges
+1082|Taco salad
+1083|Chicken satay with sauce
+1084|Rice noodles with vegetables
+1085|Seafood paella
+1086|Chicken schnitzel
+1087|Beef gyro plate
+1088|Falafel plate with tahini
+1089|Spanish shakshuka
+1090|Cooked French vegetables
+1091|Beef bourguignon
+1092|Chicken tinga
+1093|Tuna poke bowl
+1094|Grilled chicken sandwich
+1095|Tuna sandwich with light mayo
+1096|Qareesh cheese sandwich
+1097|Halloumi sandwich
+1098|Kofta sandwich
+1099|Smoked salmon sandwich
+1100|Avocado and egg sandwich
+1101|Cheese and zaatar sandwich
+1102|Chicken lettuce wrap
+1103|Hummus wrap
+1104|Grilled vegetable wrap
+1105|Small pizza wrap
+1106|Chicken baguette
+1107|Chicken cheese toast
+1108|Turkey and cheese sandwich
+1109|Sardine sandwich
+1110|Egg and cheese sandwich
+1111|Light falafel sandwich
+1112|Shrimp wrap
+1113|Meat sandwich on bread
+1114|Chicken sandwich on baladi bread
+1115|Liver sandwich on bread
+1116|Cheese and vegetable sandwich
+1117|Black coffee
+1118|Coffee with milk
+1119|Black tea
+1120|Cinnamon milk
+1121|Matcha latte
+1122|Cocoa with milk
+1123|Carrot juice
+1124|Pineapple juice
+1125|Grape juice
+1126|Lemonade
+1127|Barley water
+1128|Liquorice drink
+1129|Mango milk juice
+1130|Vegetable juice with lemon
+1131|Dark chocolate milk
+1132|Iced lemon tea
+1133|Water with mint and lemon
+1134|Light chocolate cake
+1135|Carrot cake
+1136|Banana cake
+1137|Oat cookies
+1138|Chocolate brownie
+1139|Chocolate mousse
+1140|Vanilla pudding
+1141|Lemon tart
+1142|Crepe with sugar
+1143|Ginger biscuits
+1144|Custard
+1145|Mille-feuille
+1146|Eclair
+1147|Berry muffin
+1148|Scones
+1149|Small piece of baklava
+1150|Malban cube

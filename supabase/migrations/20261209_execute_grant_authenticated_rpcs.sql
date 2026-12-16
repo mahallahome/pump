@@ -1,0 +1,43 @@
+-- 20261209_execute_grant_authenticated_rpcs.sql
+--
+-- Why this file exists
+-- --------------------
+-- The admin panel (/admin on pump-app.pages.dev) approves and rejects payments by calling
+-- the PostgREST RPCs public.approve_request(uuid) and public.reject_request(uuid) with the
+-- admin's own session JWT. That JWT runs as the `authenticated` role, not service_role.
+--
+-- 20261209_execute_grant_hardening.sql revoked EXECUTE on every SECURITY DEFINER function
+-- in public from anon and authenticated and re-granted it to a named list. approve_request
+-- and reject_request were not on that list, so both buttons started failing with
+-- 42501 "permission denied for function ..." and no paying customer could be activated
+-- from the site. This migration puts back only those two grants.
+--
+-- Why granting `authenticated` is safe
+-- ------------------------------------
+-- Both functions are SECURITY DEFINER and each one opens with
+--   if not public.is_admin() then return jsonb_build_object('ok', false, 'error', 'forbidden');
+-- where public.is_admin() checks `exists (select 1 from public.admins where user_id = auth.uid())`.
+-- A signed-in member who is not an admin gets {"ok":false,"error":"forbidden"} and nothing happens.
+--
+-- approve_request also takes nothing about money from the caller: no amount, no days, no
+-- pro_until. It locks the payment_requests row, reads `days` from that row, marks it
+-- approved, writes the audit row in public.codes and extends profiles.pro_until by that
+-- many days in one transaction. reject_request only flips a row from 'new' to 'rejected'.
+--
+-- anon stays revoked. Neither function is reachable without a signed-in JWT.
+
+grant execute on function public.approve_request(uuid) to authenticated;
+grant execute on function public.reject_request(uuid) to authenticated;
+
+-- Do NOT add these to the list above. They are service_role-only on purpose: each takes
+-- the target uid from the caller (and pump_extend_pro takes the number of days too), so
+-- granting them to authenticated would let a member act on, or grant PRO to, an account
+-- of their choosing:
+--   public.doctor_consume(p_uid uuid, p_limit integer, p_global integer)
+--   public.doctor_refund(p_uid uuid)
+--   public.doctor_usage_prune()
+--   public.meal_consume(p_uid uuid, p_limit integer, p_global integer)
+--   public.meal_refund(p_uid uuid)
+--   public.pump_extend_pro(p_uid uuid, p_days integer)
+--   public.pump_log_rejected_payment()
+--   public.pump_backups_touch()   -- SECURITY INVOKER, not called by the front-end

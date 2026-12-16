@@ -1,0 +1,152 @@
+0|Flat bench press
+1|Incline bench press
+2|Decline bench press
+3|Close-grip bench press
+4|Flat dumbbell press
+5|Incline dumbbell press
+6|Decline dumbbell press
+7|Dumbbell floor press
+8|Flat dumbbell fly
+9|Incline dumbbell fly
+10|Dumbbell pullover
+11|Neutral-grip dumbbell press
+12|Deadlift
+13|Barbell row
+14|Underhand barbell row
+15|Pendlay row
+16|Barbell shrug
+17|Good morning
+18|One-arm dumbbell row
+19|Chest-supported dumbbell row
+20|Two-arm dumbbell row
+21|Dumbbell shrug
+22|Dumbbell rear-delt fly
+23|Standing barbell shoulder press
+24|Seated barbell shoulder press
+25|Barbell upright row
+26|Behind-the-neck press
+27|Seated dumbbell shoulder press
+28|Arnold press
+29|Lateral raise
+30|Front raise
+31|Bent-over rear-delt raise
+32|Straight-bar curl
+33|EZ-bar curl
+34|Wide-grip barbell curl
+35|Close-grip barbell curl
+36|Reverse barbell curl
+37|Standing dumbbell curl
+38|Alternating dumbbell curl
+39|Incline dumbbell curl
+40|Hammer curl
+41|Concentration curl
+42|EZ-bar French press
+43|Overhead EZ-bar French press
+44|Overhead dumbbell triceps extension
+45|Triceps kickback
+46|Lying dumbbell French press
+47|Close-grip dumbbell press
+48|Back squat
+49|Front squat
+50|Barbell lunge
+51|Barbell hip thrust
+52|Goblet squat
+53|Dumbbell lunge
+54|Dumbbell step-up
+55|Dumbbell glute bridge
+56|Bulgarian split squat
+57|Romanian deadlift
+58|Stiff-leg deadlift
+59|Dumbbell Romanian deadlift
+60|Single-leg deadlift
+61|Standing barbell calf raise
+62|Standing dumbbell calf raise
+63|Seated dumbbell calf raise
+64|Barbell rollout
+65|Landmine twist
+66|Dumbbell crunch
+67|Dumbbell side bend
+68|Russian twist with dumbbell
+69|Farmer's carry
+70|Leg raise with dumbbell between feet
+71|Barbell wrist curl
+72|Reverse barbell wrist curl
+73|Dumbbell wrist curl
+74|Reverse-grip bench press
+75|Incline close-grip bench press
+76|Paused bench press
+77|Decline dumbbell fly
+78|Dumbbell floor fly
+79|Rack pull
+80|Sumo deadlift
+81|T-bar row (landmine)
+82|Seal row on bench
+83|Dumbbell deadlift
+84|Meadows row
+85|Dumbbell pullover for back
+86|Push press
+87|Barbell Z-press from the floor
+88|One-arm dumbbell shoulder press
+89|Dumbbell Z-press from the floor
+90|Dumbbell upright row
+91|Barbell preacher curl
+92|Dumbbell preacher curl
+93|JM press
+94|Tate press
+95|One-arm overhead dumbbell extension
+96|Zercher squat
+97|Box squat
+98|Paused squat
+99|Barbell hack squat
+100|Reverse barbell lunge
+101|Reverse dumbbell lunge
+102|Walking dumbbell lunge
+103|Dumbbell sumo squat
+104|Dumbbell hip thrust
+105|Dumbbell crunch on chest
+106|Wide-grip lat pulldown
+107|Close-grip lat pulldown
+108|Underhand lat pulldown
+109|Close-grip seated cable row
+110|Wide-grip seated cable row
+111|Straight-arm pulldown
+112|Face pull
+113|Cable upright row
+114|Standing cable chest press
+115|Barbell triceps pushdown
+116|Rope triceps pushdown
+117|Reverse-grip triceps pushdown
+118|Overhead rope triceps extension
+119|Cable barbell curl
+120|Cable rope hammer curl
+121|Chest press machine
+122|Shoulder press machine
+123|Wide-grip lat pulldown machine
+124|Neutral-grip lat pulldown machine
+125|Seated row machine
+126|Leg extension
+127|Seated leg curl
+128|Standing calf raise machine
+129|Seated calf raise machine
+130|Ab crunch machine
+131|Smith machine squat
+132|Smith machine bench press
+133|Smith machine incline bench press
+134|Seated Smith machine shoulder press
+135|Smith machine Romanian deadlift
+136|Smith machine lunge
+137|High-to-low cable fly
+138|Low-to-high cable fly
+139|Mid cable fly
+140|Pec deck fly machine
+141|One-arm cable lateral raise
+142|Machine lateral raise
+143|Hip abduction machine
+144|Hip adduction machine
+145|Standing cable hip abduction
+146|Dumbbell side lunge
+147|High-to-low cable woodchop
+148|Low-to-high cable woodchop
+149|Assisted pull-up machine
+150|Assisted dip machine
+151|Leg press

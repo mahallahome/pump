@@ -1,0 +1,287 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<script>
+/* Moved: the app now lives at https://pump-app.pages.dev
+   On the old GitHub Pages address this sends you there, carrying this browser's saved
+   data across once (a different address means different storage). On the new address
+   it does nothing. */
+(function(){
+  try {
+    if (location.hostname !== 'mahallahome.github.io') return;
+    var T = 'https://pump-app.pages.dev';
+    var path = location.pathname.replace(/^\/pump\/?/, '/');
+    var q = location.search || ''; q = q ? q + '&moved=1' : '?moved=1';
+    var hash = location.hash || '';
+    if (!hash) {
+      var seen = null; try { seen = localStorage.getItem('pump_exported'); } catch (e) {}
+      if (!seen) {
+        var KEYS = ['gymawi_log','gymawi_prog','gymawi_gym','gymawi_ramadan','gymawi_shop','gymawi_chl','gymawi_custom','gymawi_badges','gymawi_smart','gymawi_remind','gymawi_remind_fired','gymawi_lw_rest','gymawi_rest','gymawi_w','gymawi_chat','gymawi_h','gymawi_d','gymawi_water','cust','gymawi_lang','gymawi_ref','gymawi_refer','gymawi_refby','gymawi_seen','gymawi_checkin','gymawi','pump_owner'];
+        var d = {}, n = 0;
+        KEYS.forEach(function(k){ var v = null; try { v = localStorage.getItem(k); } catch (e) {} if (typeof v === 'string') { d[k] = v; n++; } });
+        if (n) { hash = '#import=' + btoa(unescape(encodeURIComponent(JSON.stringify(d)))).replace(/\+/g,'-').replace(/\//g,'_'); }
+        try { localStorage.setItem('pump_exported','1'); } catch (e) {}
+      }
+    }
+    location.replace(T + path + q + hash);
+  } catch (e) {}
+})();
+</script>
+
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://gipkthnbydelqnfwpjao.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pump · لوحة المدرب</title>
+<style>
+:root{--bg:#0b1020;--card:#131a2e;--ink:#eef1f8;--mute:#8e99b3;--line:#232d49;--acc:#d6b46a;--accfg:#0b1020;--soft:#1a2340}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;padding:16px;max-width:560px;margin:auto}
+h1{font-size:20px;margin:6px 0 14px;display:flex;align-items:center;gap:10px}
+.b{background:linear-gradient(135deg,#f0d38d,#c9a55a);color:var(--accfg);font-size:11px;font-weight:800;padding:3px 10px;border-radius:20px;letter-spacing:1.5px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+input{width:100%;background:var(--soft);border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:12px;font-size:15px;margin:5px 0;font-family:inherit}
+button{background:linear-gradient(135deg,#f0d38d,#c9a55a);color:var(--accfg);border:0;border-radius:12px;padding:12px 14px;font-weight:700;font-size:15px;font-family:inherit;cursor:pointer;width:100%;margin-top:6px}
+button.o{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+button.s{padding:6px 10px;font-size:13px;width:auto;margin:0}
+.sub{color:var(--mute);font-size:13px;line-height:1.8}
+.it{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.it:first-child{border-top:0}
+.big{font-size:30px;font-weight:800;letter-spacing:4px;text-align:center;color:var(--acc);direction:ltr;margin:8px 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stats b{font-size:20px;color:var(--acc);display:block}
+.stats span{color:var(--mute);font-size:11px}
+.tag{background:var(--soft);border:1px solid var(--line);border-radius:99px;padding:2px 8px;font-size:11px;color:var(--mute)}
+.bar{height:8px;border-radius:99px;background:var(--soft);overflow:hidden;margin:4px 0 10px}
+.bar i{display:block;height:100%;background:var(--acc)}
+a{color:var(--acc)}
+.row{display:flex;gap:8px}
+.hide{display:none}
+h2{font-size:17px;margin:4px 0 10px}
+h3{font-size:14px;margin:10px 0 6px;color:var(--acc)}
+em{color:var(--mute);font-style:normal;font-size:12px}
+</style></head><body>
+<h1><span class="b">PUMP</span> لوحة المدرب</h1>
+<div id="msg" class="sub" style="text-align:center"></div>
+
+<div id="authbox" class="c hide">
+<h2>دخول المدرب</h2>
+<input id="em" type="email" placeholder="الإيميل" dir="ltr">
+<input id="pw" type="password" placeholder="كلمة السر (6 حروف على الأقل)" dir="ltr">
+<button onclick="login(1)">دخول</button>
+<button class="o" onclick="login(0)">حساب جديد</button>
+<p class="sub">الحساب ده خاص بيك كمدرب — مش حساب اللاعبين.</p>
+</div>
+
+<div id="newgym" class="c hide">
+<h2>أنشئ صفحة الجيم بتاعتك</h2>
+<input id="gname" placeholder="اسم الجيم (مثال: جيم الأبطال)">
+<button onclick="mkGym()">أنشئ واحصل على كود الانضمام</button>
+</div>
+
+<div id="dash" class="hide">
+<div class="c">
+<h2 id="dname"></h2>
+<p class="sub">ادّي الكود ده للاعبين — يدخلوه من تبويب «جيمي» في التطبيق:</p>
+<div class="big" id="dcode"></div>
+<button class="o s" onclick="cpCode()">انسخ الكود</button>
+</div>
+<div class="c">
+<div class="stats">
+<div><b id="stMem">0</b><span>لاعب</span></div>
+<div><b id="stAct">0</b><span>نشط آخر ٧ أيام</span></div>
+<div><b id="stLogs">0</b><span>تمرينة مسجلة (٣٠ يوم)</span></div>
+</div>
+</div>
+<div class="c">
+<h2>اللاعبين</h2>
+<div id="mlist"></div>
+</div>
+<div class="c hide" id="mdetail">
+<h2 id="mdname"></h2>
+<div id="mdbody"></div>
+</div>
+<button class="o" onclick="logout()">تسجيل خروج</button>
+</div>
+
+<script>
+var URL_='https://gipkthnbydelqnfwpjao.supabase.co';
+var ANON='sb_publishable_ZQ4w9gc5DG9a6E7Sb4rluw_T8-tRcUz';
+var SBKEY='gymawi_coach_sb';
+
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function msg(t){$('msg').textContent=t||'';}
+function sess(){try{return JSON.parse(localStorage.getItem(SBKEY)||'null');}catch(e){return null;}}
+function saveSess(s){try{s?localStorage.setItem(SBKEY,JSON.stringify(s)):localStorage.removeItem(SBKEY);}catch(e){}}
+function H(tok){var h={'apikey':ANON,'Content-Type':'application/json'};if(tok)h['Authorization']='Bearer '+tok;return h;}
+
+function tok(){
+  var s=sess();
+  if(!s)return Promise.resolve(null);
+  if(s.e-Date.now()>60000)return Promise.resolve(s.t);
+  return fetch(URL_+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:H(),body:JSON.stringify({refresh_token:s.r})})
+    .then(function(r){return r.json();}).then(function(j){
+      if(!j.access_token){saveSess(null);return null;}
+      s={t:j.access_token,r:j.refresh_token,e:Date.now()+j.expires_in*1000,em:s.em};
+      saveSess(s);return s.t;
+    }).catch(function(){return s.t;});
+}
+
+function login(isIn){
+  var em=$('em').value.trim(),pw=$('pw').value;
+  if(!em||pw.length<6){msg('اكتب الإيميل وكلمة سر 6 حروف على الأقل.');return;}
+  msg('لحظة…');
+  fetch(URL_+(isIn?'/auth/v1/token?grant_type=password':'/auth/v1/signup'),{method:'POST',headers:H(),body:JSON.stringify({email:em,password:pw})})
+    .then(function(r){return r.json();}).then(function(j){
+      if(j.access_token){
+        saveSess({t:j.access_token,r:j.refresh_token,e:Date.now()+j.expires_in*1000,em:em});
+        msg('');boot();
+      }else{
+        msg(j.error_description||j.msg||j.message||'حصل خطأ — جرب تاني.');
+      }
+    }).catch(function(){msg('مشكلة في الاتصال.');});
+}
+
+function logout(){saveSess(null);location.reload();}
+
+function uid(t){try{return JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub;}catch(e){return null;}}
+
+var GYM=null,MEMBERS=[],LOGS={};
+
+function mkGym(){
+  var n=$('gname').value.trim();
+  if(n.length<2){msg('اكتب اسم الجيم.');return;}
+  tok().then(function(t){
+    if(!t){msg('سجّل دخولك تاني.');return;}
+    var code='GYMAWI-'+Math.random().toString(36).slice(2,6).toUpperCase();
+    fetch(URL_+'/rest/v1/gyms',{method:'POST',headers:Object.assign(H(t),{'Prefer':'return=representation'}),body:JSON.stringify({owner_user_id:uid(t),name:n,code:code})})
+      .then(function(r){return r.json();}).then(function(j){
+        if(j&&j[0]&&j[0].id){GYM=j[0];msg('');drawDash();}
+        else msg(j.message||'مشكلة في إنشاء الجيم — جرب تاني.');
+      }).catch(function(){msg('مشكلة في الاتصال.');});
+  });
+}
+
+function cpCode(){
+  var c=$('dcode').textContent;
+  if(navigator.clipboard)navigator.clipboard.writeText(c);
+  msg('اتنسخ ✅');setTimeout(function(){msg('');},1500);
+}
+
+function loadGym(){
+  return tok().then(function(t){
+    if(!t)return;
+    return fetch(URL_+'/rest/v1/gyms?select=*&owner_user_id=eq.'+uid(t)+'&order=created_at.asc&limit=1',{headers:H(t)})
+      .then(function(r){return r.json();}).then(function(j){if(j&&j[0])GYM=j[0];});
+  });
+}
+
+function loadMembers(){
+  return tok().then(function(t){
+    if(!t||!GYM)return;
+    return fetch(URL_+'/rest/v1/gym_members?select=*&gym_id=eq.'+GYM.id+'&order=joined_at.desc',{headers:H(t)})
+      .then(function(r){return r.json();}).then(function(j){MEMBERS=j||[];});
+  });
+}
+
+function loadAllLogs(){
+  return tok().then(function(t){
+    if(!t||!GYM)return;
+    return fetch(URL_+'/rest/v1/member_logs?select=*&order=day.desc&limit=2000',{headers:H(t)})
+      .then(function(r){return r.json();}).then(function(j){
+        LOGS={};
+        (j||[]).forEach(function(r){
+          if(!LOGS[r.user_id])LOGS[r.user_id]=[];
+          LOGS[r.user_id].push(r);
+        });
+      });
+  });
+}
+
+function isoDaysAgo(n){var d=new Date(Date.now()-n*864e5);return d.toISOString().slice(0,10);}
+
+function drawDash(){
+  $('authbox').className='c hide';
+  $('newgym').className='c hide';
+  $('dash').className='';
+  $('dname').textContent=GYM.name;
+  $('dcode').textContent=GYM.code;
+  $('stMem').textContent=MEMBERS.length;
+  var cut7=isoDaysAgo(7),cut30=isoDaysAgo(30),act=0,logs30=0;
+  MEMBERS.forEach(function(m){
+    var rows=LOGS[m.user_id]||[];
+    if(rows.some(function(r){return r.day>=cut7;}))act++;
+    logs30+=rows.filter(function(r){return r.day>=cut30&&r.log;}).length;
+  });
+  $('stAct').textContent=act;
+  $('stLogs').textContent=logs30;
+  var h='';
+  if(!MEMBERS.length)h='<p class="sub">لسه مفيش لاعبين — ابعت الكود لأول لاعب.</p>';
+  MEMBERS.forEach(function(m){
+    var rows=LOGS[m.user_id]||[];
+    var last=rows.length?rows[0].day:'—';
+    var wRows=rows.filter(function(r){return r.prog&&r.prog.kg;});
+    var wTxt=wRows.length?('آخر وزن: '+wRows[0].prog.kg+' كجم'):'';
+    h+='<div class="it"><div><b>'+esc(m.email||m.user_id.slice(0,8))+'</b><br><em>انضم '+esc((m.joined_at||'').slice(0,10))+' · آخر نشاط: '+esc(last)+(wTxt?' · '+esc(wTxt):'')+'</em></div>'+
+       '<button class="o s" onclick="showMember(\''+esc(String(m.user_id).replace(/[^0-9a-f-]/gi,''))+'\')">التفاصيل</button></div>';
+  });
+  $('mlist').innerHTML=h;
+  $('mdetail').className='c hide';
+}
+
+function showMember(u){
+  var m=null;
+  MEMBERS.forEach(function(x){if(x.user_id===u)m=x;});
+  var rows=(LOGS[u]||[]);
+  $('mdname').textContent=esc((m&&m.email)||u.slice(0,8));
+  var h='';
+  /* weight line */
+  var w=rows.filter(function(r){return r.prog&&r.prog.kg;});
+  if(w.length){
+    var first=w[w.length-1],last=w[0],chg=Math.round((last.prog.kg-first.prog.kg)*10)/10;
+    h+='<h3>الوزن</h3><div class="stats"><div><b>'+esc(last.prog.kg)+'</b><span>حالي (كجم)</span></div><div><b>'+(chg>0?'+':'')+chg+'</b><span>التغير</span></div><div><b>'+w.length+'</b><span>تسجيلة</span></div></div>';
+  }
+  /* measurements */
+  var mrows=rows.filter(function(r){return r.prog&&r.prog.meas;});
+  if(mrows.length){
+    var me=mrows[0].prog.meas;
+    h+='<h3>أحدث المقاسات (سم)</h3><p class="sub">'+Object.keys(me).map(function(k){return esc(k)+': '+esc(me[k]);}).join(' · ')+'</p>';
+  }
+  /* workouts */
+  var wl=rows.filter(function(r){return r.log&&r.log.length;}).slice(0,14);
+  h+='<h3>آخر التمارين</h3>';
+  if(!wl.length)h+='<p class="sub">لسه مفيش تمارين مسجلة.</p>';
+  wl.forEach(function(r){
+    var vol=0;
+    r.log.forEach(function(ex){ex.sets.forEach(function(s){vol+=(+s[0]||0)*(+s[1]||0);});});
+    h+='<div class="it"><div><b>'+esc(r.day)+'</b><br><em>'+r.log.map(function(ex){
+      return esc(ex.n)+' ('+ex.sets.map(function(s){return esc(s[0])+'×'+esc(s[1]);}).join(' · ')+')';
+    }).join('<br>')+'</em></div><div class="tag">'+Math.round(vol)+' كجم</div></div>';
+  });
+  $('mdbody').innerHTML=h;
+  $('mdetail').className='c';
+  $('mdetail').scrollIntoView({behavior:'smooth'});
+}
+
+function boot(){
+  var s=sess();
+  if(!s){
+    $('authbox').className='c';
+    $('newgym').className='c hide';
+    $('dash').className='hide';
+    return;
+  }
+  msg('بنحمّل…');
+  loadGym().then(function(){
+    if(!GYM){
+      msg('');
+      $('authbox').className='c hide';
+      $('newgym').className='c';
+      $('dash').className='hide';
+      return;
+    }
+    Promise.all([loadMembers(),loadAllLogs()]).then(function(){
+      msg('');
+      drawDash();
+    });
+  });
+}
+
+boot();
+</script></body></html>

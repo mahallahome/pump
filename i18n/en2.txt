@@ -1,0 +1,200 @@
+200|Fried fish
+201|Alexandrian liver
+202|Sausage
+203|Luncheon meat
+204|Beef burger
+205|Hawawshi
+206|Chicken shawarma
+207|Egg whites
+208|Egg omelette
+209|Low-fat white cheese
+210|Roumi cheese
+211|Mozzarella cheese
+212|Triangle cheese
+213|Whole milk
+214|Skim milk
+215|Plain yogurt
+216|Milk powder
+217|Casein protein
+218|Tofu
+219|Boiled chickpeas
+220|Hummus el-sham (spiced chickpeas)
+221|Boiled lentils
+222|Boiled black-eyed peas
+223|White beans
+224|Fried ta'meya
+225|Tahini
+226|Peanuts
+227|Almonds
+228|Walnuts
+229|Cashews
+230|Pistachios
+231|Hazelnuts
+232|Fino bread
+233|Shami bread
+234|White toast
+235|Brown toast
+236|Feteer meshaltet
+237|Corn flakes
+238|Granola
+239|Cooked basmati rice
+240|Rice with vermicelli
+241|Koshari
+242|Pasta with bechamel
+243|Pasta with red sauce
+244|Fried potatoes
+245|Molokhia
+246|Okra in tomato sauce
+247|Peas with carrots
+248|Green beans in tomato sauce
+249|Stuffed vine leaves
+250|Stuffed cabbage
+251|Stuffed zucchini
+252|Stuffed peppers
+253|Mesaka'a
+254|Lentil soup
+255|Vegetable soup
+256|Pizza
+257|Cucumber
+258|Tomato
+259|Arugula
+260|Boiled broccoli
+261|Cooked zucchini
+262|Carrots
+263|Cooked spinach
+264|Cauliflower
+265|Lettuce
+266|Grilled eggplant
+267|Bell pepper
+268|Onion
+269|Apple
+270|Orange
+271|Mango
+272|Grapes
+273|Watermelon
+274|Melon
+275|Strawberries
+276|Guava
+277|Pomegranate
+278|Fresh figs
+279|Peach
+280|Pear
+281|Pineapple
+282|Mandarin
+283|Kiwi
+284|Apricots
+285|Avocado
+286|Honey
+287|Sugar
+288|Halawa tahini
+289|Basbousa
+290|Konafa
+291|Dark chocolate
+292|Milk chocolate
+293|Biscuits
+294|Chips
+295|Soft drink
+296|Orange juice
+297|Butter
+298|Ghee
+299|Mayonnaise
+300|Eshta (cream)
+301|Chicken liver
+302|Chicken gizzards
+303|Boiled trotters
+304|Basturma
+305|Fesikh
+306|Cooked crab
+307|Grilled salmon
+308|Grilled lamb
+309|Shakshuka
+310|Fried egg
+311|Foul with oil and lemon
+312|Basara
+313|Stuffed mumbar
+314|Roz mo'ammar (rice with milk)
+315|Okra tagine with meat
+316|Feta cheese
+317|Mesh cheese
+318|Olives
+319|Pickles
+320|Tahini salad
+321|Baba ghanoush
+322|Foul sandwich
+323|Cooked freekeh
+324|Cooked bulgur
+325|Mashed potato
+326|Oven potatoes
+327|Shamsi bread
+328|Breadcrumbs
+329|Cooked wholewheat pasta
+330|Radish
+331|Turnip
+332|Beetroot
+333|Boiled taro
+334|Artichoke
+335|Garlic
+336|Cabbage
+337|Butternut squash
+338|Fresh dates
+339|Raisins
+340|Prunes
+341|Dried figs
+342|Qamar al-din (apricot sheet)
+343|Coconut
+344|Berries
+345|Lemon
+346|Cherries
+347|Grapefruit
+348|Prickly pear
+349|Plums
+350|Kahk
+351|Maamoul
+352|Cake
+353|Ice cream
+354|Doughnut
+355|Malban
+356|Tea with milk and sugar
+357|Turkish coffee with sugar
+358|Hibiscus with sugar
+359|Lemonade
+360|Strawberry juice
+361|Cooked quinoa
+362|Chia seeds
+363|Flax seeds
+364|Cooked yellow lentils
+365|Mujadara (lentils and rice)
+366|Yellow rice
+367|Chicken kabsa
+368|Lamb mandi
+369|Maqluba
+370|Mansaf
+371|Musakhan
+372|Shish tawook
+373|Lahm b'ajin
+374|Tabbouleh
+375|Fattoush
+376|Labneh
+377|Zaatar manakish
+378|Fried kibbeh
+379|Sambousek
+380|Harira (soup)
+381|Cooked couscous
+382|Meat and vegetable tagine
+383|Harees (wheat and meat)
+384|Pasta carbonara
+385|Chicken curry
+386|Vegetable fried rice
+387|Sushi (salmon roll)
+388|Burrito
+389|Grilled chicken sandwich
+390|Greek salad
+391|Cooked oats
+392|Skyr (high-protein yogurt)
+393|Kefir
+394|Soy milk
+395|Almond milk
+396|Kale
+397|Aish ghorab (small Egyptian flatbread)
+398|Cod
+399|Energy drink

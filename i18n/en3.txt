@@ -1,0 +1,200 @@
+400|Chicken with rice (tray bake)
+401|Chicken with okra
+402|Vegetable tagine with meat
+403|Foul with eggs
+404|Baked ta'meya
+405|Mashed sweet potato
+406|Turkey basturma
+407|Grilled calamari
+408|Tuna salad with vegetables
+409|Fruit salad
+410|Milk with dates
+411|Baked kibbeh
+412|Shakriyeh (meat in yogurt sauce)
+413|Labneh with zaatar
+414|Muhammara
+415|Shrimp machboos
+416|Jareesh
+417|Margoog / saleeg
+418|Balaleet
+419|Meat and vegetable thareed
+420|Grilled hamour
+421|Ajwa dates
+422|Iskender kebab (light)
+423|Menemen (eggs with pepper and tomato)
+424|Imam bayildi (eggplant)
+425|Kebab kobideh
+426|Tahchin
+427|Fesenjan
+428|Iraqi dolma (mixed vegetables)
+429|Grilled masgouf
+430|Tashreeb bamia
+431|Chicken tagine with vegetables
+432|Grilled chicken with lemon and garlic
+433|Oven chicken thighs with herbs
+434|Chicken with mushrooms
+435|Grilled chicken strips
+436|Yogurt-marinated chicken
+437|Chicken tikka
+438|Chicken saute with vegetables
+439|Chicken stuffed with cheese and spinach
+440|Oven-roasted broasted chicken
+441|Chicken stuffed with rice
+442|Chicken with pesto
+443|Grilled beef steak
+444|Grilled beef fillet
+445|Cooked lean minced beef
+446|Beef slices with mushrooms
+447|Dawood basha kofta
+448|Rice kofta
+449|Ras asfour (small kofta balls)
+450|Lamb with vegetables
+451|Roast duck
+452|Grilled quail
+453|Grilled sea bream
+454|Grilled fish fillet with lemon
+455|Fish in tomato sauce with cumin
+456|Grilled mackerel
+457|Grilled fresh sardines
+458|Grilled shrimp
+459|Shrimp in light cream
+460|Stuffed squid
+461|Grilled tuna steak
+462|Grilled trout
+463|Baked tilapia with tomato
+464|Vegetable omelette
+465|Mushroom omelette
+466|Cheese omelette
+467|Scrambled eggs
+468|Eggs with basturma
+469|Eggs with sausage
+470|Eggs with fried tomato
+471|Soft-boiled egg
+472|Poached egg
+473|Qareesh cheese with tomato and thyme
+474|Yogurt with honey
+475|Yogurt with nuts
+476|Ricotta
+477|Grilled halloumi
+478|Low-fat cream cheese
+479|Nabulsi cheese
+480|Foul with cumin and lemon
+481|Foul with boiled egg
+482|Foul with hot oil
+483|Foul with tomato
+484|Wholewheat baladi bread
+485|Rye bread
+486|Wholewheat pita bread
+487|Small croissant
+488|Pancakes
+489|Waffle
+490|Oat pancakes
+491|Oats with banana
+492|Oats with milk
+493|Overnight oats with yogurt
+494|Muesli
+495|Wholewheat flakes
+496|Cheese and cucumber roll
+497|Feteer with honey
+498|Cooked brown rice
+499|Rice with lentils
+500|Rice with nuts
+501|Vegetable rice
+502|Coconut rice
+503|Spiced rice
+504|Wholewheat pasta with tomato sauce
+505|Pesto pasta
+506|Baked pasta with meat
+507|Chicken and vegetable noodles
+508|Herb oven potatoes
+509|Cheese-stuffed potato
+510|Potato tagine in sauce
+511|Bulgur with tomato
+512|Freekeh with vegetables
+513|Boiled wheat
+514|Lentil pasta
+515|Mixed stuffed vegetables
+516|Stuffed tomatoes
+517|Light koshari plate, no chili
+518|Rice with spiced mix
+519|Shawarma fatta
+520|Eggplant fatta
+521|Fish tray with vegetables
+522|Chicken tray with vegetables
+523|Kibbeh
+524|Okra tagine with lamb
+525|Eggplant tagine with meat
+526|Peas tagine with meat
+527|Kofta tagine in tomato
+528|Tuna salad with corn
+529|Light Caesar salad
+530|Lentil salad
+531|Beetroot salad
+532|Cucumber and tomato salad
+533|Avocado salad
+534|Arugula salad with tomato
+535|Coleslaw
+536|Grilled eggplant salad
+537|Potato salad
+538|White bean salad
+539|Mixed grilled vegetables
+540|Sauteed vegetables
+541|Green beans in oil
+542|Zucchini in sauce
+543|Broccoli with garlic
+544|Spinach with garlic
+545|Boiled cabbage
+546|Fried eggplant
+547|Grilled peppers
+548|Sauteed mushrooms
+549|Artichoke in oil
+550|Oven butternut squash
+551|Oven okra
+552|Molokhia with shrimp
+553|Mutabbal
+554|Labneh with cucumber
+555|Raita
+556|Tomato soup
+557|Mushroom soup
+558|Broccoli soup
+559|Beef soup
+560|Freekeh soup
+561|Shrimp soup
+562|Orzo soup
+563|Potato soup
+564|Corn soup
+565|Two boiled eggs (breakfast)
+566|Protein shake with banana and milk
+567|Qareesh cheese with fruit
+568|Greek yogurt with berries
+569|Tuna with healthy crackers
+570|Turkey and cheese roll
+571|Mixed cheese sticks
+572|Roasted crunchy chickpeas
+573|Beef jerky
+574|Protein pudding
+575|Low-fat chocolate milk
+576|Kefir with fruit
+577|Puffed rice cakes
+578|Apple with almond butter
+579|Granola bar
+580|Oven popcorn
+581|Dried mango
+582|Trail mix
+583|Banana and oat smoothie
+584|Avocado toast
+585|Carrot and cucumber sticks
+586|Coconut water
+587|Cherry juice
+588|Pomegranate juice
+589|Beetroot juice
+590|Green juice
+591|Lemon with mint
+592|Anise tea
+593|Chamomile tea
+594|Petit four
+595|Rice pudding with fruit
+596|Othmaniya
+597|Aseeda
+598|Madrouba
+599|Kleija

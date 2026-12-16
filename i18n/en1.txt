@@ -1,0 +1,200 @@
+0|Tuna with baladi bread (1.5 loaves)
+1|Triangle cheese with baladi bread (1.5 loaves) and tea with milk
+2|Foul with oil and lemon, fino bread, cucumber and tomato
+3|Qareesh cheese with baladi bread and tea with milk
+4|Labneh with baladi bread (1.5 loaves)
+5|Two boiled eggs with baladi bread and olives
+6|White cheese with shami bread
+7|Foul with tahini, fino bread and salad
+8|3 boiled eggs with baladi bread (1.5 loaves)
+9|Koshari with salad
+10|Beef burger with oven potatoes
+11|Two boiled eggs
+12|Tuna on toast
+13|Qareesh cheese with honey
+14|Dates with almonds
+15|Qareesh cheese on toast
+16|Qareesh cheese with cucumber and mint, with a plate of hummus and tahini
+17|Light feta with strawberry jam and cucumber (breakfast)
+18|Ricotta with honey, tahini honey and vegetable salad (breakfast)
+19|Cottage cheese with apricot jam
+20|Cottage cheese with dried apricots and cucumber (breakfast)
+21|Aged rass cheese with pomegranate molasses
+22|Provolone with dried pineapple and cucumber (breakfast)
+23|Light mozzarella with white honey and vegetable salad
+24|Halloumi with zaatar, a honey granola bar and cucumber (breakfast)
+25|Labneh with olives, dried peach and vegetable salad
+26|Labneh with olives and caramel popcorn
+27|Labneh with olives, a square of dark chocolate and vegetable salad (breakfast)
+28|Greek yogurt with honey and dried guava
+29|Baladi yogurt with dried banana and vegetable salad
+30|Skyr with strawberry, light rice pudding and vegetable salad
+31|Skyr with strawberry and tahini date balls
+32|Quark with a piece of milk chocolate and cucumber
+33|Garlic cream cheese with almond dark chocolate and vegetable salad
+34|Cold whole milk with fruity yogurt flakes and vegetable salad
+35|Smoked salmon with white honey and vegetable salad (breakfast)
+36|Sausage in tomato with strawberry jam
+37|Sausage in tomato with dried peach and vegetable salad (breakfast)
+38|Smoked turkey slices with tahini honey
+39|Boiled chicken breast with apricot jam and vegetable salad
+40|Boiled chicken breast with dried apricots
+41|Boiled chicken breast with dried banana and vegetable salad (breakfast)
+42|Chicken luncheon with pomegranate molasses and cucumber
+43|Beef hot dog with dried pineapple
+44|Beef hot dog with light rice pudding and vegetable salad (breakfast)
+45|Eggs with spring onion, a piece of milk chocolate and cucumber (breakfast)
+46|Zucchini omelette with a honey granola bar
+47|Zucchini omelette with almond dark chocolate and vegetable salad (breakfast)
+48|Cheese shakshuka with caramel popcorn and cucumber
+49|Cheese shakshuka with a square of dark chocolate
+50|Basturma shakshuka with dried guava and vegetable salad
+51|Basturma shakshuka with green olives
+52|Basturma shakshuka with fruity yogurt flakes and vegetable salad (breakfast)
+53|Eggs with tomato and onion, and apple with peanut butter
+54|Foul with garlic and lemon, with vermicelli bulgur
+55|Crushed foul with sweet rice pudding
+56|Chickpea falafel with lettuce salad and toasted bread
+57|Chicken tikka masala with sweet rice pudding and arugula
+58|Yakitori with olive-oil rice and carrots
+59|Yakitori with lentil pasta
+60|Baked chicken katsu with cumin rice and vegetable salad
+61|Sumac chicken with onions and vermicelli bulgur
+62|Roast beef with sweet rice pudding
+63|Eggplant with minced beef, sweet rice pudding and cucumber
+64|Teriyaki salmon with vegetable quinoa and boiled broccoli
+65|Teriyaki salmon with savoury vegetable oats
+66|Tuna in water with sweet rice pudding
+67|Raw salmon sashimi with lentil pasta and tomato
+68|Cooked lobster with sweet rice pudding and carrots
+69|Pad see ew with vegetable bulgur
+70|Thai green curry with baked cheesy pasta
+71|Thai fried rice with brown vegetable rice
+72|Spring rolls with vegetable quinoa and tomato
+73|Spring rolls with savoury vegetable oats
+74|Vegetable tempura with light mashed potato and arugula
+75|Nigiri sushi with cooked millet and boiled broccoli
+76|Nigiri sushi with beetroot quinoa
+77|Beef bulgogi with peas and rice, and carrots
+78|Beef bulgogi with cooked semolina
+79|Chicken gyotchi with baked potato wedges and vegetable salad
+80|Vegetable ramen with polenta and cucumber
+81|Calzone with sweet rice pudding
+82|Mesaka'a with bechamel, brown vegetable rice and carrots
+83|Grilled chicken sandwich with vegetable quinoa
+84|Tuna sandwich with light mayo and light mashed potato
+85|Qareesh cheese sandwich with chicken freekeh and arugula
+86|Qareesh cheese sandwich with cooked millet
+87|Halloumi sandwich with vegetable noodles and boiled broccoli
+88|Halloumi sandwich with peas and rice
+89|Kofta sandwich with vermicelli bulgur and carrots
+90|Kofta sandwich with baked potato wedges
+91|Sausage sandwich with polenta
+92|Smoked salmon sandwich with rice noodles and cucumber
+93|Avocado and egg sandwich with Spanish potato tortilla and tomato
+94|Cheese and zaatar sandwich with sweet rice pudding and arugula
+95|Hummus wrap with vegetable bulgur
+96|Grilled vegetable wrap with baked cheesy pasta
+97|Small pizza wrap with bean rice
+98|Chicken baguette with light white-sauce pasta and tomato
+99|Chicken cheese toast with saffron rice and arugula
+100|Chicken cheese toast with vegetable pasta
+101|Sardine sandwich with olive-oil rice and carrots
+102|Sardine sandwich with lentil pasta
+103|Basturma sandwich with cumin rice and vegetable salad
+104|Egg and cheese sandwich with vegetable barley and cucumber
+105|Meat sandwich on bread with brown vegetable rice
+106|Liver sandwich on bread with vegetable quinoa and vegetable salad
+107|Liver sandwich on bread with savoury vegetable oats
+108|Cheese and vegetable sandwich with light mashed potato and cucumber
+109|Lemon and herb chicken thighs with sweet rice pudding
+110|Chicken with peas and vegetable quinoa
+111|Oven chicken with potatoes, chicken freekeh and arugula
+112|Yakitori with vermicelli bulgur and carrots
+113|Yakitori with baked potato wedges
+114|Baked chicken katsu with polenta
+115|Whole roast chicken with sweet rice pudding and arugula
+116|Chicken liver with onions and avocado-corn salad
+117|Chicken skewers with vegetables and vegetable pasta
+118|Sumac chicken with onions and brown vegetable rice
+119|Baked kofta with egg, avocado-corn salad and arugula
+120|Grilled lamb kofta with sweet rice pudding
+121|Lamb with peas, brown vegetable rice and arugula
+122|Molokhia with meat and vegetable quinoa
+123|Green beans with meat, chicken freekeh and cucumber
+124|Meatballs in broth with sweet rice pudding and cucumber
+125|Teriyaki salmon with baked cheesy pasta
+126|Raw salmon sashimi with baked potato wedges and tomato
+127|Shrimp salad with sweet rice pudding
+128|Pad thai with cooked semolina and vegetable salad
+129|Chinese shrimp fried rice with sweet rice pudding and carrots
+130|Chinese lemon chicken with vegetable bulgur
+131|Spring rolls with baked cheesy pasta
+132|Vegetable tempura with bean rice
+133|Nigiri sushi with light white-sauce pasta and boiled broccoli
+134|Beef bulgogi with saffron rice and carrots
+135|Beef bulgogi with vegetable pasta
+136|Vegetable ramen with olive-oil rice and cucumber
+137|Vegetable ramen with lentil pasta
+138|Hummus with meat and vegetable quinoa, and tomato
+139|Hummus with meat and savoury vegetable oats
+140|Mesaka'a with bechamel, avocado-corn salad and carrots
+141|Falafel plate with tahini, bean rice and tomato
+142|Beef bourguignon with sweet rice pudding
+143|Tuna poke bowl with lentil pasta and vegetable salad
+144|Tuna with cucumber and mango
+145|Tuna with cucumber and watermelon
+146|Turkey cheese slices with grapes
+147|Turkey cheese slices with pomegranate
+148|Smoked salmon with cucumber and kiwi
+149|Smoked salmon with cucumber and peach
+150|Shrimp cocktail with orange
+151|Shrimp cocktail with pear
+152|Tuna yogurt salad with mango
+153|Tuna yogurt salad with watermelon
+154|Lemon tuna with guava
+155|Lemon tuna with orange
+156|Corn tuna with orange
+157|Corn tuna with pear
+158|Lemon salmon with mango
+159|Lemon salmon with watermelon
+160|Boiled shrimp with strawberries
+161|Boiled shrimp with guava
+162|Shredded boiled chicken with grapes
+163|Shredded boiled chicken with pomegranate
+164|Grilled turkey breast with kiwi
+165|Grilled turkey breast with peach
+166|Cold sliced beef with pear
+167|Cold sliced beef with banana
+168|Turkey lettuce wraps with banana
+169|Turkey lettuce wraps with grapes
+170|Grilled chicken breast
+171|Grilled lean beef
+172|Grilled tilapia
+173|Tuna (drained)
+174|Boiled egg
+175|Qareesh cheese
+176|Low-fat Greek yogurt
+177|Whey protein (powder)
+178|Cooked white rice
+179|Cooked pasta
+180|Boiled potato
+181|Baladi bread
+182|Oats (raw)
+183|Foul medames
+184|Banana
+185|Dates
+186|Peanut butter
+187|Vegetable salad
+188|Olive oil
+189|Grilled liver
+190|Cooked shrimp
+191|Roast turkey
+192|Grilled kofta
+193|Grilled kebab
+194|Canned sardines
+195|Grilled mullet
+196|Grilled sea bass
+197|Boiled squid
+198|Grilled chicken thighs
+199|Fried chicken (panee)
