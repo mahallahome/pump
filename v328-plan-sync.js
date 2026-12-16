@@ -692,10 +692,15 @@
     try { locSig = planSig(readKey('gymawi')); } catch (e) {}
     if (!locSig) return 'push';
     if (locSig === srvPlan.sig) return 'same';
-    /* v406: نفس المدخلات = مش تعارض حقيقي، الفرق مجرد إعادة حساب */
+    /* v410: أي اختلاف حقيقي = تعارض (فيه loser وسطر في «المزيد») — التاريخ بيحدد مين يكسب بس.
+       استثناء واحد: نفس المدخلات والسعرات قريبة (فرق ≤ ٣٪) = إعادة حساب مش تعارض. */
     try {
       var locIn = planInSig(readKey('gymawi')), srvIn = planInSig(srvPlan.data && srvPlan.data.gymawi);
-      if (locIn && srvIn && locIn === srvIn) return 'same';
+      var lc = 0, sc2 = 0;
+      try { lc = +(JSON.parse(readKey('gymawi')).T || {}).cal || 0; } catch (e) {}
+      try { sc2 = +(JSON.parse(srvPlan.data.gymawi).T || {}).cal || 0; } catch (e) {}
+      var close = (lc > 0 && sc2 > 0) ? (Math.abs(lc - sc2) / Math.max(lc, sc2) <= 0.03) : (lc === sc2);
+      if (locIn && srvIn && locIn === srvIn && close) return 'same';
     } catch (e) {}
     var le = localEditAt(), sa = srvPlan.at;
     if (le && sa && le > sa + 60000) {

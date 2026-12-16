@@ -11,8 +11,8 @@
   function T(a, e) { return EN() ? e : a; }
 
   var FEATURES = [
-    ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 11h18a9 9 0 0 1-18 0Z"/><path d="M8 7c0-1.2.9-2 2-2M13 7c0-1.2.9-2 2-2"/></svg>', 'خطة أكل بالعربي', '1,411 طبق مصري بسعراته، وخطة أسبوع كامل بقايمة مشتريات.', 'Food plan in Arabic', '1,411 Egyptian dishes with calories, and a full weekly plan with a shopping list.'],
-    ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/></svg>', '233 تمرين بالرسم', 'كل تمرين برسم يوضّح العضلة المستهدفة والحركة، ومجموعاتك محفوظة.', '233 illustrated exercises', 'Every exercise drawn with the muscle it hits, and your sets saved.'],
+    ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 11h18a9 9 0 0 1-18 0Z"/><path d="M8 7c0-1.2.9-2 2-2M13 7c0-1.2.9-2 2-2"/></svg>', 'خطة أكل بالعربي', '1,471 طبق مصري بسعراته، وخطة أسبوع كامل بقايمة مشتريات.', 'Food plan in Arabic', '1,471 Egyptian dishes with calories, and a full weekly plan with a shopping list.'],
+    ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/></svg>', '260 تمرين بالرسم', 'كل تمرين برسم يوضّح العضلة المستهدفة والحركة، ومجموعاتك محفوظة.', '260 illustrated exercises', 'Every exercise drawn with the muscle it hits, and your sets saved.'],
     ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg>', 'حاسبة الأوزان', 'الأطباق على كل ناحية من البار والتسخين المناسب قبل المجموعة.', 'Weight calculator', 'Plates per side and the right warm-up sets before you lift.'],
     ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 16h13l4-2.5c1-.6.7-2.2-.4-2.4l-4.4-.8-2-2.3H8v3L3 12v4Z"/><path d="M3 19h17"/></svg>', 'عدّاد خطوات', 'بيعدّ من حساس الموبايل، من غير ساعة ومن غير حساب تاني.', 'Step counter', 'Counts from the phone sensor, no watch and no second account.'],
     ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 19V5M4 19h16"/><path d="M8 15l3-4 3 2 4-6"/></svg>', 'سجل ومتابعة', 'وزنك وتكراراتك ومجموعات كل عضلة آخر ٧ أيام في مكان واحد.', 'Log and progress', 'Your weight, reps and weekly sets per muscle in one place.'],
@@ -27,7 +27,7 @@
 
   var FAQ = [
     ['محتاج نت عشان أستخدم التطبيق؟', 'لأ. التطبيق بيفتح ويشتغل من غير نت، والنسخة السحابية اختيارية لو عايز بياناتك معاك على جهاز تاني.', 'Do I need internet?', 'No. The app opens and works offline; the cloud copy is optional if you want your data on another device.'],
-    ['الأكل مصري فعلًا؟', 'أيوه. 1,411 طبق مصري بسعراته، مش قايمة أكل أجنبي مترجم.', 'Is the food actually Egyptian?', 'Yes. 1,411 Egyptian dishes with their calories, not a translated foreign list.'],
+    ['الأكل مصري فعلًا؟', 'أيوه. 1,471 طبق مصري بسعراته، مش قايمة أكل أجنبي مترجم.', 'Is the food actually Egyptian?', 'Yes. 1,471 Egyptian dishes with their calories, not a translated foreign list.'],
     ['إزاي أدفع؟', 'فودافون كاش أو إنستاباي، وبتبعتها وبتتفعّل بعد مراجعتنا. مفيش بيانات كارت.', 'How do I pay?', 'Vodafone Cash or InstaPay, activated after our review. No card details.'],
     ['بياناتي بتروح فين؟', 'سجلّك محفوظ على موبايلك. النسخة السحابية بتنزل لما تختارها، وتقدر تمسحها في أي وقت.', 'Where does my data go?', 'Your log lives on your phone. The cloud copy only when you choose it, and you can delete it any time.'],
     ['أقدر أحذف حسابي؟', 'أيوه، من جوه التطبيق: المزيد ← حذف حسابي وبياناتي.', 'Can I delete my account?', 'Yes, inside the app: More → Delete my account and data.'],
