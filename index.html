@@ -698,6 +698,10 @@ html[data-theme="light"]{--acc-tint:rgba(17,23,19,.06);--acc-line:rgba(17,23,19,
   try{ var back = !!(localStorage.getItem('gymawi_prog')||localStorage.getItem('gymawi_log')); var cs=I.querySelector('.in-cta span'); if(back&&cs) cs.textContent = EN?'Continue where you left off':'كمّل من حيث وقفت'; }catch(e){}
   document.body.classList.add('intro-lock');
   window.introEnter=function(){ if(I.classList.contains('gone'))return; try { sessionStorage.setItem('pump_intro_entered','1'); } catch(e) {} I.classList.add('gone'); document.body.classList.remove('intro-lock'); setTimeout(function(){I.style.display='none';},620); };
+  /* v368: العضو المسجّل اللي عنده خطة بيدخل الرئيسية على طول بدل ما يقف على صفحة البداية */
+  (function(){ function ready(){ try { var s=JSON.parse(localStorage.getItem('gymawi_sb')||'null'); if(!s||!s.t) return false; var g=JSON.parse(localStorage.getItem('gymawi')||'null'); return !!(g&&g.T&&+g.T.cal>0); } catch(e){ return false; } }
+    var n=0; var iv=setInterval(function(){ n++; if(ready()){ clearInterval(iv); try{ window.introEnter(); }catch(e){} } else if(n>60){ clearInterval(iv); } }, 700);
+    if(ready()){ try{ window.introEnter(); }catch(e){} } })();
   var bg=I.querySelector('.in-bg'), raf=0, tx=0, ty=0;
   if(bg && window.matchMedia && !matchMedia('(prefers-reduced-motion: reduce)').matches){
     I.addEventListener('pointermove',function(e){
@@ -1002,7 +1006,7 @@ if("serviceWorker" in navigator){window.addEventListener("load",function(){var g
 <script src="v296-neterr.js?v=325"></script>
 <script src="v308-member-code.js?v=325"></script>
 <script src="v319-onb-signup.js?v=325"></script>
-<script src="v324-signup-delegate.js?v=325"></script>
+<script src="v324-signup-delegate.js?v=368"></script>
 <script src="v327-auth-keep.js?v=327"></script>
 <script src="v328-plan-sync.js?v=367"></script>
 <script src="v329-auth-dedupe.js?v=329"></script>
