@@ -142,7 +142,7 @@
       });
       try { fullRaw = JSON.stringify(fullObj); } catch (e) {}
     }
-    return next;
+    return fullRaw || next;      /* v363: الكامل بعد الدمج */
   }
   function showBigCard(bytes, kept, days, bigDay, bigCount) {
     if (!document.body) {           /* الطبقة بتشتغل قبل <body> — بنستنى */
@@ -375,7 +375,10 @@
       if (isLog(k)) {
         syncUid();
         var s = String(val);
-        if (k === 'gymawi_log') s = mergeWrite(s);
+        if (k === 'gymawi_log') {
+          s = mergeWrite(s);
+          if (typeof s === 'string' && s.length > BIG) s = applyWindow(s);   /* v363: استعادة ٩ ميجا بتتعرض مقصوصة */
+        }
         cache[k] = s;
         rev++;
         if (uid === GUEST) guestDirty = 1;
@@ -459,7 +462,11 @@
     hold: function () { noReload = 1; },
     resume: function () { noReload = 0; },
     flush: flush,
-    row: function (k) { return rowFor(uid, k); }
+    row: function (k) { return rowFor(uid, k); },
+    fullLog: function () {
+      if (windowed && typeof fullRaw === 'string') return fullRaw;
+      return Object.prototype.hasOwnProperty.call(cache, 'gymawi_log') ? cache.gymawi_log : null;
+    }
   };
   try { Object.defineProperty(window.__pump352, 'uid', { get: function () { return uid; } }); } catch (e) {}
   try { Object.defineProperty(window.__pump352, 'ready', { get: function () { return ready; } }); } catch (e) {}

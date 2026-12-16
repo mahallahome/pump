@@ -596,7 +596,7 @@
   window.pumpOnbResume = function () {
     var d = readDraft();
     if (!d) return false;
-    if (hasPlan()) return false;
+    if (hasPlan()) { clearDraft(); return false; }
     if (el && el.classList.contains('on')) return false;
     var done = d.w && d.h && d.age && d.goal && d.place;
     st.i = done ? 5 : Math.max(0, Math.min(5, typeof d.i === 'number' ? d.i : 0));
@@ -691,6 +691,7 @@
     injectCss();
     hook();
     hookAuth();
+    try { if (hasPlan() && readDraft()) clearDraft(); } catch (e) {}
     setTimeout(function () {
       try { if (!hasPlan() && readDraft()) window.pumpOnbResume(); } catch (e) {}
     }, 1800);

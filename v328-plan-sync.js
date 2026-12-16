@@ -57,6 +57,13 @@
     var d = {}, n = 0;
     for (var i = 0; i < LOG_KEYS.length; i++) {
       var v = null; try { v = localStorage.getItem(LOG_KEYS[i]); } catch (e) {}
+      /* v363: لو الطبقة بتعرض آخر ٣٠ يوم بس، بنرفع السجل الكامل للسيرفر */
+      if (LOG_KEYS[i] === 'gymawi_log') {
+        try {
+          var full = window.__pump352 && window.__pump352.fullLog ? window.__pump352.fullLog() : null;
+          if (typeof full === 'string' && full.length > (typeof v === 'string' ? v.length : 0)) v = full;
+        } catch (e) {}
+      }
       if (typeof v !== 'string') continue;
       if (LOG_KEYS[i] === 'gymawi_prog') {
         try { var pr = JSON.parse(v); if (pr && typeof pr === 'object') { delete pr.photos; v = JSON.stringify(pr); } } catch (e2) {}
