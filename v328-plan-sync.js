@@ -213,55 +213,125 @@
       if (x) x.onclick = function () { try { d.remove(); } catch (e) {} };
     } catch (e) {}
   }
-  function splitLog(data) {
-    /* آخر ٩٠ يوم في دفعة، والأقدم في دفعتين — بس لما السجل يبقى كبير فعلاً */
-    var out = [data];
-    var full = JSON.stringify(data).length;
-    if (full < 2000000) return out;
-    var raw = data.gymawi_log;
-    if (!raw) return out;
-    var obj = null; try { obj = JSON.parse(raw); } catch (e) { return out; }
-    if (!obj || typeof obj !== 'object') return out;
-    var keys = Object.keys(obj).filter(function (k) { return /^\d{4}-\d{2}-\d{2}$/.test(k); }).sort();
-    if (keys.length < 120) return out;
-    var iso = new Date(Date.now() - 90 * 86400000).toISOString().slice(0, 10);
-    var recent = {}, older = [];
-    keys.forEach(function (k) { if (k >= iso) recent[k] = obj[k]; else older.push(k); });
-    if (!older.length) return out;
-    var half = Math.ceil(older.length / 2);
-    var mk = function (arr) { var o = {}; arr.forEach(function (k) { o[k] = obj[k]; }); return JSON.stringify(o); };
-    var d0 = {}; Object.keys(data).forEach(function (k) { d0[k] = data[k]; });
-    d0.gymawi_log = JSON.stringify(recent);
-    return [d0, { gymawi_log: mk(older.slice(0, half)) }, { gymawi_log: mk(older.slice(half)) }];
+  /* v358: التقسيم بقى مضمون إنه تحت سقف السيرفر (٨ ميجا للجزء) — بنقسم على حدود
+     العناصر: مفاتيح صغيرة، وبعدين السجل يوم بيوم، ولو يوم واحد أكبر من الجزء نفسه
+     بنقسم تمارينه على أكتر من جزء وبنعلّمهم بـ__day/__slice عشان يتجمعوا صح. */
+  var PART_MAX = 700 * 1024;
+
+  function buildParts(data) {
+    var parts = [], cur = {}, curLog = null, curLen = 2;
+    function push() {
+      if (curLog) { cur.gymawi_log = JSON.stringify(curLog); curLog = null; }
+      if (Object.keys(cur).length) { parts.push(cur); cur = {}; curLen = 2; }
+    }
+    Object.keys(data).forEach(function (k) {
+      if (k === 'gymawi_log') return;
+      var v = data[k];
+      if (typeof v !== 'string') return;
+      var add = k.length + JSON.stringify(v).length + 4;
+      if (curLen + add > PART_MAX) push();
+      cur[k] = v; curLen += add;
+    });
+    var log = null;
+    try { log = JSON.parse(data.gymawi_log || '{}'); } catch (e) { log = null; }
+    if (!log || typeof log !== 'object') {
+      if (typeof data.gymawi_log === 'string' && data.gymawi_log) { push(); parts.push({ gymawi_log: data.gymawi_log }); }
+      push();
+      return parts.length ? parts : [{}];
+    }
+    var days = Object.keys(log).sort();
+    days.forEach(function (d) {
+      var entry = log[d];
+      var txt = JSON.stringify(entry === undefined ? null : entry) || '';
+      var add = JSON.stringify(d).length + JSON.stringify(txt).length + 2;
+      if (curLen + add <= PART_MAX) {
+        if (!curLog) curLog = {};
+        curLog[d] = entry; curLen += add; return;
+      }
+      push();                                   /* اليوم ده لوحده أكبر من الجزء */
+      var items = Array.isArray(entry) ? entry : [entry];
+      var chunk = [], chunkLen = 0, slice = 0;
+      var flushSlice = function () {
+        if (!chunk.length) return;
+        var o = {}; o[d] = chunk;
+        parts.push({ gymawi_log: JSON.stringify(o), __day: d, __slice: slice });
+        slice++; chunk = []; chunkLen = 0;
+      };
+      items.forEach(function (it) {
+        var one = JSON.stringify(it) || '';
+        if (chunkLen + one.length > PART_MAX - 400) flushSlice();
+        chunk.push(it); chunkLen += JSON.stringify(one).length + 1;
+      });
+      flushSlice();
+    });
+    push();
+    return parts.length ? parts : [{}];
   }
 
-  /* v348: السجل بقى دفعات على السيرفر — بنجمعهم: الأقدم الأول والأحدث (part 0) هو اللي يكسب */
-  function applyLogParts(res) {
-    if (!res || !res.ok || !res.json) return false;
-    var parts = res.json.parts;
-    if (!Array.isArray(parts) || !parts.length) return false;
+  function logStats(raw) {
+    var out = { days: 0, items: 0, len: typeof raw === 'string' ? raw.length : 0 };
+    var o = null;
+    try { o = JSON.parse(raw || '{}'); } catch (e) { o = null; }
+    if (o && typeof o === 'object') {
+      Object.keys(o).forEach(function (k) { out.days++; out.items += Array.isArray(o[k]) ? o[k].length : 1; });
+    }
+    return out;
+  }
+
+  function why(r) {
+    var e = (r && r.error) || 'unknown';
+    var j = (r && r.json) || null;
+    if (e === 'no_session') return 'الجلسة اتقطعت';
+    if (e === 'network') return 'الشبكة';
+    if (e === 'too_big') return 'الجزء أكبر من سقف السيرفر' + (j && j.bytes ? ' (' + Math.round(j.bytes / 1024) + ' كيلو في الجزء ' + ((j.part || 0) + 1) + ')' : '');
+    if (e === 'bad_part' || e === 'bad_data') return 'صيغة السجل مش مقبولة';
+    if (e === 'bad_parts_count') return 'عدد الأجزاء غير مقبول';
+    if (/could not find the function|schema cache/i.test(String(e))) return 'دالة الحفظ الجديدة مش موجودة على السيرفر';
+    return String(e) + (r && r.status ? ' (HTTP ' + r.status + ')' : '');
+  }
+
+  /* v358: تجميع الأجزاء — الأحدث (part 0) يكسب لكل يوم، والأجزاء المقسومة (__day/__slice)
+     بتتجمع بالترتيب بدل ما يلغي بعضها. */
+  function mergeParts(parts) {
+    var out = {}, logObj = {}, slices = {};
+    if (!Array.isArray(parts) || !parts.length) return out;
     var sorted = parts.slice().sort(function (a, b) { return (b.part || 0) - (a.part || 0); });
-    var merged = {};
     sorted.forEach(function (pt) {
       var d = pt && pt.data;
       if (!d || typeof d !== 'object') return;
       Object.keys(d).forEach(function (k) {
-        if (typeof d[k] !== 'string' || d[k].length > 8 * 1024 * 1024) return;
-        if (k === 'gymawi_log') {
-          var prev = null, cur = null;
-          try { prev = merged[k] ? JSON.parse(merged[k]) : {}; } catch (e) { prev = {}; }
-          try { cur = JSON.parse(d[k]); } catch (e) { cur = null; }
-          if (cur && typeof cur === 'object') {
-            var o = {};
-            Object.keys(prev || {}).forEach(function (x) { o[x] = prev[x]; });
-            Object.keys(cur).forEach(function (x) { o[x] = cur[x]; });   /* الأحدث يكسب */
-            merged[k] = JSON.stringify(o);
+        if (k === '__day' || k === '__slice') return;
+        var v = d[k];
+        if (typeof v !== 'string' || v.length > 8 * 1024 * 1024) return;
+        if (k !== 'gymawi_log') { out[k] = v; return; }
+        var cur = null;
+        try { cur = JSON.parse(v); } catch (e) { return; }
+        if (!cur || typeof cur !== 'object') return;
+        var dayKey = d.__day || null;
+        Object.keys(cur).forEach(function (day) {
+          if (dayKey && day === dayKey) {
+            if (!slices[day]) slices[day] = [];
+            slices[day].push(cur[day]);
+          } else {
+            logObj[day] = cur[day];
           }
-        } else {
-          merged[k] = d[k];
-        }
+        });
       });
     });
+    Object.keys(slices).forEach(function (day) {
+      var arr = [];
+      slices[day].forEach(function (piece) {
+        if (Array.isArray(piece)) arr = arr.concat(piece); else arr.push(piece);
+      });
+      logObj[day] = arr;
+    });
+    if (Object.keys(logObj).length) out.gymawi_log = JSON.stringify(logObj);
+    return out;
+  }
+
+  function applyLogParts(res) {
+    if (!res || !res.ok || !res.json) return false;
+    var merged = mergeParts(res.json.parts);
     var got = false;
     Object.keys(merged).forEach(function (k) {
       if (!localStorage.getItem(k)) { try { localStorage.setItem(k, merged[k]); got = true; } catch (e) {} }
@@ -269,26 +339,74 @@
     return got;
   }
 
+  /* v358: يا كله يتحفظ يا كله يفشل. استدعاء واحد log_save_all بيكتب كل الأجزاء في معاملة
+     واحدة، وبعدها بنقرا log_get وبنقارن — ولو مش مطابق بنعيد المحاولة مرة ونقول السبب الحقيقي. */
+  function legacySave(data) {
+    var parts = buildParts(data);
+    var backup = null;
+    return apiPost('log_get', {}).then(function (r) {
+      backup = (r && r.ok && r.json && Array.isArray(r.json.parts)) ? r.json.parts : null;
+      var chain = Promise.resolve();
+      parts.forEach(function (pp, i) {
+        chain = chain.then(function () {
+          return apiPost('log_save', { p_data: pp, p_part: i }).then(function (rr) {
+            if (!(rr.ok && rr.json && rr.json.ok)) throw new Error(why(rr));
+          });
+        });
+      });
+      return chain.then(function () {
+        if (backup && backup.length > parts.length) {
+          var extra = Promise.resolve();
+          for (var j = parts.length; j < backup.length; j++) {
+            (function (k) { extra = extra.then(function () { return apiPost('log_save', { p_data: {}, p_part: k }); }); })(j);
+          }
+          return extra;
+        }
+      });
+    }).catch(function (err) {
+      if (backup && backup.length) {
+        var back = Promise.resolve();
+        backup.forEach(function (pt) { back = back.then(function () { return apiPost('log_save', { p_data: pt.data, p_part: pt.part }); }); });
+        back.then(function () {}, function () {});
+      }
+      throw err;
+    });
+  }
+
   function saveLog(data) {
     var snap = JSON.stringify(data);
     if (logBlockedSnap && logBlockedSnap === snap) return Promise.resolve(false);   /* مفيش retry لا نهائي */
-    var parts = splitLog(data);
-    var chain = Promise.resolve(true);
-    parts.forEach(function (p, i) {
-      chain = chain.then(function (prev) {
-        return apiPost('log_save', { p_data: p, p_part: i }).then(function (r) {
-          if (r.ok && r.json && r.json.ok) return prev;
-          var why = r.error === 'no_session' ? 'الجلسة اتقطعت' : (r.error === 'network' ? 'الشبكة' : 'السيرفر');
-          throw new Error(why);
+    var parts = buildParts(data);
+    var local = logStats(data.gymawi_log);
+    var send = function () { return apiPost('log_save_all', { p_parts: parts }); };
+    var verify = function () {
+      return apiPost('log_get', {}).then(function (r) {
+        if (!r.ok || !r.json || !r.json.ok) return { ok: false, why: why(r) };
+        var srv = logStats(mergeParts(r.json.parts).gymawi_log);
+        if (srv.days === local.days && srv.items === local.items && srv.len === local.len) return { ok: true };
+        return { ok: false, mismatch: true,
+          why: 'المراجعة بعد الحفظ لقت ' + srv.days + ' يوم / ' + srv.items + ' عنصر بدل ' + local.days + ' / ' + local.items };
+      });
+    };
+    return send().then(function (r) {
+      if (!r.ok || !(r.json && r.json.ok)) {
+        if (!r.ok && /could not find the function|schema cache/i.test(String(r.error))) return legacySave(data);
+        throw new Error(why(r));
+      }
+      return verify().then(function (v) {
+        if (v.ok) return true;
+        if (!v.mismatch) throw new Error(v.why);
+        return send().then(verify).then(function (v2) {
+          if (v2.ok) return true;
+          throw new Error(v2.why);
         });
       });
-    });
-    return chain.then(function () { logTries = 0; logBlockedSnap = ''; return true; })
+    }).then(function () { logTries = 0; logBlockedSnap = ''; return true; })
       .catch(function (e) {
         logTries++;
         if (logTries >= 3) {
           logBlockedSnap = snap;
-          notice('سجلك كبير ومش بيتحفظ على السيرفر دلوقتي (' + (e && e.message ? e.message : 'سبب غير معروف') + '). بياناتك على الموبايل زي ما هي ومش هتتمسح، وهنحاول تاني أول ما البيانات تتغير.');
+          notice('سجلك مش بيتحفظ على السيرفر دلوقتي: ' + (e && e.message ? e.message : 'سبب غير معروف') + '. بياناتك على الموبايل زي ما هي ومش هتتمسح، وهنحاول تاني أول ما البيانات تتغير.');
         }
         return false;
       });
