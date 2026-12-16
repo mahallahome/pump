@@ -106,6 +106,99 @@
     catch (e) { try { window.dispatchEvent(new Event(name)); } catch (e2) {} }
   }
 
+  /* ---------- v362: سجل ضخم على الجهاز مينفعش يعلّق البوت ----------
+     نص السجل أكبر من ٥٠٠ كيلو → التطبيق يشوف آخر ٣٠ يوم بس، وأي يوم فيه أكتر من
+     ٦٠ تمرين بيتعرض منه أول ٦٠ مع زر «عرض الكل». الكامل بيتفضل في IDB + نسخة احتياطية. */
+  var BIG = 500 * 1024, WIN = 30, DAY_MAX = 60;
+  var fullRaw = null, fullObj = null, windowed = false;
+  var trimmed = Object.create(null);
+  try { Object.defineProperty(window, 'pumpLogBig', { get: function () { return windowed ? (fullRaw ? fullRaw.length : 0) : 0; } }); } catch (e) {}
+
+  function fullDayKey() { try { return sessionStorage.getItem('pumpFullDay') || ''; } catch (e) { return ''; } }
+  function sliceWindow(raw) {
+    var o = null;
+    try { o = JSON.parse(raw || '{}'); } catch (e) { return null; }
+    if (!o || typeof o !== 'object') return null;
+    var days = Object.keys(o).filter(function (k) { return /^\d{4}-\d{2}-\d{2}$/.test(k); }).sort();
+    var keep = days.slice(Math.max(0, days.length - WIN));
+    var out = {}, fd = fullDayKey(), tr = 0;
+    keep.forEach(function (d) {
+      var v = o[d];
+      if (Array.isArray(v) && v.length > DAY_MAX && d !== fd) { trimmed[d] = v.length; out[d] = v.slice(0, DAY_MAX); tr++; }
+      else out[d] = v;
+    });
+    return { win: JSON.stringify(out), days: days.length, kept: keep.length, trimmed: tr };
+  }
+  function mergeWrite(next) {
+    if (!windowed) return next;
+    if (fullObj === null) { try { fullObj = JSON.parse(fullRaw || '{}'); } catch (e) { fullObj = {}; } }
+    var add = null;
+    try { add = JSON.parse(next || '{}'); } catch (e) { add = null; }
+    if (add && typeof add === 'object') {
+      Object.keys(add).forEach(function (d) {
+        var was = fullObj[d];
+        if (trimmed[d] && Array.isArray(was) && Array.isArray(add[d]) && add[d].length <= DAY_MAX && was.length > add[d].length) return;
+        fullObj[d] = add[d];
+      });
+      try { fullRaw = JSON.stringify(fullObj); } catch (e) {}
+    }
+    return next;
+  }
+  function showBigCard(bytes, kept, days, bigDay, bigCount) {
+    if (!document.body) {           /* الطبقة بتشتغل قبل <body> — بنستنى */
+      document.addEventListener('DOMContentLoaded', function () {
+        setTimeout(function () { try { showBigCard(bytes, kept, days, bigDay, bigCount); } catch (e) {} }, 600);
+      });
+      return;
+    }
+    if (document.getElementById('pumpBigLog')) return;
+    var mb = Math.round(bytes / 1048576 * 10) / 10;
+    var d = document.createElement('div');
+    d.id = 'pumpBigLog';
+    d.setAttribute('role', 'status');
+    d.style.cssText = 'position:fixed;left:10px;right:10px;bottom:88px;z-index:335;padding:12px 14px;border-radius:14px;'
+      + 'background:#1b1a12;border:1px solid rgba(233,197,101,.5);color:#f2efe7;font-size:13px;line-height:1.8;'
+      + 'box-shadow:0 12px 30px rgba(0,0,0,.5);font-family:inherit';
+    d.innerHTML = '<b>سجلك على الجهاز ' + mb + ' ميجا (' + days + ' يوم).</b>'
+      + '<div style="margin-top:4px;color:#c9b9a0">التطبيق شغال بآخر ' + kept + ' يوم عشان يفتح بسرعة. بياناتك كلها محفوظة على الجهاز.</div>'
+      + (bigDay ? '<div style="margin-top:8px"><button type="button" id="pumpShowAll" style="padding:9px 12px;border-radius:10px;border:1px solid rgba(233,197,101,.5);background:rgba(233,197,101,.12);color:#e9c565;font:inherit">عرض كل تمارين ' + bigDay + ' (' + bigCount + ')</button></div>' : '')
+      + '<div style="margin-top:8px;display:flex;gap:8px">'
+      + '<button type="button" id="pumpBigDl" style="flex:1;padding:9px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#f2efe7;font:inherit">تنزيل السجل كملف</button>'
+      + '<button type="button" id="pumpBigX" style="padding:9px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:transparent;color:#c9b9a0;font:inherit">تمام</button>'
+      + '</div>';
+    document.body.appendChild(d);
+    document.getElementById('pumpBigX').onclick = function () { try { d.remove(); } catch (e) {} };
+    var sa = document.getElementById('pumpShowAll');
+    if (sa) sa.onclick = function () { try { sessionStorage.setItem('pumpFullDay', bigDay); location.reload(); } catch (e) {} };
+    document.getElementById('pumpBigDl').onclick = function () {
+      try {
+        var blob = new Blob([fullRaw || '{}'], { type: 'application/json' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'pump-log-' + new Date().toISOString().slice(0, 10) + '.json';
+        document.body.appendChild(a); a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+      } catch (e) {}
+    };
+  }
+  function applyWindow(raw) {
+    if (typeof raw !== 'string' || raw.length <= BIG) return raw;
+    var w = sliceWindow(raw);
+    if (!w) return raw;
+    fullRaw = raw; fullObj = null; windowed = true;
+    try { putRow(rowFor(uid, 'gymawi_log_backup'), raw); } catch (e) {}
+    window.__pumpLogWin = { total: raw.length, days: w.days, kept: w.kept, trimmed: w.trimmed };
+    try { putRow(rowFor(uid, 'gymawi_log_stats'), JSON.stringify({ total: raw.length, days: w.days, kept: w.kept })); } catch (e) {}
+    setTimeout(function () {
+      try {
+        var bk = '', bc = 0;
+        Object.keys(trimmed).forEach(function (d) { if (trimmed[d] > bc) { bc = trimmed[d]; bk = d; } });
+        showBigCard(raw.length, w.kept, w.days, bk, bc);
+      } catch (e) {}
+    }, 500);
+    return w.win;
+  }
+
   /* localStorage: نسخة السجل القديمة (من غير مالك) ممنوعة تفضل مقروءة */
   function purgePlain() {
     for (var i = 0; i < LOG_KEYS.length; i++) { try { _rem.call(LS, LOG_KEYS[i]); } catch (e) {} }
@@ -135,7 +228,10 @@
               st.delete(cur.key);
             } else if (k.indexOf(pre) === 0 && typeof v === 'string' && v) {
               var base = k.slice(pre.length);
-              if (isLog(base) && !cache[base]) cache[base] = v;
+              if (isLog(base) && !cache[base]) {
+                cache[base] = (base === 'gymawi_log') ? applyWindow(v) : v;
+                if (base === 'gymawi_log' && windowed) { try { putRow(rowFor(uid, 'gymawi_log'), cache[base]); } catch (e) {} }
+              }
             }
           } catch (e) {}
           cur.continue();
@@ -148,6 +244,23 @@
         }
         purgePlain();
         ready = true;
+        try {
+          var st = null;
+          var rq2 = st2 => 0;
+          var tx2 = db.transaction('kv', 'readonly');
+          var g2 = tx2.objectStore('kv').get(rowFor(uid, 'gymawi_log_stats'));
+          g2.onsuccess = function () {
+            try {
+              var raw2 = g2.result;
+              if (!raw2) return;
+              var o2 = JSON.parse(raw2);
+              if (!o2 || !o2.total || o2.total <= BIG) return;
+              setTimeout(function () {
+                try { showBigCard(o2.total, o2.kept, o2.days, '', 0); } catch (e) {}
+              }, 700);
+            } catch (e) {}
+          };
+        } catch (e) {}
         fire('pump-log-ready');
       };
     } catch (e) { ready = true; fire('pump-log-ready'); }
@@ -262,6 +375,7 @@
       if (isLog(k)) {
         syncUid();
         var s = String(val);
+        if (k === 'gymawi_log') s = mergeWrite(s);
         cache[k] = s;
         rev++;
         if (uid === GUEST) guestDirty = 1;
