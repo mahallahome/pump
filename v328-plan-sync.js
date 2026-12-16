@@ -63,10 +63,11 @@
           var L2 = window.__pump352;
           var full = (L2 && L2.fullLog) ? L2.fullLog() : null;
           var win = !!(L2 && L2.windowed);
-          if (typeof full === 'string' && full.length > (typeof v === 'string' ? v.length : 0)) v = full;
-          /* v365: لو الطبقة بتعرض آخر ٣٠ يوم والكامل مش في الذاكرة، منرفعش النسخة المقصوصة
-             (كانت بتمسح السجل الكامل على السيرفر) */
-          if (win && typeof full === 'string' && typeof v === 'string' && full.length <= v.length + 200) v = null;
+          /* v369: المقارنة لازم تكون مع النسخة المعروضة قبل ما نستبدلها بالكامل، وإلا كنا
+             بنلغي الرفع دايمًا لما الطبقة بتعرض آخر ٣٠ يوم (v365 كان بيصفّر v بعد ما يحط فيه الكامل). */
+          var servedLen = (typeof v === 'string') ? v.length : 0;
+          if (typeof full === 'string' && full.length > servedLen + 200) v = full;
+          else if (win && (!full || (typeof full === 'string' && full.length <= servedLen + 200))) v = null;
         } catch (e) {}
       }
       if (typeof v !== 'string') continue;
@@ -456,7 +457,7 @@
         if (!savingEl) {
           savingEl = document.createElement('div');
           savingEl.id = 'pumpSaving';
-          savingEl.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:340;'
+          savingEl.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:12px;bottom:auto;z-index:341;'   /* v370: كان تحت وبيتغطى بكارت السجل الكبير */
             + 'padding:8px 16px;border-radius:999px;background:rgba(20,18,12,.92);border:1px solid rgba(233,197,101,.45);'
             + 'color:#e9c565;font-size:12.5px;font-weight:800;font-family:inherit';
           savingEl.textContent = 'بيتحفظ…';
