@@ -60,8 +60,13 @@
       /* v363: لو الطبقة بتعرض آخر ٣٠ يوم بس، بنرفع السجل الكامل للسيرفر */
       if (LOG_KEYS[i] === 'gymawi_log') {
         try {
-          var full = window.__pump352 && window.__pump352.fullLog ? window.__pump352.fullLog() : null;
+          var L2 = window.__pump352;
+          var full = (L2 && L2.fullLog) ? L2.fullLog() : null;
+          var win = !!(L2 && window.__pumpLogWin && window.__pumpLogWin.total);
           if (typeof full === 'string' && full.length > (typeof v === 'string' ? v.length : 0)) v = full;
+          /* v365: لو الطبقة بتعرض آخر ٣٠ يوم والكامل مش في الذاكرة، منرفعش النسخة المقصوصة
+             (كانت بتمسح السجل الكامل على السيرفر) */
+          if (win && typeof full === 'string' && typeof v === 'string' && full.length <= v.length + 200) v = null;
         } catch (e) {}
       }
       if (typeof v !== 'string') continue;
@@ -555,56 +560,84 @@
     });
   }
   /* ٢) استرجاع أول ما الجلسة تظهر (مرة واحدة لكل جلسة) */
-  function restoreOnce() {
+  /* v365: الاسترجاع بقى مشروط بمحاولة واحدة لكل نوع، ومفيش فشل صامت:
+     بنسترجع الخطة والسجل كل واحد لوحده، وبنعرض «بنسترجع بياناتك…» وأي فشل بيطلع برسالة وزر إعادة. */
+  var restoreStop = 0, restoreCardEl = null;
+  function restoreMsg(on, msg, retry) {
+    try {
+      if (!document.body) return;
+      if (!on) { if (restoreCardEl) { restoreCardEl.style.display = 'none'; } return; }
+      if (!restoreCardEl) {
+        restoreCardEl = document.createElement('div');
+        restoreCardEl.id = 'pumpRestore';
+        restoreCardEl.setAttribute('role', 'status');
+        restoreCardEl.style.cssText = 'position:fixed;left:10px;right:10px;top:10px;z-index:340;padding:11px 14px;border-radius:12px;'
+          + 'background:#1b1a12;border:1px solid rgba(233,197,101,.5);color:#f2efe7;font-size:13px;line-height:1.7;'
+          + 'box-shadow:0 12px 30px rgba(0,0,0,.45);font-family:inherit;text-align:center';
+        document.body.appendChild(restoreCardEl);
+      }
+      restoreCardEl.style.display = '';
+      restoreCardEl.innerHTML = '<b>' + msg + '</b>' + (retry ? '<div style="margin-top:8px"><button type="button" id="pumpRestoreAgain" '
+        + 'style="padding:9px 16px;border-radius:10px;border:0;background:#e9c565;color:#191207;font:inherit;font-weight:800">إعادة المحاولة</button></div>' : '');
+      if (retry) { var b = document.getElementById('pumpRestoreAgain'); if (b) b.onclick = function () { restoreStop = 0; restoreAll(true); }; }
+    } catch (e) {}
+  }
+  function applyPlanData(d, local) {
+    var safe = {}, n = 0;
+    for (var i = 0; i < KEYS.length; i++) {
+      var k = KEYS[i];
+      if (typeof d[k] === 'string' && d[k].length < 4 * 1024 * 1024) { safe[k] = d[k]; n++; }
+    }
+    if (!n) return false;
+    var srvSig = planSig(safe.gymawi), locSig = '';
+    try { locSig = planSig(localStorage.getItem('gymawi')); } catch (e) {}
+    if (local && srvSig && locSig && srvSig !== locSig) {
+      var keepLocal = {};
+      for (var q = 0; q < KEYS.length; q++) {
+        var vq = null; try { vq = localStorage.getItem(KEYS[q]); } catch (e) {}
+        if (typeof vq === 'string') keepLocal[KEYS[q]] = vq;
+      }
+      try { localStorage.setItem('pump_plan_local_offer', JSON.stringify({ at: Date.now(), data: keepLocal })); } catch (e) {}
+    } else if (local) {
+      return false;                 /* عنده خطته بالفعل */
+    }
+    try { Object.keys(safe).forEach(function (k) { localStorage.setItem(k, safe[k]); }); return true; } catch (e) { return false; }
+  }
+  function restoreAll(force) {
     var s = sess();
     if (!s || !s.t) return;
+    if (restoreStop && !force) return;
     var key = 'pump_plan_rst_' + String(s.t).slice(-14);
-    try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, '1'); } catch (e) { return; }
+    if (!force) { try { if (sessionStorage.getItem(key)) return; } catch (e) {} }
     var local = hasLocalPlan();
+    var st = { planOk: false, logOk: false, planData: null, logWrote: false };
+    restoreMsg(true, 'بنسترجع بياناتك…', false);
     api('plan_get', {}).then(function (j) {
       serverChecked = true;
-      if (!j || !j.ok) return;
-      var d = j.data;
-      if (!d) { if (local) saveNow('login-empty'); return; }
-      var safe = {}, n = 0;
-      for (var i = 0; i < KEYS.length; i++) {
-        var k = KEYS[i];
-        if (typeof d[k] === 'string' && d[k].length < 4 * 1024 * 1024) { safe[k] = d[k]; n++; }
-      }
-      if (!n) { if (local) saveNow('login-nodata'); return; }
-      /* v354: الحساب عنده خطة والسيرفر عنده خطة — خطة السيرفر هي المرجع */
-      var srvSig = planSig(safe.gymawi);
-      var locSig = '';
-      try { locSig = planSig(localStorage.getItem('gymawi')); } catch (e) {}
-      if (local && srvSig && locSig && srvSig !== locSig) {
-        var keepLocal = {};
-        for (var q = 0; q < KEYS.length; q++) {
-          var vq = null; try { vq = localStorage.getItem(KEYS[q]); } catch (e) {}
-          if (typeof vq === 'string') keepLocal[KEYS[q]] = vq;
-        }
-        try { localStorage.setItem('pump_plan_local_offer', JSON.stringify({ at: Date.now(), data: keepLocal })); } catch (e) {}
-        try { Object.keys(safe).forEach(function (k) { localStorage.setItem(k, safe[k]); }); } catch (e) {}
-        apiPost('log_get', {}).then(function (lj) {
-          try { applyLogParts(lj); } catch (e) {}
-          setTimeout(function () { try { location.reload(); } catch (e) {} }, 400);
-        });
+      if (j && j.ok) { st.planOk = true; st.planData = j.data || null; }
+    }, function () {}).then(function () {
+      return apiPost('log_get', {}).then(function (r) {
+        if (r && r.ok && r.json && r.json.ok) { st.logOk = true; try { st.logWrote = !!applyLogParts(r); } catch (e) {} }
+      }, function () {});
+    }).then(function () {
+      var wrote = false;
+      if (st.planData) { try { wrote = applyPlanData(st.planData, local); } catch (e) {} }
+      if (!st.planOk && !st.logOk) {
+        restoreStop = 1;
+        restoreMsg(true, 'مقدرناش نسترجع بياناتك من السيرفر. بياناتك على الجهاز زي ما هي.', true);
         return;
       }
-      if (local) {
-        apiPost('log_get', {}).then(function (lj) {
-          try { if (applyLogParts(lj)) setTimeout(function () { try { location.reload(); } catch (e) {} }, 300); } catch (e) {}
-        });
-        saveNow('login-push'); return;
-      }   /* الجهاز ده عنده خطته: منكتبهاش بالقديم */
-      try { Object.keys(safe).forEach(function (k) { localStorage.setItem(k, safe[k]); }); } catch (e) { return; }
-      /* v346: السجل من جدول pump_logs — بناخد المفاتيح الناقصة بس */
-      apiPost('log_get', {}).then(function (lj) {
-        try { applyLogParts(lj); } catch (e) {}
-        setTimeout(function () { try { location.reload(); } catch (e) {} }, 300);
-      });
-      return;
+      try { sessionStorage.setItem(key, '1'); } catch (e) {}
+      restoreMsg(false);
+      if (st.logWrote || wrote) setTimeout(function () { try { location.reload(); } catch (e) {} }, 500);
+      else if (!st.planData && local) saveNow('login-empty');
+    }, function () {
+      restoreStop = 1;
+      restoreMsg(true, 'مقدرناش نسترجع بياناتك من السيرفر. بياناتك على الجهاز زي ما هي.', true);
     });
   }
+  function restoreOnce() { restoreAll(false); }
+
   watch();   /* v347: watch() مكانتش بتتنادى أصلًا، فالحفظ التلقائي كان بيعتمد على مؤقت الـ20 ثانية بس */
   setTimeout(function () { try { offerPlan(); } catch (e) {} }, 2500);
   setInterval(restoreOnce, 1500);
