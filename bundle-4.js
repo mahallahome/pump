@@ -963,6 +963,15 @@
     if (!g || !g.p) return false;
     return num(g.p.w) > 0 && num(g.p.h) > 0 && num(g.p.age) > 0;
   }
+
+  /* v394: عضو عنده سجل على السيرفر مش «عضو جديد» — الأونبوردينج ميفتحش عليه.
+     v29-5 بيحط __pumpNeedOnboard لما مفيش خطة محليًا، وكان بيفتح «وزنك كام؟»
+     لعضو عنده سجل كامل بس مفيش خطة على السيرفر. */
+  function hasLogHistory() {
+    try { if (sessionStorage.getItem('pump_old_member') === '1') return true; } catch (e) {}
+    try { if (sessionStorage.getItem('pump_has_log') === '1') return true; } catch (e) {}
+    try { return (localStorage.getItem('gymawi_log') || '').length > 200; } catch (e) { return false; }
+  }
   function knownSex() {
     var g = readProfile();
     return (g && g.p && (g.p.sex === 'm' || g.p.sex === 'f')) ? g.p.sex : null;
@@ -1615,13 +1624,15 @@
       if (hasRealData()) {
         /* عنده بيانات محفوظة بس الخطة ناقصة: بنحسب من بياناته زي الأول، من غير أسئلة */
         try { if (typeof build === 'function') build(); } catch (e) {}
+      } else if (hasLogHistory()) {
+        /* v394: عنده سجل — مش عضو جديد، فمنفتحش الأسئلة ونخليه يدخل على طول */
       } else {
         zeroState();
         /* بنفتح الأسئلة بعد ما شاشة الدخول تتقفل */
         var waitIntro = function () {
           var intro = $('intro');
           if (intro && !intro.classList.contains('gone') && intro.style.display !== 'none') { setTimeout(waitIntro, 350); return; }
-          setTimeout(function () { if (!hasRealData() && !readOnb()) open(); }, 420);
+          setTimeout(function () { if (!hasRealData() && !hasLogHistory() && !readOnb()) open(); }, 420);
         };
         waitIntro();
       }

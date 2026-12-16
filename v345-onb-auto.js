@@ -16,6 +16,7 @@
      (plan_get/log_get غير متزامنين، فكان بيلاقي الجهاز فاضي ويفتح «وزنك كام؟»). */
   function hasHistory() {
     try { if (sessionStorage.getItem('pump_old_member') === '1') return true; } catch (e) {}
+    try { if (sessionStorage.getItem('pump_has_log') === '1') return true; } catch (e) {}
     try {
       var L2 = window.__pump352;
       var full = (L2 && L2.fullLog) ? (L2.fullLog() || '') : '';

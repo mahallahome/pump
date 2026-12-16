@@ -640,8 +640,25 @@
     try { sessionStorage.setItem('pump_old_member', '1'); } catch (e) {}   /* v381: علامة بتفضل بعد الريلود */
     try { var I = document.getElementById('intro'); if (I) { I.classList.add('gone'); I.style.display = 'none'; } document.body.classList.remove('intro-lock'); } catch (e) {}
     try { var o = document.getElementById('onb'); if (o) { o.classList.remove('on'); o.style.display = 'none'; } } catch (e) {}
-    try { if (typeof window.tab === 'function') window.tab(1); } catch (e) {}
+    /* v393: قرار التاب مربوط بلحظة «الاسترجاع استقر». لو مفيش تاب محفوظ لنفس صاحب الحساب،
+       بنروح «خطتي» — وبنجرب تاني بعد ١.٥ ثانية عشان التطبيق بيكون لسه بيرسم التابات. */
+    var goHome = function () {
+      try {
+        if (navOwned()) return;
+        if (typeof window.tab === 'function') window.tab(1);
+      } catch (e) {}
+    };
+    goHome();
+    setTimeout(goHome, 1500);
     return true;
+  }
+  function navOwned() {
+    try {
+      var n = JSON.parse(localStorage.getItem('pump_nav_v260') || 'null');
+      if (!n) return false;
+      var u = tokUid();
+      return !!(u && n.u === u);
+    } catch (e) { return false; }
   }
   function restoreMsg(on, msg, retry) {
     try {
@@ -750,6 +767,7 @@
             try { oldMemberArrived(); } catch (e) {}
             /* v382: إشارة «الاسترجاع استقر» — v345 بيستناها قبل ما يقرر يفتح أونبوردينج */
             try { sessionStorage.setItem('pump_restore_settled', '1'); } catch (e) {}
+            try { if (st.logWrote) sessionStorage.setItem('pump_has_log', '1'); } catch (e) {}
             setTimeout(function () { try { location.reload(); } catch (e) {} }, 300);
           }
         }, 400);

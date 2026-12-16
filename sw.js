@@ -1,5 +1,5 @@
 /* بمب (Pump) service worker — offline app shell */
-var CACHE = 'pump-v392a';
+var CACHE = 'pump-v394a';
 var SHELL = [
 './',
 'v293-navfix.js?v=293',
@@ -15,7 +15,7 @@ var SHELL = [
 'bundle-1.js?v=325',
 'bundle-2.js?v=325',
 'bundle-3.js?v=250',
-'bundle-4.js?v=289',
+'bundle-4.js?v=394',
 'v73-pay.js?v=152',
 'v87-en-names.js?v=250',
 'v104-coach.js?v=325',
