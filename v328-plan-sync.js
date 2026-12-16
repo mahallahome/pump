@@ -37,11 +37,37 @@
      فالخطة تفضل صغيرة والسجل ميتقصّش بسبب سقف الـ٥١٢ كيلو. */
   var LOG_KEYS = ['gymawi_log', 'gymawi_h', 'gymawi_checkin', 'gymawi_water', 'gymawi_prog'];
   function isLogKey(k) { return LOG_KEYS.indexOf(k) > -1; }
+  /* v387: قراءة مفتاح بشكل مضمون — لو شيم v352 لسه مش عارف الـuid، بنقرا المفتاح المُسمّى
+     <key>@u:<uid> مباشرة من توكن الجلسة. قبل كده collect() كانت بترجع فاضي فخطة العضو
+     عمرها ما بتوصل السيرفر. */
+  function tokUid() {
+    try {
+      var s = sess();
+      if (!s || !s.t) return '';
+      var p = String(s.t).split('.')[1];
+      if (!p) return '';
+      var j = JSON.parse(atob(p.replace(/-/g, '+').replace(/_/g, '/')));
+      return j.sub || '';
+    } catch (e) { return ''; }
+  }
+  function readKey(k) {
+    var v = null;
+    try { v = localStorage.getItem(k); } catch (e) {}
+    if (typeof v === 'string' && v) return v;
+    try {
+      var u = tokUid();
+      if (u) {
+        var raw = localStorage.getItem(k + '@u:' + u);
+        if (typeof raw === 'string' && raw) return raw;
+      }
+    } catch (e) {}
+    return v;
+  }
   function collect() {
     var d = {}, n = 0;
     for (var i = 0; i < KEYS.length; i++) {
       if (isLogKey(KEYS[i])) continue;   /* v346: السجل بيتزامن لوحده */
-      var v = null; try { v = localStorage.getItem(KEYS[i]); } catch (e) {}
+      var v = null; try { v = readKey(KEYS[i]); } catch (e) {}
       if (typeof v !== 'string') continue;
       if (KEYS[i] === 'gymawi_prog') {
         try { var pr = JSON.parse(v); if (pr && typeof pr === 'object') { delete pr.photos; v = JSON.stringify(pr); } } catch (e2) {}
@@ -185,19 +211,22 @@
   function saveNow(reason) {
     var b = collect();
     var lg = collectLog();
+    try { window.__pumpSyncDbg = { at: Date.now(), why: reason, planN: b.n, logN: lg.n, sc: serverChecked, sess: !!sess(), uid: tokUid().slice(0,8), rawG: (function(){ try { return (readKey('gymawi')||'').length; } catch (e) { return -1; } })(), err: null }; } catch (e) {}
     var planOk = Promise.resolve(true);
     if (b.n && serverChecked) {
       var s = JSON.stringify(b.data);
       if (s.length > MAX) { b.data = trim90(b.data); s = JSON.stringify(b.data); }
       if (s.length <= MAX) {
         planOk = api('plan_save', { p_data: b.data }).then(function (j) {
+          try { window.__pumpSyncDbg.planRes = j ? JSON.stringify(j).slice(0, 120) : 'null'; } catch (e) {}
           if (j && j.ok) { try { localStorage.setItem(AT, String(Date.now())); } catch (e) {} return true; }
           return false;
         });
-      } else { planOk = Promise.resolve(false); }
+      } else { planOk = Promise.resolve(false); try { window.__pumpSyncDbg.tooBig = s.length; } catch (e) {} }
     }
     var logOk = Promise.resolve(true);
     if (lg.n) logOk = saveLog(lg.data);
+    try { if (!b.n) window.__pumpSyncDbg.planN0 = true; if (!serverChecked) window.__pumpSyncDbg.noSc = true; } catch (e) {}
     return Promise.all([planOk, logOk]).then(function (r) {
       /* v350: لو السجل فشل منعدّوش محفوظ — عشان المحاولات تتحسب والتنبيه يظهر */
       if (r[0] && r[1]) { last = ''; }
@@ -535,9 +564,21 @@
     try { var g = JSON.parse(localStorage.getItem('gymawi') || 'null'); return !!(g && g.p && g.T && +g.T.cal > 0); } catch (e) { return false; }
   }
   /* ١) حفظ تلقائي لأي تغيير — v335: كل ثانيتين + فورًا بعد أي كتابة في التطبيق */
-  var pending = null, lastRev = -1, idleAt = 0;
+  var pending = null, lastRev = -1, idleAt = 0, planIdleAt = 0, lastPlanSig = '';
+  function planSig2() {
+    try {
+      var g = readKey('gymawi');
+      if (typeof g !== 'string' || !g) return '';
+      return g.length + '|' + g.slice(0, 60) + '|' + g.slice(-40);
+    } catch (e) { return ''; }
+  }
   function tick() {
     if (!sess()) return;
+    /* v388: تغيير الخطة مش بيرفع rev (ده للسجل بس)، فالمؤقت كان بيقف بعد أول حفظ.
+       بنقارن بصمة الخطة كل تيك ونحفظ بعد ٥ ثواني سكون. */
+    var ps = planSig2();
+    if (ps && ps !== lastPlanSig) { lastPlanSig = ps; planIdleAt = Date.now(); return; }
+    if (ps && planIdleAt && Date.now() - planIdleAt >= 5000) { planIdleAt = 0; saveNow('plan-change'); }
     var rv = (window.__pump352 && typeof window.__pump352.rev === 'number') ? window.__pump352.rev : null;
     if (rv !== null) {
       if (rv !== lastRev) { lastRev = rv; idleAt = Date.now(); return; }      /* لسه بيتكتب: استنى */
@@ -640,7 +681,16 @@
     if (!s || !s.t) return;
     if (restoreStop && !force) return;
     var key = 'pump_plan_rst_' + String(s.t).slice(-14);
-    if (!force) { try { if (sessionStorage.getItem(key)) return; } catch (e) {} }
+    if (!force) {
+      try {
+        if (sessionStorage.getItem(key)) {
+          /* v384: لو الاسترجاع اتعمل في الجلسة دي، لازم serverChecked يبقى true — من غيره
+             plan_save مكانش بيتنادى أبدًا بعد أي ريلود، فالخطة عمرها ما بتوصل السيرفر. */
+          serverChecked = true;
+          return;
+        }
+      } catch (e) {}
+    }
     var local = hasLocalPlan();
     var st = { planOk: false, logOk: false, planData: null, logWrote: false };
     restoreMsg(true, 'بنسترجع بياناتك…', false);
@@ -687,11 +737,14 @@
             clearInterval(iv);
             try { window.__pumpRestoreDiag = window.__pumpRestoreDiag || {}; window.__pumpRestoreDiag.settled = len; window.__pumpRestoreDiag.waited = waited; } catch (e) {}
             try { oldMemberArrived(); } catch (e) {}
+            /* v382: إشارة «الاسترجاع استقر» — v345 بيستناها قبل ما يقرر يفتح أونبوردينج */
+            try { sessionStorage.setItem('pump_restore_settled', '1'); } catch (e) {}
             setTimeout(function () { try { location.reload(); } catch (e) {} }, 300);
           }
         }, 400);
       } else {
         try { oldMemberArrived(); } catch (e) {}
+        try { sessionStorage.setItem('pump_restore_settled', '1'); } catch (e) {}
         if (!st.planData && local) saveNow('login-empty');
       }
     }, function () {

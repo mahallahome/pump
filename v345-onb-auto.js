@@ -22,6 +22,11 @@
       return full.length > 200 || (localStorage.getItem('gymawi_log') || '').length > 200;
     } catch (e) { return false; }
   }
+  /* v382: منقررش قبل ما الاسترجاع يستقر — إشارة v328 نفسها اللي بتتكتب بعد ما السجل ينزل */
+  function settled() {
+    try { if (sessionStorage.getItem('pump_old_member') === '1') return true; } catch (e) {}
+    try { return sessionStorage.getItem('pump_restore_settled') === '1'; } catch (e) { return false; }
+  }
   function restoreDone() {
     try {
       var s = JSON.parse(localStorage.getItem('gymawi_sb') || 'null');
@@ -32,7 +37,18 @@
   function openWizard(force) {
     try {
       if (!signed() || hasPlan() || hasHistory()) return;
-      if (!force && !restoreDone()) return;
+      /* v385: settled() وحدها كفاية — restoreDone() كانت بتربط القرار بتوكن الجلسة، وأي refresh
+         للتوكن بيغيّر المفتاح فيقفل الويزارد في وش العضو الجديد. */
+      if (!force && !settled()) return;
+      /* v384: العضو الجديد محتاج يدخل التطبيق الأول (الـintro بيقفل الطريق) وبعدها الويزارد */
+      try {
+        var I = document.getElementById('intro');
+        if (I && !I.classList.contains('gone')) {
+          if (typeof window.introEnter === 'function') window.introEnter();
+          I.classList.add('gone'); I.style.display = 'none';
+          if (document.body) document.body.classList.remove('intro-lock');
+        }
+      } catch (e) {}
       var el = document.getElementById('onb');
       if (el && el.classList.contains('on')) return;      /* مفتوح بالفعل */
       if (typeof window.pumpOnbStart !== 'function') return;
@@ -40,12 +56,13 @@
     } catch (e) {}
   }
   function schedule() {
-    /* v381: أول محاولة بعد ٦ ثواني — قبل كده السجل لسه بيتحمّل من IDB فالتشيك بيلاقي الجهاز فاضي */
-    setTimeout(function () { openWizard(false); }, 6000);
-    setTimeout(function () { openWizard(false); }, 12000);
-    setTimeout(function () { openWizard(false); }, 20000);
-    setTimeout(function () { openWizard(true); }, 30000);
+    /* v382: بنحاول كتير — القرار نفسه مربوط بإشارة «الاسترجاع استقر»، مش بعدد الثواني */
+    [6000, 12000, 20000, 30000, 45000].forEach(function (d) { setTimeout(function () { openWizard(false); }, d); });
+    setTimeout(function () { openWizard(true); }, 60000);
   }
+  /* v386: الصفحة اللي بتقوم وجلسة موجودة أصلًا (بعد الريلود اللي بيحصل بعد التسجيل) مكنتش
+     بتعمل schedule() خالص، فالويزارد مكنش بيفتح للعضو الجديد. */
+  if (signed()) schedule();
   var of = window.fetch;
   if (typeof of !== 'function') return;
   window.fetch = function (u, o) {
