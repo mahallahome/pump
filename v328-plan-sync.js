@@ -211,7 +211,10 @@
        وبنمسح العرض (خطة السيرفر هي اللي بتفضل، وده الافتراضي الآمن). */
     try {
       setTimeout(function () {
-        try { if (document.getElementById('planOffer')) { d.remove(); localStorage.removeItem('pump_plan_local_offer'); } } catch (e) {}
+        try {
+          if (document.getElementById('planOffer')) d.remove();
+          localStorage.removeItem('pump_plan_local_offer');   /* v396: الخطة نفسها محفوظة في pump_plan_loser */
+        } catch (e) {}
       }, 8000);
     } catch (e) {}
   }
@@ -220,7 +223,8 @@
     var lg = collectLog();
     try { window.__pumpSyncDbg = { at: Date.now(), why: reason, planN: b.n, logN: lg.n, sc: serverChecked, sess: !!sess(), uid: tokUid().slice(0,8), rawG: (function(){ try { return (readKey('gymawi')||'').length; } catch (e) { return -1; } })(), err: null }; } catch (e) {}
     var planOk = Promise.resolve(true);
-    if (b.n && serverChecked) {
+    if (b.n && serverChecked && planKnown && !restorePending) {
+      try { b.data.pump_at = String(localEditAt() || 0); } catch (e) {}
       var s = JSON.stringify(b.data);
       if (s.length > MAX) { b.data = trim90(b.data); s = JSON.stringify(b.data); }
       if (s.length <= MAX) {
@@ -570,6 +574,127 @@
   function hasLocalPlan() {
     try { var g = JSON.parse(localStorage.getItem('gymawi') || 'null'); return !!(g && g.p && g.T && +g.T.cal > 0); } catch (e) { return false; }
   }
+
+  /* ===== v396: مفيش خطة محلية بتتمسح بالسكوت =====
+     بنسجّل وقت آخر تعديل محلي على الخطة (pump_plan_edit)، وبنبعت الوقت ده مع الخطة للسيرفر
+     (pump_at) عشان نقدر نقرر مين أحدث. الخطة اللي بتخسر بتتحفظ في pump_plan_loser
+     ببياناتها وتاريخها، وبتتعرض في «المزيد» كسطر «استخدمها». */
+  var LOSER = 'pump_plan_loser', EDIT = 'pump_plan_edit';
+  var applyingServer = 0, userAt396 = 0;
+  (function () {
+    /* v397: تعديل المستخدم بس هو اللي بيسجّل وقت تعديل — إعادة حساب التطبيق للخطة وقت الفتح
+       مش تعديل، وكانت بتخلي خطة قديمة تبان أحدث من خطة السيرفر. */
+    try {
+      ['click', 'change', 'input', 'keydown', 'touchstart', 'pointerdown'].forEach(function (ev) {
+        document.addEventListener(ev, function () { userAt396 = Date.now(); }, true);
+      });
+    } catch (e) {}
+    try {
+      var si = localStorage.setItem;
+      if (typeof si === 'function' && !si.__pump396) {
+        var w = function (k, v) {
+          try {
+            if (k === 'gymawi' && !applyingServer) {
+              var old = null; try { old = localStorage.getItem(k); } catch (e) {}
+              if (typeof v === 'string' && v !== old) {
+                var s1 = planSig(old), s2 = planSig(v);
+                var userish = userAt396 && (Date.now() - userAt396 < 5000);
+                if (s2 && s2 !== s1 && userish) set396(EDIT, String(Date.now()));
+              }
+            }
+          } catch (e) {}
+          return si.apply(this, arguments);
+        };
+        w.__pump396 = 1;
+        localStorage.setItem = w;
+      }
+    } catch (e) {}
+  })();
+  /* v400: المفاتيح في التطبيق بتتنسخ كمان باسم @u:<uid> بعد الدخول، فبنقرا ونكتب الاتنين. */
+  function uid396() { try { return tokUid(); } catch (e) { return ''; } }
+  function get396(k) {
+    try { var v = localStorage.getItem(k); if (typeof v === 'string' && v) return v; } catch (e) {}
+    try { var u = uid396(); if (u) { var w = localStorage.getItem(k + '@u:' + u); if (typeof w === 'string' && w) return w; } } catch (e) {}
+    return null;
+  }
+  function set396(k, v) {
+    try { localStorage.setItem(k, v); } catch (e) {}
+    try { var u = uid396(); if (u) localStorage.setItem(k + '@u:' + u, v); } catch (e) {}
+  }
+  function del396(k) {
+    try { localStorage.removeItem(k); } catch (e) {}
+    try { var u = uid396(); if (u) localStorage.removeItem(k + '@u:' + u); } catch (e) {}
+  }
+  function localEditAt() { try { return +(get396(EDIT) || 0); } catch (e) { return 0; } }
+  function saveLoser(at, data, kind) {
+    try {
+      var keys = Object.keys(data || {});
+      if (!keys.length) return;
+      set396(LOSER, JSON.stringify({ at: at || Date.now(), kind: kind || 'local', data: data }));
+    } catch (e) {}
+  }
+  function readLoser() { try { return JSON.parse(get396(LOSER) || 'null'); } catch (e) { return null; } }
+  function fmt396(ms) {
+    try {
+      var d = new Date(ms);
+      var date = d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' });
+      var tm = d.toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' });
+      return date + ' ' + tm;
+    } catch (e) { return ''; }
+  }
+  function toast396(msg) {
+    try {
+      var id = 'pumpPlanToast396', old = document.getElementById(id);
+      if (old) old.remove();
+      var d = document.createElement('div');
+      d.id = id; d.setAttribute('role', 'status');
+      d.style.cssText = 'position:fixed;left:10px;right:10px;bottom:88px;z-index:335;padding:11px 14px;border-radius:14px;'
+        + 'background:#101a14;border:1px solid rgba(120,200,150,.45);color:#dff5e6;font-size:12.5px;line-height:1.8;'
+        + 'box-shadow:0 12px 30px rgba(0,0,0,.45)';
+      d.textContent = msg;
+      document.body.appendChild(d);
+      setTimeout(function () { try { d.remove(); } catch (e) {} }, 7000);
+    } catch (e) {}
+  }
+  /* سطر «عندك خطة من جهازك (تاريخ) — استخدمها» في «المزيد» (#v4) */
+  function paintLoser() {
+    try {
+      var host = document.getElementById('v4');
+      var box = document.getElementById('pumpPlanLoser');
+      var lo = readLoser();
+      if (!host) return;
+      if (!lo || !lo.data || !lo.data.gymawi) { if (box) box.remove(); return; }
+      var when = fmt396(+lo.at || Date.now());
+      var isServer = lo.kind === 'server';
+      var head = isServer ? ('عندك نسخة خطة من السيرفر (' + when + ')') : ('عندك خطة من جهازك (' + when + ')');
+      var cal = '';
+      try { var g = JSON.parse(lo.data.gymawi); if (g && g.T && +g.T.cal > 0) cal = ' — ' + Math.round(+g.T.cal) + ' سعرة'; } catch (e) {}
+      if (box) {
+        var t = box.querySelector('.pl396t');
+        if (t) t.textContent = head + cal;
+        return;
+      }
+      var d = document.createElement('div');
+      d.id = 'pumpPlanLoser';
+      d.style.cssText = 'margin:10px 14px;padding:12px 14px;border-radius:16px;background:#141a17;border:1px solid rgba(201,164,85,.5);color:#f3efe3;font-size:13px;line-height:1.8';
+      d.innerHTML = '<div class="pl396t" style="font-weight:800;margin-bottom:8px">' + head + cal + '</div>'
+        + '<button type="button" id="pl396use" style="width:100%;padding:11px;border-radius:12px;border:0;background:linear-gradient(180deg,#e2c37d,#c9a455);color:#0b1020;font:inherit;font-weight:800">استخدمها</button>';
+      host.appendChild(d);
+      var b = document.getElementById('pl396use');
+      if (b) b.onclick = function () {
+        try {
+          var lo2 = readLoser();
+          if (!lo2 || !lo2.data) return;
+          Object.keys(lo2.data).forEach(function (k) { localStorage.setItem(k, lo2.data[k]); });
+          set396(EDIT, String(Date.now()));
+          del396(LOSER);
+          if (typeof window.__pumpPlanSave === 'function') window.__pumpPlanSave('loser-restore');
+          location.reload();
+        } catch (e) {}
+      };
+    } catch (e) {}
+  }
+  setInterval(paintLoser, 3000);
   /* ١) حفظ تلقائي لأي تغيير — v335: كل ثانيتين + فورًا بعد أي كتابة في التطبيق */
   var pending = null, lastRev = -1, idleAt = 0, planIdleAt = 0, lastPlanSig = '';
   function planSig2() {
@@ -608,13 +733,13 @@
     window.addEventListener('pagehide', function () {
       try {
         var s = JSON.stringify(collect().data);
-        if (s === last || !sess() || !serverChecked) return;
+        if (s === last || !sess() || !serverChecked || !planKnown) return;
         var c = cfg(); if (!c) return;
         Promise.resolve(pwTok()).then(function (tk) {
           if (!tk) return;
           fetch(c.url + '/rest/v1/rpc/plan_save', { method: 'POST', keepalive: true,
             headers: { apikey: c.anon || '', Authorization: 'Bearer ' + tk, 'Content-Type': 'application/json' },
-            body: JSON.stringify({ p_data: collect().data }) });
+            body: JSON.stringify({ p_data: (function(){ var dd = collect().data; try { dd.pump_at = String(localEditAt() || 0); } catch (e) {} return dd; })() }) });
         });
       } catch (e) {}
     });
@@ -623,6 +748,12 @@
   /* v365: الاسترجاع بقى مشروط بمحاولة واحدة لكل نوع، ومفيش فشل صامت:
      بنسترجع الخطة والسجل كل واحد لوحده، وبنعرض «بنسترجع بياناتك…» وأي فشل بيطلع برسالة وزر إعادة. */
   var restoreStop = 0, restoreCardEl = null, serverLogLen = 0, shrinkNoted = 0;
+  /* v398: ممنوع نرفع خطة الجهاز قبل ما الاسترجاع يخلص — كان بيرفعها قبل المقارنة،
+     فخطة السيرفر كانت بتتكتب من غير ما حد يشوف التعارض. */
+  var restorePending = 0;
+  /* v399: ممنوع نرفع خطة الجهاز قبل ما نقرا خطة السيرفر بنجاح — لو القراءة فشلت
+     كنا بنرفع خطة الجهاز ونكتب فوق خطة الحساب من غير ما حد يشوف تعارض. */
+  var planKnown = 0;
   /* v378: العضو اللي عنده خطة أو سجل على السيرفر مش «جديد». أول ما الاسترجاع يرجّع أي
      حاجة منهم، بنقفل الـintro والأونبوردينج وبنروح «خطتي» — مرة واحدة بس (flag)،
      وبعد ما البيانات تتحقق فعلًا، مش على مجرد وجود جلسة. */
@@ -694,13 +825,27 @@
         var vq = null; try { vq = localStorage.getItem(KEYS[q]); } catch (e) {}
         if (typeof vq === 'string') keepLocal[KEYS[q]] = vq;
       }
-      try { localStorage.setItem('pump_plan_local_offer', JSON.stringify({ at: Date.now(), data: keepLocal })); } catch (e) {}
+      /* v396: مين أحدث؟ لو خطة الجهاز أحدث من خطة السيرفر بفرق واضح (> دقيقة) بتبقى هي اللي
+         تكسب وترفع، وخطة السيرفر بتتحفظ. غير كده خطة السيرفر هي اللي تكسب، وخطة الجهاز
+         بتتحفظ في pump_plan_loser — مش بتتمسح. */
+      var localEdit = localEditAt();
+      var srvAt = +(d.pump_at || 0);
+      try { window.__pumpPlanDbg = Object.assign(window.__pumpPlanDbg || {}, { conflict: (localEdit && srvAt && localEdit > srvAt + 60000) ? 'local-newer' : 'server-newer', localEdit: localEdit, srvAt: srvAt }); } catch (e) {}
+      if (localEdit && srvAt && localEdit > srvAt + 60000) {
+        saveLoser(srvAt || Date.now(), d, 'server');
+        try { localStorage.setItem('pump_plan_win_local', '1'); } catch (e) {}
+        try { toast396('خطة جهازك أحدث من اللي على حسابك — خليتها هي ورفعتها.'); } catch (e) {}
+        return false;                       /* منمسحش المحلية */
+      }
+      saveLoser(localEdit || Date.now(), keepLocal, 'local');
+      try { localStorage.setItem('pump_plan_local_offer', JSON.stringify({ at: localEdit || Date.now(), data: keepLocal })); } catch (e) {}
     } else if (local) {
       /* v392: مفيش تعارض — نمسح أي عرض قديم عشان الكارت مايظهرش من غير داعي */
       try { localStorage.removeItem('pump_plan_local_offer'); } catch (e) {}
       return false;                 /* عنده خطته بالفعل */
     }
-    try { Object.keys(safe).forEach(function (k) { localStorage.setItem(k, safe[k]); }); return true; } catch (e) { return false; }
+    try { applyingServer = 1; Object.keys(safe).forEach(function (k) { localStorage.setItem(k, safe[k]); }); return true; }
+    catch (e) { return false; } finally { applyingServer = 0; }
   }
   function restoreAll(force) {
     var s = sess();
@@ -717,6 +862,7 @@
         }
       } catch (e) {}
     }
+    restorePending = 1;
     var local = hasLocalPlan();
     var st = { planOk: false, logOk: false, planData: null, logWrote: false };
     restoreMsg(true, 'بنسترجع بياناتك…', false);
@@ -724,7 +870,8 @@
     try { setTimeout(function () { if (!restoreStop) restoreMsg(false); }, 15000); } catch (e) {}
     api('plan_get', {}).then(function (j) {
       serverChecked = true;
-      if (j && j.ok) { st.planOk = true; st.planData = j.data || null; }
+      if (j && j.ok) { st.planOk = true; planKnown = 1; st.planData = j.data || null; }
+      try { window.__pumpPlanDbg = { at: Date.now(), planGet: j ? (j.ok ? 'ok' : 'notok') : 'null', planKnown: planKnown }; } catch (e) {}
     }, function () {}).then(function () {
       return apiPost('log_get', {}).then(function (r) {
         if (r && r.ok && r.json && r.json.ok) {
@@ -743,6 +890,7 @@
     }).then(function () {
       var wrote = false;
       if (st.planData) { try { wrote = applyPlanData(st.planData, local); } catch (e) {} }
+      restorePending = 0;
       if (!st.planOk && !st.logOk) {
         restoreStop = 1;
         restoreMsg(true, 'مقدرناش نسترجع بياناتك من السيرفر. بياناتك على الجهاز زي ما هي.', true);
@@ -777,6 +925,7 @@
         if (!st.planData && local) saveNow('login-empty');
       }
     }, function () {
+      restorePending = 0;
       restoreStop = 1;
       restoreMsg(true, 'مقدرناش نسترجع بياناتك من السيرفر. بياناتك على الجهاز زي ما هي.', true);
     });
