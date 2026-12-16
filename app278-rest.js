@@ -16103,6 +16103,18 @@ window.PUMP_BC_BANK = Object.keys(window.PUMP_EG_BC).length + Object.keys(window
   var restoring = false;
   var restored = false;
 
+  /* v391: التاب المحفوظ بيتسجّل مع صاحب الحساب — أول دخول على جهاز نضيف (أو حساب مختلف)
+     ميفتحش على «المزيد» اللي كان فاتحها كضيف، بيبدأ من «خطتي». */
+  function uidOf() {
+    try {
+      var s = JSON.parse(localStorage.getItem('gymawi_sb') || 'null');
+      if (!s || !s.t) return '';
+      var p = String(s.t).split('.')[1];
+      if (!p) return '';
+      var j = JSON.parse(atob(p.replace(/-/g, '+').replace(/_/g, '/')));
+      return j.sub || '';
+    } catch (e) { return ''; }
+  }
   function read() {
     try {
       var d = JSON.parse(localStorage.getItem(KEY) || 'null');
@@ -16111,7 +16123,7 @@ window.PUMP_BC_BANK = Object.keys(window.PUMP_EG_BC).length + Object.keys(window
     return null;
   }
   function write(o) {
-    try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {}
+    try { o.u = uidOf(); localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {}
   }
   function el(n) { return document.getElementById('v' + n); }
   function activeTab() {
@@ -16161,6 +16173,8 @@ window.PUMP_BC_BANK = Object.keys(window.PUMP_EG_BC).length + Object.keys(window
 
   function canRestore() {
     if (!saved) return false;
+    var cu = uidOf();
+    if (cu && saved.u !== cu) return false;   /* v391: تاب حساب تاني أو أول دخول */
     if (!(Date.now() - (+saved.at || 0) < MAXAGE)) return false;
     var n = +saved.t;
     if (!n || n < 1 || n > 19 || FLOW[n]) return false;
