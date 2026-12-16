@@ -528,6 +528,16 @@
     resume: function () { noReload = 0; },
     flush: flush,
     row: function (k) { return rowFor(uid, k); },
+    importLog: function (text) {
+      if (typeof text !== 'string' || !text) return false;
+      try {
+        if (windowed && typeof fullRaw === 'string' && fullRaw.length >= text.length) return true;
+        if (text.length > BIG) { cache['gymawi_log'] = applyWindow(text); return true; }
+        cache['gymawi_log'] = text;
+        putRow(rowFor(uid, 'gymawi_log'), text);
+        return true;
+      } catch (e) { return false; }
+    },
     fullLog: function () {
       if (windowed && typeof fullRaw === 'string') return fullRaw;
       return Object.prototype.hasOwnProperty.call(cache, 'gymawi_log') ? cache.gymawi_log : null;
@@ -539,7 +549,18 @@
   try { Object.defineProperty(window.__pump352, 'windowed', { get: function () { return !!windowed; } }); } catch (e) {}
   try { Object.defineProperty(window.__pump352, 'hasFull', { get: function () { return !!(windowed && typeof fullRaw === 'string' && fullRaw.length > (Object.prototype.hasOwnProperty.call(cache, 'gymawi_log') ? (cache.gymawi_log || '').length : 0)); } }); } catch (e) {}
 
+  /* v367: سجل جاي من السيرفر (الاسترجاع بيكتبه في localStorage عادي) بيتحوّل لصف الحساب
+     قبل purgePlain — قبل كده كان بيتمسح وبيضيع بصمت. */
+  function adoptPlainLog() {
+    var raw = null; try { raw = _get.call(LS, 'gymawi_log'); } catch (e) { return; }
+    if (typeof raw !== 'string' || raw.length < 200) return;
+    try {
+      if (raw.length > BIG) cache['gymawi_log'] = applyWindow(raw);
+      else { cache['gymawi_log'] = raw; try { putRow(rowFor(uid, 'gymawi_log'), raw); } catch (e) {} }
+    } catch (e) {}
+  }
   /* ---------- ٧) التشغيل ---------- */
+  adoptPlainLog();
   claimLegacyLS();
   purgePlain();
   open();

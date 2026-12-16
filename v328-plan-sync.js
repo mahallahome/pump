@@ -402,8 +402,13 @@
   function applyLogParts(res) {
     if (!res || !res.ok || !res.json) return false;
     var merged = mergeParts(res.json.parts);
-    var got = false;
+    var got = false, L2 = window.__pump352;
     Object.keys(merged).forEach(function (k) {
+      if (typeof merged[k] !== 'string' || !merged[k]) return;
+      if (k === 'gymawi_log' && L2 && L2.importLog) {
+        /* v367: السجل بيتكتب في طبقة IDB، مش localStorage عادي (اللي كانت بتمسحه) */
+        try { if (L2.importLog(merged[k])) { got = true; return; } } catch (e) {}
+      }
       if (!localStorage.getItem(k)) { try { localStorage.setItem(k, merged[k]); got = true; } catch (e) {} }
     });
     return got;
@@ -473,9 +478,16 @@
     var parts;
     try { parts = await buildPartsAsync(data); } catch (e) { parts = buildParts(data); }
     var local = logStats(data.gymawi_log);
+    /* v367: ممنوع نرفع نسخة أقصر من اللي على السيرفر — دي كانت بتمسح السجل الكامل */
+    if (serverLogLen && local.len + 200 < serverLogLen) {
+      logTries = 0;
+      if (!shrinkNoted) { shrinkNoted = 1; notice('سجلك الكامل لسه بيتحمّل من السيرفر — مش هنرفع نسخة أقصر عشان منمسحش حاجة.'); }
+      return false;
+    }
     var send = function () { return apiPost('log_save_all', { p_parts: parts }); };
     try {
       var r = await send();
+      if (r.ok && r.json && r.json.ok) serverLogLen = local.len;
       if (!r.ok || !(r.json && r.json.ok)) {
         if (!r.ok && /could not find the function|schema cache/i.test(String(r.error))) { await legacySave(data); return finishSave(snap, true); }
         throw new Error(why(r));
@@ -562,7 +574,7 @@
   /* ٢) استرجاع أول ما الجلسة تظهر (مرة واحدة لكل جلسة) */
   /* v365: الاسترجاع بقى مشروط بمحاولة واحدة لكل نوع، ومفيش فشل صامت:
      بنسترجع الخطة والسجل كل واحد لوحده، وبنعرض «بنسترجع بياناتك…» وأي فشل بيطلع برسالة وزر إعادة. */
-  var restoreStop = 0, restoreCardEl = null;
+  var restoreStop = 0, restoreCardEl = null, serverLogLen = 0, shrinkNoted = 0;
   function restoreMsg(on, msg, retry) {
     try {
       if (!document.body) return;
@@ -617,7 +629,15 @@
       if (j && j.ok) { st.planOk = true; st.planData = j.data || null; }
     }, function () {}).then(function () {
       return apiPost('log_get', {}).then(function (r) {
-        if (r && r.ok && r.json && r.json.ok) { st.logOk = true; try { st.logWrote = !!applyLogParts(r); } catch (e) {} }
+        if (r && r.ok && r.json && r.json.ok) {
+          st.logOk = true;
+          try {
+            var tot = 0;
+            (r.json.parts || []).forEach(function (pt) { tot += ((pt && pt.data && pt.data.gymawi_log) || '').length; });
+            if (tot > serverLogLen) serverLogLen = tot;
+          } catch (e) {}
+          try { st.logWrote = !!applyLogParts(r); } catch (e) {}
+        }
       }, function () {});
     }).then(function () {
       var wrote = false;
