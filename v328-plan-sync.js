@@ -62,7 +62,7 @@
         try {
           var L2 = window.__pump352;
           var full = (L2 && L2.fullLog) ? L2.fullLog() : null;
-          var win = !!(L2 && window.__pumpLogWin && window.__pumpLogWin.total);
+          var win = !!(L2 && L2.windowed);
           if (typeof full === 'string' && full.length > (typeof v === 'string' ? v.length : 0)) v = full;
           /* v365: لو الطبقة بتعرض آخر ٣٠ يوم والكامل مش في الذاكرة، منرفعش النسخة المقصوصة
              (كانت بتمسح السجل الكامل على السيرفر) */

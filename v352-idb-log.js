@@ -237,6 +237,7 @@
     if (!w) return raw;
     fullRaw = raw; fullObj = null; windowed = true;
     try { putRow(rowFor(uid, 'gymawi_log_backup'), raw); } catch (e) {}
+    try { putRow(rowFor(uid, 'gymawi_log'), w.win); } catch (e) {}
     window.__pumpLogWin = { total: raw.length, days: w.days, kept: w.kept, trimmed: w.trimmed };
     try { putRow(rowFor(uid, 'gymawi_log_stats'), JSON.stringify({ total: raw.length, days: w.days, kept: w.kept })); } catch (e) {}
     setTimeout(function () {
@@ -535,6 +536,8 @@
   try { Object.defineProperty(window.__pump352, 'uid', { get: function () { return uid; } }); } catch (e) {}
   try { Object.defineProperty(window.__pump352, 'ready', { get: function () { return ready; } }); } catch (e) {}
   try { Object.defineProperty(window.__pump352, 'rev', { get: function () { return rev; } }); } catch (e) {}
+  try { Object.defineProperty(window.__pump352, 'windowed', { get: function () { return !!windowed; } }); } catch (e) {}
+  try { Object.defineProperty(window.__pump352, 'hasFull', { get: function () { return !!(windowed && typeof fullRaw === 'string' && fullRaw.length > (Object.prototype.hasOwnProperty.call(cache, 'gymawi_log') ? (cache.gymawi_log || '').length : 0)); } }); } catch (e) {}
 
   /* ---------- ٧) التشغيل ---------- */
   claimLegacyLS();
